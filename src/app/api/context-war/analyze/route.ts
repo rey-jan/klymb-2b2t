@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { solveContextWar } from "@/lib/solver";
 import { validateContextWarInput } from "@/lib/validate";
 
+export const maxDuration = 60;
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
