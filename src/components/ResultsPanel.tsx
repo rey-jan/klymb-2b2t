@@ -112,7 +112,7 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
           </button>
         </div>
 
-        <span className="text-xs text-zinc-500">
+        <span suppressHydrationWarning className="text-xs text-zinc-500">
           Analyzed at {result.analyzedAt}
         </span>
       </div>
