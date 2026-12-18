@@ -380,7 +380,8 @@ function tokenize(text: string): string[] {
 
 export function runMockAnalysis(
   question: string,
-  documents: DocumentRecord[]
+  documents: DocumentRecord[],
+  analyzedAt = "Sample"
 ): AnalysisResult {
   const normalizedQ = question.trim().toLowerCase();
 
@@ -415,11 +416,7 @@ export function runMockAnalysis(
           citedProofs: citedProofs.slice(0, 5),
           filteredRecords: documents.filter((d) => !citedSet.has(d.id)),
           totalRecords: documents.length,
-          analyzedAt: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-          }),
+          analyzedAt,
         };
       }
     }
@@ -528,10 +525,6 @@ export function runMockAnalysis(
     citedProofs,
     filteredRecords: documents.filter((d) => !citedIds.has(d.id)),
     totalRecords: documents.length,
-    analyzedAt: new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    }),
+    analyzedAt,
   };
 }

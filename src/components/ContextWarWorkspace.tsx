@@ -83,7 +83,12 @@ export function ContextWarWorkspace() {
   const triggerAnalysis = (q: string, docs: DocumentRecord[]) => {
     setIsAnalyzing(true);
     setTimeout(() => {
-      const next = runMockAnalysis(q, docs);
+      const timestamp = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+      const next = runMockAnalysis(q, docs, timestamp);
       setResult(next);
       setIsAnalyzing(false);
     }, 320);

@@ -13,6 +13,10 @@
 - **Files changed:** `src/components/ResultsPanel.tsx`, `src/components/ContextWarWorkspace.tsx`, `src/components/InputPanel.tsx`, `src/components/RecordCard.tsx`, `src/components/VerdictBanner.tsx`.
 - **What I tested / next fix:** 
 
+- **2026-12-18 16:01 UTC:** Asked to fix the Next.js 16 prerender build error caused by calling `new Date().toLocaleTimeString(...)` during initial render in `mockData.ts`, defaulting `analyzedAt` to `"Sample"` and only computing the timestamp on client analyze clicks.
+- **Files changed:** `src/components/mockData.ts`, `src/components/ContextWarWorkspace.tsx`, `src/components/ResultsPanel.tsx`.
+- **What I tested / next fix:** 
+
 ## Krishna (Backend)
 
 ### 2026-12-18T15:14:18Z - Context-war backend routes and solver
