@@ -1,114 +1,114 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, Braces, FileCheck2, Shield, Scale } from "lucide-react";
+import { ScrollReveal } from "./ScrollReveal";
+import { SpotlightCard } from "./SpotlightCard";
 
 const STEPS = [
   {
     number: "01",
-    title: "Authority & Precedence",
+    tag: "Precedence",
+    title: "Authority & Conflict Resolution",
     description:
-      "Ranks official policies, registrar records, and final corrections above stale drafts and irrelevant campus noise.",
-    icon: Scale,
-    accent: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+      "Ranks official policies, registrar records, and final corrections above stale drafts, emails, and irrelevant campus noise.",
   },
   {
     number: "02",
+    tag: "F1 Scored",
     title: "Minimal 1–5 Citations",
     description:
-      "Selects only the decisive 1 to 5 proof documents required to justify the verdict—nothing padded, nothing superseded.",
-    icon: FileCheck2,
-    accent: "text-sky-400 bg-sky-500/10 border-sky-500/20",
+      "Selects only the decisive 1 to 5 proof records needed to verify eligibility—never padding with superseded or redundant docs.",
   },
   {
     number: "03",
+    tag: "Schema",
     title: "Strict Grader JSON",
     description:
-      "Outputs a clean, schema-validated { decision, evidence } payload alongside human-readable explanations for judges.",
-    icon: Braces,
-    accent: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+      "Returns a clean { decision, evidence } payload ready for automated evaluation alongside readable explanations for judges.",
   },
 ];
 
 export function HowItWorksFooter() {
   return (
     <>
-      {/* How It Works Strip */}
       <section
         id="how-it-works"
-        className="scroll-mt-20 border-t border-white/[0.06] bg-[#07070a]"
+        className="scroll-mt-24 border-t border-[#E4E2DC] bg-[#FFFFFF]"
       >
-        <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <div className="mb-8 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-zinc-500">
-                Pipeline
-              </p>
-              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-100">
-                How It Works
-              </h2>
+        <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10">
+          {/* Section header */}
+          <div className="mb-12 grid grid-cols-1 items-end gap-6 border-b border-[#E4E2DC] pb-8 md:grid-cols-12">
+            <div className="md:col-span-7">
+              <ScrollReveal variant="unmask">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF4D2D]">
+                  Methodology
+                </p>
+              </ScrollReveal>
+              <ScrollReveal variant="unmask" delay={80}>
+                <h2 className="mt-2 text-4xl font-semibold tracking-[-0.035em] text-[#111111] sm:text-5xl">
+                  How It Works
+                </h2>
+              </ScrollReveal>
             </div>
-            <p className="max-w-md text-sm text-zinc-400">
-              Three deterministic stages turn messy, contradictory placement
-              pools into auditable decisions.
-            </p>
+            <ScrollReveal delay={140} className="md:col-span-5 md:text-right">
+              <p className="text-[15px] leading-relaxed text-[#52504B] md:ml-auto md:max-w-sm">
+                Three structured steps turn noisy, conflicting placement records
+                into clear, auditable verdicts.
+              </p>
+            </ScrollReveal>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
-            {STEPS.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <div
-                  key={step.number}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0c0c11]/80 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-[#101016] cw-glass-panel"
+          {/* 3-column numbered editorial breakdown */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {STEPS.map((step, index) => (
+              <ScrollReveal key={step.number} delay={index * 90}>
+                <SpotlightCard
+                  as="div"
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-[#E4E2DC] bg-[#F6F5F1] p-7 transition-all duration-200 hover:-translate-y-1 hover:border-[#111111]/30 hover:bg-[#FFFFFF]"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <div
-                        className={`flex h-9 w-9 items-center justify-center rounded-xl border ${step.accent}`}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <span className="font-mono text-xs font-medium tabular-nums text-zinc-600 transition-colors group-hover:text-zinc-400">
+                    <div className="flex items-start justify-between gap-4 border-b border-[#E4E2DC] pb-5">
+                      <span className="font-mono text-5xl font-light tracking-[-0.06em] text-[#111111] transition-colors duration-200 group-hover:text-[#FF4D2D]">
                         {step.number}
+                      </span>
+                      <span className="rounded-full border border-[#DCD9D0] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#52504B]">
+                        {step.tag}
                       </span>
                     </div>
 
-                    <h3 className="mt-5 text-base font-semibold tracking-tight text-zinc-100">
+                    <h3 className="mt-6 text-xl font-semibold tracking-[-0.02em] text-[#111111]">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#52504B]">
                       {step.description}
                     </p>
                   </div>
 
-                  {index < STEPS.length - 1 && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-3.5 top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-white/[0.1] bg-[#09090d] text-zinc-500 md:flex"
-                    >
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                  <div className="mt-8 flex items-center gap-2">
+                    <span className="h-px flex-1 bg-[#DCD9D0] transition-colors duration-200 group-hover:bg-[#FF4D2D]/50" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#111111] transition-colors duration-200 group-hover:bg-[#FF4D2D]" />
+                  </div>
+                </SpotlightCard>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Minimal Footer */}
-      <footer className="border-t border-white/[0.06] bg-[#050507]">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-zinc-400">
-            <Shield className="h-3.5 w-3.5 text-zinc-500" />
-            <span className="font-medium text-zinc-200">Team 2B2T</span>
-            <span className="text-zinc-600">&middot;</span>
+      {/* Minimal Editorial Footer */}
+      <footer className="border-t border-[#E4E2DC] bg-[#F6F5F1]">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-[#52504B] sm:flex-row sm:px-6 lg:px-10">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#111111] font-mono text-[9px] font-semibold text-[#F6F5F1]">
+              CW
+            </span>
+            <span className="font-semibold text-[#111111]">Team 2B2T</span>
+            <span className="text-[#CFCCC3]">&middot;</span>
             <span>Klymb AI Hackathon</span>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-zinc-500">
-            <span className="font-mono">POST /api/context-war/analyze</span>
+          <div className="flex items-center gap-4 font-mono text-[11px] text-[#78746C]">
+            <span>POST /api/context-war/analyze</span>
           </div>
         </div>
       </footer>

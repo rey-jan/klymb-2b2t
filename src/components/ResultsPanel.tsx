@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { MagneticButton } from "./MagneticButton";
 import { RecordCard } from "./RecordCard";
 import { VerdictBanner } from "./VerdictBanner";
 import type { AnalysisResult } from "./types";
@@ -33,39 +34,41 @@ function GraderJsonCode({
 }) {
   return (
     <code className="block font-mono text-[13px] leading-7">
-      <span className="text-zinc-500">{"{"}</span>
+      <span className="text-[#8A867E]">{"{"}</span>
       {"\n"}
       {"  "}
-      <span className="text-sky-300">&quot;decision&quot;</span>
-      <span className="text-zinc-500">: </span>
-      <span className="text-emerald-300">&quot;{decision}&quot;</span>
-      <span className="text-zinc-500">,</span>
+      <span className="text-[#1D4ED8]">&quot;decision&quot;</span>
+      <span className="text-[#8A867E]">: </span>
+      <span className="font-medium text-[#047857]">&quot;{decision}&quot;</span>
+      <span className="text-[#8A867E]">,</span>
       {"\n"}
       {"  "}
-      <span className="text-sky-300">&quot;evidence&quot;</span>
-      <span className="text-zinc-500">: </span>
+      <span className="text-[#1D4ED8]">&quot;evidence&quot;</span>
+      <span className="text-[#8A867E]">: </span>
       {evidence.length === 0 ? (
-        <span className="text-zinc-400">[]</span>
+        <span className="text-[#52504B]">[]</span>
       ) : (
         <>
-          <span className="text-zinc-500">[</span>
+          <span className="text-[#8A867E]">[</span>
           {"\n"}
           {evidence.map((id, i) => (
             <React.Fragment key={`${id}-${i}`}>
               {"    "}
-              <span className="text-amber-200">&quot;{id}&quot;</span>
+              <span className="font-medium text-[#D9381E]">
+                &quot;{id}&quot;
+              </span>
               {i < evidence.length - 1 && (
-                <span className="text-zinc-500">,</span>
+                <span className="text-[#8A867E]">,</span>
               )}
               {"\n"}
             </React.Fragment>
           ))}
           {"  "}
-          <span className="text-zinc-500">]</span>
+          <span className="text-[#8A867E]">]</span>
         </>
       )}
       {"\n"}
-      <span className="text-zinc-500">{"}"}</span>
+      <span className="text-[#8A867E]">{"}"}</span>
     </code>
   );
 }
@@ -126,46 +129,45 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
 
   if (isAnalyzing) {
     return (
-      <section className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#0b0b0f]/80 p-5 sm:p-6 cw-glass-panel">
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#E4E2DC] bg-[#FFFFFF] p-6 shadow-[0_14px_40px_-24px_rgba(17,17,17,0.14)]">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-xs font-medium text-zinc-200">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-sky-500/25 bg-sky-500/10 text-sky-300">
+          <div className="flex items-center gap-2.5 text-sm font-medium text-[#111111]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF4D2D]/10 text-[#FF4D2D]">
               <Sparkles className="h-3.5 w-3.5 animate-pulse" />
             </span>
             <span>Evaluating authority precedence &amp; extracting proof...</span>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78746C]">
             Live Solver
           </span>
         </div>
 
-        {/* Animated progress track */}
-        <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
-          <div className="cw-scan-bar absolute inset-y-0 left-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-zinc-200/80 to-transparent" />
+        <div className="relative h-1 w-full overflow-hidden rounded-full bg-[#EFEDE7]">
+          <div className="cw-scan-bar absolute inset-y-0 left-0 w-1/3 rounded-full bg-[#FF4D2D]" />
         </div>
 
-        {/* Verdict skeleton */}
-        <div className="cw-skeleton h-36 rounded-2xl border border-white/[0.06]" />
-        <div className="cw-skeleton h-3.5 w-36 rounded-full" />
-        <div className="cw-skeleton h-32 rounded-xl border border-white/[0.06]" />
-        <div className="cw-skeleton h-32 rounded-xl border border-white/[0.06]" />
+        <div className="cw-skeleton-light h-36 rounded-2xl border border-[#E4E2DC]" />
+        <div className="cw-skeleton-light h-3.5 w-40 rounded-full" />
+        <div className="cw-skeleton-light h-32 rounded-2xl border border-[#E4E2DC]" />
+        <div className="cw-skeleton-light h-32 rounded-2xl border border-[#E4E2DC]" />
       </section>
     );
   }
 
   if (!result) {
     return (
-      <section className="flex min-h-[480px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.1] bg-[#0b0b0f]/50 p-8 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.1] bg-white/[0.04] text-zinc-300">
+      <section className="flex min-h-[480px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#CFCCC3] bg-[#FFFFFF]/70 p-8 text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E4E2DC] bg-[#F6F5F1] text-[#111111]">
           <ShieldCheck className="h-6 w-6" />
         </div>
-        <h3 className="mt-4 text-base font-semibold text-zinc-100">
+        <h3 className="mt-4 text-base font-semibold text-[#111111]">
           Ready to Verify Placement Eligibility
         </h3>
-        <p className="mt-1.5 max-w-md text-sm text-zinc-400">
-          Select one of the sample cases or paste custom JSON documents, then
-          click{" "}
-          <span className="font-medium text-zinc-200">Analyze Eligibility</span>{" "}
+        <p className="mt-1.5 max-w-md text-sm text-[#52504B]">
+          Select a sample case or paste custom JSON documents, then click{" "}
+          <span className="font-semibold text-[#111111]">
+            Analyze Eligibility
+          </span>{" "}
           to inspect the verdict, citations, and filtered noise.
         </p>
       </section>
@@ -176,22 +178,22 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
 
   return (
     <section className="flex flex-col gap-5">
-      {/* Top Toolbar: Visual Proof | Grader JSON Tabs */}
+      {/* Toolbar: Visual Proof | Grader JSON Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
           aria-label="Results view mode"
-          className="inline-flex rounded-xl border border-white/[0.08] bg-[#0b0b0f]/90 p-1"
+          className="inline-flex rounded-full border border-[#E4E2DC] bg-[#FFFFFF] p-1 shadow-[0_4px_16px_-10px_rgba(17,17,17,0.12)]"
         >
           <button
             role="tab"
             type="button"
             aria-selected={viewMode === "visual"}
             onClick={() => setViewMode("visual")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
               viewMode === "visual"
-                ? "bg-zinc-800 text-zinc-100 shadow-sm shadow-black/40"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#111111] text-[#F6F5F1]"
+                : "text-[#52504B] hover:text-[#111111]"
             }`}
           >
             <Eye className="h-3.5 w-3.5" />
@@ -202,10 +204,10 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
             type="button"
             aria-selected={viewMode === "json"}
             onClick={() => setViewMode("json")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
               viewMode === "json"
-                ? "bg-zinc-800 text-zinc-100 shadow-sm shadow-black/40"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "bg-[#111111] text-[#F6F5F1]"
+                : "text-[#52504B] hover:text-[#111111]"
             }`}
           >
             <Braces className="h-3.5 w-3.5" />
@@ -215,7 +217,7 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
 
         <span
           suppressHydrationWarning
-          className="font-mono text-[11px] text-zinc-500"
+          className="font-mono text-[11px] uppercase tracking-wider text-[#78746C]"
         >
           {result.analyzedAt === "Sample"
             ? "Sample preview"
@@ -225,61 +227,58 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
 
       {/* Subtle Mock Fallback Banner */}
       {result.isMockFallback && (
-        <div className="cw-animate-verdict flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/[0.05] px-3.5 py-2.5 text-xs text-amber-200/90">
+        <div className="cw-animate-verdict flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
           <div className="flex min-w-0 items-center gap-2">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" />
             <span className="truncate">
               Live API unreachable — showing local mock fallback
               {result.fallbackReason ? ` (${result.fallbackReason})` : ""}.
             </span>
           </div>
-          <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-amber-300">
+          <span className="shrink-0 rounded-full border border-amber-400/60 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-900">
             Mock Fallback
           </span>
         </div>
       )}
 
       {viewMode === "json" ? (
-        <div className="cw-animate-verdict overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0b0b0f]/95 cw-glass-panel">
-          <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-4 py-3">
+        <div className="cw-animate-verdict overflow-hidden rounded-2xl border border-[#E4E2DC] bg-[#FFFFFF] shadow-[0_14px_40px_-24px_rgba(17,17,17,0.14)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E2DC] bg-[#FAF9F6] px-5 py-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-              </div>
-              <span className="font-mono text-[11px] text-zinc-400">
+              <span className="font-mono text-xs font-semibold text-[#111111]">
                 grader-output.json
               </span>
-              <span className="hidden rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 sm:inline-block">
+              <span className="hidden rounded-full border border-[#E4E2DC] bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[10px] text-[#78746C] sm:inline-block">
                 strict {"{ decision, evidence }"}
               </span>
             </div>
 
-            <button
+            <MagneticButton
               type="button"
+              strength={0.22}
+              dataCursor="COPY"
               onClick={handleCopy}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
                 copied
-                  ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-200"
-                  : "border-white/[0.1] bg-white/[0.04] text-zinc-200 hover:border-white/[0.2] hover:bg-white/[0.08]"
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                  : "border-[#111111] bg-[#111111] text-[#F6F5F1] hover:border-[#FF4D2D] hover:bg-[#FF4D2D]"
               }`}
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  Copied
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  Copy JSON
+                  <span>Copy JSON</span>
                 </>
               )}
-            </button>
+            </MagneticButton>
           </div>
 
-          <pre className="cw-scroll max-h-[600px] overflow-auto bg-[#07070a] p-5">
+          <pre className="cw-scroll max-h-[600px] overflow-auto bg-[#FFFFFF] p-6">
             <GraderJsonCode
               decision={result.verdict}
               evidence={result.evidenceIds}
@@ -287,21 +286,21 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
           </pre>
         </div>
       ) : (
-        <div key={resultKey} className="flex flex-col gap-5">
+        <div key={resultKey} className="flex flex-col gap-6">
           {/* Animated Verdict Banner */}
           <VerdictBanner result={result} />
 
-          {/* Cited Proof Section (1–5) */}
+          {/* Cited Proof Cards */}
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E4E2DC] pb-2.5">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="h-4 w-4 text-emerald-400/80" />
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-200">
+                <FileCheck2 className="h-4 w-4 text-[#FF4D2D]" />
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#111111]">
                   Cited Proof ({result.citedProofs.length})
                 </h3>
               </div>
-              <span className="text-xs text-zinc-500">
-                Decisive evidence used in verdict
+              <span className="text-xs text-[#78746C]">
+                Minimal decisive evidence
               </span>
             </div>
 
@@ -317,37 +316,37 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
                   matchedFields={proof.matchedFields}
                   relevanceScore={proof.relevanceScore}
                   role={proof.role}
-                  animationDelayMs={index * 55}
+                  animationDelayMs={index * 60}
                 />
               ))}
             </div>
           </div>
 
-          {/* Collapsible Filtered Out / Superseded Section */}
+          {/* Collapsible Filtered Out & Superseded Section */}
           {result.filteredRecords.length > 0 && (
-            <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0a0a0e]/60">
+            <div className="overflow-hidden rounded-2xl border border-[#E4E2DC] bg-[#F1EFE9]/75">
               <button
                 type="button"
                 onClick={() => setFilteredOpen((prev) => !prev)}
                 aria-expanded={filteredOpen}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.02] cursor-pointer"
+                className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-[#EAE7DF]/70 cursor-pointer"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <Layers className="h-4 w-4 text-zinc-500" />
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <Layers className="h-4 w-4 text-[#78746C]" />
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#52504B]">
                     Filtered Out &amp; Superseded
                   </span>
-                  <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] tabular-nums text-zinc-400 line-through decoration-zinc-600">
+                  <span className="rounded-full border border-[#DCD9D0] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-[#78746C] line-through decoration-[#A8A49B]">
                     {result.filteredRecords.length} ignored
                   </span>
                   {supersededCount > 0 && (
-                    <span className="rounded-full border border-rose-500/20 bg-rose-500/[0.06] px-2 py-0.5 font-mono text-[10px] tabular-nums text-rose-300/80 line-through decoration-rose-400/60">
+                    <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-rose-700 line-through">
                       {supersededCount} superseded
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+                <div className="flex items-center gap-2 text-[11px] font-medium text-[#78746C]">
                   <span className="hidden sm:inline">
                     {filteredOpen ? "Collapse" : "Show excluded docs"}
                   </span>
@@ -361,7 +360,7 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
 
               <div className="cw-accordion" data-open={filteredOpen}>
                 <div className="cw-accordion-inner">
-                  <div className="flex flex-col gap-2 border-t border-white/[0.06] p-3.5">
+                  <div className="flex flex-col gap-2 border-t border-[#E4E2DC] p-4">
                     {result.filteredRecords.map((rec) => {
                       const cls = classificationMap.get(rec.id);
                       return (

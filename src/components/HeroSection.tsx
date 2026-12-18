@@ -1,95 +1,160 @@
 "use client";
 
-import React from "react";
-import { ArrowDownRight, Braces, FileCheck2, ShieldCheck } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import { ArrowDownRight, ArrowRight } from "lucide-react";
+import { MagneticButton } from "./MagneticButton";
+
+const TICKER_ITEMS = [
+  "FINAL > DRAFT",
+  "OFFICIAL CORRECTION",
+  "1–5 CITATIONS",
+  "F1 SCORED",
+  "NOISE SUPPRESSED",
+  "STRICT JSON",
+];
 
 export function HeroSection() {
-  const scrollToWorkbench = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const headlineRef = useRef<HTMLDivElement | null>(null);
+  const tickerParallaxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+    if (reducedMotion.matches) return;
+
+    let rafId = 0;
+
+    const updateParallax = () => {
+      const y = window.scrollY || 0;
+      const clamped = Math.min(y, 900);
+
+      if (headlineRef.current) {
+        const translateY = clamped * 0.14;
+        const scale = Math.max(0.92, 1 - clamped * 0.0001);
+        const opacity = Math.max(0.25, 1 - clamped / 760);
+        headlineRef.current.style.transform = `translate3d(0, ${translateY.toFixed(
+          2
+        )}px, 0) scale(${scale.toFixed(4)})`;
+        headlineRef.current.style.opacity = opacity.toFixed(3);
+      }
+
+      if (tickerParallaxRef.current) {
+        const shiftX = -clamped * 0.18;
+        tickerParallaxRef.current.style.transform = `translate3d(${shiftX.toFixed(
+          2
+        )}px, 0, 0)`;
+      }
+
+      rafId = 0;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const scrollTo = (id: string) => (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
-    const target = document.getElementById("workbench");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    const target = document.getElementById(id);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden border-b border-white/[0.06]"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[#E4E2DC] bg-[#F6F5F1] pt-24"
     >
-      {/* Subtle Grid + Soft Ambient Glow */}
+      {/* Subtle architectural drafting lines */}
       <div
         aria-hidden="true"
-        className="cw-bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_15%,#000_35%,transparent_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-36 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(120,130,255,0.12),rgba(16,185,129,0.04)_45%,transparent_72%)] blur-3xl"
+        className="cw-editorial-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_80%_68%_at_50%_40%,#000_30%,transparent_100%)]"
       />
 
-      <div className="relative mx-auto flex max-w-[1040px] flex-col items-center px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-24 sm:pt-24">
-        {/* Eyebrow Pill */}
-        <div className="cw-animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 text-xs text-zinc-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          <span className="font-medium tracking-tight">
-            Klymb AI Hackathon &middot; Context War
+      {/* Main Editorial Centerpiece */}
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:px-10">
+        {/* Top meta row */}
+        <div className="cw-animate-fade-up mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DC] pb-4">
+          <div className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#52504B]">
+            <span className="h-2 w-2 rounded-full bg-[#FF4D2D]" />
+            <span>Klymb AI Hackathon</span>
+            <span className="text-[#CFCCC3]">/</span>
+            <span>Eligibility Verification Engine</span>
+          </div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#78746C]">
+            Ed. 01 — 2026
           </span>
         </div>
 
-        {/* Display Headline */}
-        <h1 className="cw-animate-fade-up cw-delay-1 mt-6 max-w-3xl bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-transparent sm:text-6xl">
-          Signal over noise for placement eligibility.
-        </h1>
-
-        {/* 1-Line Value Prop */}
-        <p className="cw-animate-fade-up cw-delay-2 mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-          Resolve conflicting policies, suppress superseded drafts, and return
-          exact eligibility verdicts backed by 1–5 verifiable citations.
-        </p>
-
-        {/* CTA Row */}
-        <div className="cw-animate-fade-up cw-delay-3 mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="#workbench"
-            onClick={scrollToWorkbench}
-            className="group inline-flex items-center gap-2 rounded-full bg-zinc-100 px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-[0_1px_2px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.2)_inset] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_12px_32px_-8px_rgba(255,255,255,0.25)] active:translate-y-0"
-          >
-            <span>Open Live Workbench</span>
-            <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-          </a>
-
-          <a
-            href="#how-it-works"
-            className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.02] px-5 py-2.5 text-sm font-medium text-zinc-300 transition-all duration-200 hover:border-white/[0.2] hover:bg-white/[0.06] hover:text-white"
-          >
-            How It Works
-          </a>
+        {/* Scroll-linked Oversized Headline */}
+        <div ref={headlineRef} className="origin-left will-change-transform">
+          <h1 className="max-w-[1100px] text-[clamp(3.3rem,9.2vw,8.25rem)] font-semibold leading-[0.94] tracking-[-0.048em] text-[#111111]">
+            <span className="block overflow-hidden pb-1">
+              <span className="cw-hero-unmask block">Cut the noise</span>
+            </span>
+            <span className="block overflow-hidden pb-2">
+              <span className="cw-hero-unmask cw-delay-1 block">
+                Cite the <span className="text-[#FF4D2D]">proof.</span>
+              </span>
+            </span>
+          </h1>
         </div>
 
-        {/* Minimal Proof Strip */}
-        <div className="cw-animate-fade-up cw-delay-4 mt-12 grid w-full max-w-2xl grid-cols-1 divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-[#0a0a0e]/70 backdrop-blur-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="flex items-center justify-center gap-2.5 px-4 py-3.5 text-xs text-zinc-400">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400/90" />
-            <span>
-              <strong className="font-semibold text-zinc-200">Authority</strong>{" "}
-              precedence
-            </span>
+        {/* Asymmetric editorial pitch + CTAs */}
+        <div className="cw-animate-fade-up cw-delay-2 mt-10 grid grid-cols-1 items-end gap-8 md:grid-cols-12 md:mt-14">
+          <p className="max-w-xl text-lg leading-relaxed text-[#52504B] sm:text-xl md:col-span-7">
+            Resolve conflicting placement policies, suppress superseded drafts,
+            and output auditable verdicts backed by 1–5 minimal citations.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 md:col-span-5 md:justify-end">
+            <MagneticButton
+              href="#workbench"
+              onClick={scrollTo("workbench")}
+              dataCursor="OPEN"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[#111111] px-6 py-3.5 text-sm font-semibold text-[#F6F5F1] shadow-[0_14px_30px_-12px_rgba(17,17,17,0.35)] transition-colors duration-200 hover:bg-[#FF4D2D]"
+            >
+              <span>Launch Workbench</span>
+              <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+            </MagneticButton>
+
+            <MagneticButton
+              href="#how-it-works"
+              onClick={scrollTo("how-it-works")}
+              strength={0.18}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4D1C8] bg-[#FFFFFF]/70 px-5 py-3.5 text-sm font-medium text-[#111111] transition-colors duration-200 hover:border-[#111111] hover:bg-[#FFFFFF]"
+            >
+              <span>How It Works</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </MagneticButton>
           </div>
-          <div className="flex items-center justify-center gap-2.5 px-4 py-3.5 text-xs text-zinc-400">
-            <FileCheck2 className="h-4 w-4 shrink-0 text-sky-400/90" />
-            <span>
-              <strong className="font-semibold tabular-nums text-zinc-200">
-                1–5
-              </strong>{" "}
-              minimal citations
-            </span>
-          </div>
-          <div className="flex items-center justify-center gap-2.5 px-4 py-3.5 text-xs text-zinc-400">
-            <Braces className="h-4 w-4 shrink-0 text-indigo-400/90" />
-            <span>
-              <strong className="font-semibold text-zinc-200">Strict</strong>{" "}
-              grader JSON
-            </span>
+        </div>
+      </div>
+
+      {/* Bottom Rules Marquee Ticker Strip */}
+      <div className="relative overflow-hidden border-t border-[#E4E2DC] bg-[#FFFFFF] py-3.5">
+        <div ref={tickerParallaxRef} className="will-change-transform">
+          <div className="cw-marquee-track">
+            {[...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS].map(
+              (item, idx) => (
+                <div
+                  key={`${item}-${idx}`}
+                  className="flex items-center gap-6 pr-6 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#111111]"
+                >
+                  <span>{item}</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2D]" />
+                </div>
+              )
+            )}
           </div>
         </div>
       </div>
