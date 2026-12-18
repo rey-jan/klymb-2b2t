@@ -29,6 +29,7 @@ export async function POST(request: Request) {
         explanation: result.explanation,
         superseded_ids: result.superseded_ids,
         doc_classifications: result.doc_classifications,
+        ...(result.model_used ? { model_used: result.model_used } : {}),
       },
       { status: 200 }
     );

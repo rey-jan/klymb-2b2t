@@ -14,14 +14,20 @@ import type {
   DocRole,
 } from "./types";
 
-const MODEL_NAME = "gemini-3.5-flash-lite";
-const REQUEST_TIMEOUT_MS = 12_000;
-const RETRY_DELAYS_MS = [1000, 2000];
+const DEFAULT_MODELS = [
+  "gemini-helium",
+  "gemini-4-hydrogen",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+];
+const REQUEST_TIMEOUT_MS = 9_000;
 const GRADER_MAX_OUTPUT_TOKENS = 160;
 const ANALYZE_MAX_OUTPUT_TOKENS = 1536;
 const MAX_EVIDENCE_IDS = 5;
 
-const RETRYABLE_STATUS_CODES = new Set([408, 429, 500, 502, 503, 504]);
+const FAILOVER_STATUS_CODES = new Set([404, 408, 429, 500, 502, 503, 504]);
 
 const VALID_DECISIONS = new Set<Decision>([
   "eligible",
@@ -187,25 +193,62 @@ function buildCompactPrompt(input: ContextWarInput): string {
   return JSON.stringify({ q: input.question, docs });
 }
 
-function isTransientError(error: unknown): boolean {
+function getModelChain(): string[] {
+  const raw = process.env.GEMINI_MODELS;
+  if (!raw || raw.trim().length === 0) {
+    return DEFAULT_MODELS;
+  }
+
+  const seen = new Set<string>();
+  const parsed: string[] = [];
+  for (const part of raw.split(",")) {
+    const model = part.trim();
+    if (!model || seen.has(model)) continue;
+    seen.add(model);
+    parsed.push(model);
+  }
+
+  return parsed.length > 0 ? parsed : DEFAULT_MODELS;
+}
+
+function getErrorStatus(error: unknown): number | undefined {
+  if (error instanceof ApiError) {
+    return error.status;
+  }
+  if (typeof error === "object" && error !== null) {
+    const status = (error as { status?: unknown }).status;
+    if (typeof status === "number") {
+      return status;
+    }
+  }
+  return undefined;
+}
+
+function isThinkingConfigError(error: unknown): boolean {
+  const status = getErrorStatus(error);
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "object" && error !== null
+        ? String((error as { message?: unknown }).message ?? "")
+        : "";
+  return status === 400 && /thinking/i.test(message);
+}
+
+function isFailoverError(error: unknown): boolean {
   const seen = new Set<unknown>();
   let current: unknown = error;
 
   while (current && !seen.has(current)) {
     seen.add(current);
 
-    if (current instanceof ApiError && RETRYABLE_STATUS_CODES.has(current.status)) {
+    const status = getErrorStatus(current);
+    if (status !== undefined && FAILOVER_STATUS_CODES.has(status)) {
       return true;
     }
 
     if (typeof current === "object" && current !== null) {
       const record = current as Record<string, unknown>;
-      if (
-        typeof record.status === "number" &&
-        RETRYABLE_STATUS_CODES.has(record.status)
-      ) {
-        return true;
-      }
       if (
         typeof record.code === "string" &&
         (record.code === "ECONNRESET" ||
@@ -227,7 +270,7 @@ function isTransientError(error: unknown): boolean {
       }
       if (
         typeof record.message === "string" &&
-        /\b(429|500|502|503|504|timeout|timed out|aborted|overloaded|unavailable|rate limit|resource exhausted|socket hang up|fetch failed|network)\b/i.test(
+        /\b(404|429|500|502|503|504|not found|does not exist|unsupported model|timeout|timed out|aborted|overloaded|unavailable|rate limit|resource exhausted|socket hang up|fetch failed|network)\b/i.test(
           record.message
         )
       ) {
@@ -242,70 +285,115 @@ function isTransientError(error: unknown): boolean {
   return false;
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function describeError(error: unknown): string {
+  const status = getErrorStatus(error);
+  if (error instanceof Error) {
+    if (error.name === "AbortError" || error.name === "TimeoutError") {
+      return `Timeout after ${REQUEST_TIMEOUT_MS}ms`;
+    }
+    return status !== undefined
+      ? `HTTP ${status}: ${error.message}`
+      : error.message || error.name;
+  }
+  return status !== undefined ? `HTTP ${status}` : String(error);
 }
 
-async function generateJsonWithRetry(params: {
+async function callModelOnce(
+  ai: GoogleGenAI,
+  model: string,
+  params: {
+    contents: string;
+    systemInstruction: string;
+    responseSchema: Schema;
+    maxOutputTokens: number;
+  },
+  useThinkingConfig: boolean
+): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await ai.models.generateContent({
+      model,
+      contents: params.contents,
+      config: {
+        systemInstruction: params.systemInstruction,
+        temperature: 0,
+        maxOutputTokens: params.maxOutputTokens,
+        responseMimeType: "application/json",
+        responseSchema: params.responseSchema,
+        ...(useThinkingConfig
+          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }
+          : {}),
+        abortSignal: controller.signal,
+        httpOptions: {
+          timeout: REQUEST_TIMEOUT_MS,
+          retryOptions: { attempts: 1 },
+        },
+      },
+    });
+
+    const rawText = response.text;
+    if (!rawText) {
+      throw new Error("Model returned an empty response.");
+    }
+
+    try {
+      return JSON.parse(rawText);
+    } catch {
+      throw new Error("Model returned invalid JSON.");
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function generateJsonWithFallback(params: {
   contents: string;
   systemInstruction: string;
   responseSchema: Schema;
   maxOutputTokens: number;
-}): Promise<unknown> {
+}): Promise<{ data: unknown; model: string }> {
   const ai = getGenAIClient();
-  let lastError: unknown;
+  const models = getModelChain();
+  const failures: string[] = [];
 
-  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    const hasNext = i < models.length - 1;
 
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
-        contents: params.contents,
-        config: {
-          systemInstruction: params.systemInstruction,
-          temperature: 0,
-          maxOutputTokens: params.maxOutputTokens,
-          responseMimeType: "application/json",
-          responseSchema: params.responseSchema,
-          thinkingConfig: {
-            thinkingLevel: ThinkingLevel.MINIMAL,
-          },
-          abortSignal: controller.signal,
-          httpOptions: {
-            timeout: REQUEST_TIMEOUT_MS,
-            retryOptions: { attempts: 1 },
-          },
-        },
-      });
-
-      const rawText = response.text;
-      if (!rawText) {
-        throw new Error("Model returned an empty response.");
-      }
-
-      try {
-        return JSON.parse(rawText);
-      } catch {
-        throw new Error("Model returned invalid JSON.");
-      }
+      const data = await callModelOnce(ai, model, params, true);
+      return { data, model };
     } catch (error) {
-      lastError = error;
-      const canRetry =
-        attempt < RETRY_DELAYS_MS.length && isTransientError(error);
-      if (!canRetry) {
+      if (isThinkingConfigError(error)) {
+        try {
+          const data = await callModelOnce(ai, model, params, false);
+          return { data, model };
+        } catch (retryError) {
+          error = retryError;
+        }
+      }
+
+      const reason = describeError(error);
+      failures.push(`${model}: ${reason}`);
+
+      if (!hasNext || !isFailoverError(error)) {
+        console.warn(
+          `[context-war] model "${model}" failed (${reason}); ${hasNext ? "not failing over" : "no fallback models left"}.`
+        );
         throw error;
       }
-      await sleep(RETRY_DELAYS_MS[attempt]);
-    } finally {
-      clearTimeout(timer);
+
+      console.warn(
+        `[context-war] model "${model}" failed (${reason}); failing over to "${models[i + 1]}".`
+      );
     }
   }
 
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("Failed to get a response from Gemini.");
+  throw new Error(
+    `All Gemini models failed (${failures.join(" | ") || "no models configured"}).`
+  );
 }
 
 function normalizeDecision(value: unknown): Decision {
@@ -473,25 +561,28 @@ function postValidateAnalysis(
 export async function solveContextWarFast(
   input: ContextWarInput
 ): Promise<ContextWarResult> {
-  const parsed = await generateJsonWithRetry({
+  const { data } = await generateJsonWithFallback({
     contents: buildCompactPrompt(input),
     systemInstruction: CORE_RUBRIC,
     responseSchema: GRADER_RESPONSE_SCHEMA,
     maxOutputTokens: GRADER_MAX_OUTPUT_TOKENS,
   });
 
-  return postValidateGrader(parsed, input);
+  return postValidateGrader(data, input);
 }
 
 export async function solveContextWar(
   input: ContextWarInput
 ): Promise<AnalysisResult> {
-  const parsed = await generateJsonWithRetry({
+  const { data, model } = await generateJsonWithFallback({
     contents: buildCompactPrompt(input),
     systemInstruction: ANALYZE_SYSTEM_INSTRUCTION,
     responseSchema: ANALYSIS_RESPONSE_SCHEMA,
     maxOutputTokens: ANALYZE_MAX_OUTPUT_TOKENS,
   });
 
-  return postValidateAnalysis(parsed, input);
+  return {
+    ...postValidateAnalysis(data, input),
+    model_used: model,
+  };
 }

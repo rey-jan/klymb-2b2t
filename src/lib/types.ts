@@ -36,4 +36,5 @@ export type AnalysisResult = {
   explanation: string;
   superseded_ids: string[];
   doc_classifications: DocClassification[];
+  model_used?: string;
 };
