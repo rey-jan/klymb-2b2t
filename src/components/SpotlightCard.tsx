@@ -7,6 +7,11 @@ interface SpotlightCardProps {
   className?: string;
   as?: "article" | "div";
   style?: React.CSSProperties;
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
+  role?: string;
+  tabIndex?: number;
+  ariaExpanded?: boolean;
 }
 
 export function SpotlightCard({
@@ -14,6 +19,11 @@ export function SpotlightCard({
   className = "",
   as = "article",
   style,
+  onClick,
+  onKeyDown,
+  role,
+  tabIndex,
+  ariaExpanded,
 }: SpotlightCardProps) {
   const ref = useRef<HTMLElement | null>(null);
 
@@ -32,6 +42,11 @@ export function SpotlightCard({
           ref.current = node;
         }}
         onMouseMove={handleMouseMove}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+        role={role}
+        tabIndex={tabIndex}
+        aria-expanded={ariaExpanded}
         style={style}
         className={`cw-spotlight ${className}`}
       >
@@ -46,6 +61,11 @@ export function SpotlightCard({
         ref.current = node;
       }}
       onMouseMove={handleMouseMove}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+      role={role}
+      tabIndex={tabIndex}
+      aria-expanded={ariaExpanded}
       style={style}
       className={`cw-spotlight ${className}`}
     >

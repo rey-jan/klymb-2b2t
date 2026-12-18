@@ -57,8 +57,27 @@ export function RecordCard({
   );
 
   if (variant === "dimmed") {
+    const toggle = () => setShowRaw((prev) => !prev);
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    };
+
     return (
-      <article className="group rounded-xl border border-[#E4E2DC]/90 bg-[#FAF9F6] px-4 py-3 opacity-65 transition-all duration-200 hover:border-[#CFCCC3] hover:opacity-95">
+      <article
+        role="button"
+        tabIndex={0}
+        aria-expanded={showRaw}
+        onClick={toggle}
+        onKeyDown={handleKeyDown}
+        className={`group shrink-0 cursor-pointer rounded-xl border px-4 py-3 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
+          showRaw
+            ? "border-[#CFCCC3] bg-[#FFFFFF] opacity-100 shadow-[0_4px_14px_-10px_rgba(17,17,17,0.12)]"
+            : "border-[#E4E2DC]/90 bg-[#FAF9F6] opacity-70 hover:border-[#CFCCC3] hover:bg-[#FFFFFF] hover:opacity-100"
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <FileX2 className="h-3.5 w-3.5 shrink-0 text-[#9A968E] transition-colors group-hover:text-[#52504B]" />
@@ -66,10 +85,10 @@ export function RecordCard({
               {record.id}
             </span>
             <span
-              className={`truncate text-[13px] ${
+              className={`truncate text-[13px] transition-colors ${
                 isSuperseded
-                  ? "text-[#78746C] line-through decoration-[#A8A49B]"
-                  : "text-[#52504B]"
+                  ? "text-[#78746C] line-through decoration-[#A8A49B] group-hover:text-[#52504B]"
+                  : "text-[#52504B] group-hover:text-[#111111]"
               }`}
             >
               {record.title}
@@ -91,18 +110,16 @@ export function RecordCard({
             >
               {isSuperseded ? "Superseded" : "Ignored"}
             </span>
-            <button
-              type="button"
-              onClick={() => setShowRaw((prev) => !prev)}
-              aria-label="Toggle raw JSON"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#78746C] transition-colors hover:bg-[#E4E2DC]/60 hover:text-[#111111] cursor-pointer"
+            <span
+              aria-hidden="true"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#78746C] transition-colors group-hover:bg-[#E4E2DC]/60 group-hover:text-[#111111]"
             >
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  showRaw ? "rotate-180" : ""
+                  showRaw ? "rotate-180 text-[#111111]" : ""
                 }`}
               />
-            </button>
+            </span>
           </div>
         </div>
 
@@ -114,9 +131,15 @@ export function RecordCard({
 
         <div className="cw-accordion" data-open={showRaw}>
           <div className="cw-accordion-inner">
-            <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-lg border border-[#E4E2DC] bg-[#FFFFFF] p-3 font-mono text-[11px] text-[#52504B]">
-              {JSON.stringify(record, null, 2)}
-            </pre>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+              className="cursor-text"
+            >
+              <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-lg border border-[#E4E2DC] bg-[#FAF9F6] p-3 font-mono text-[11px] text-[#52504B]">
+                {JSON.stringify(record, null, 2)}
+              </pre>
+            </div>
           </div>
         </div>
       </article>

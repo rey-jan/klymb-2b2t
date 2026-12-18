@@ -33,7 +33,7 @@ export function HowItWorksFooter() {
     <>
       <section
         id="how-it-works"
-        className="scroll-mt-24 border-t border-[#E4E2DC] bg-[#FFFFFF]"
+        className="scroll-mt-8 border-t border-[#E4E2DC] bg-[#FFFFFF]"
       >
         <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10">
           {/* Section header */}
