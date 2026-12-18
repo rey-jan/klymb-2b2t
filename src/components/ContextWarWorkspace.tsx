@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { CustomCursor } from "./CustomCursor";
 import { HeroSection } from "./HeroSection";
 import { HowItWorksFooter } from "./HowItWorksFooter";
 import { InputPanel } from "./InputPanel";
-import { ResultsPanel } from "./ResultsPanel";
+import { PullCordToggle } from "./PullCordToggle";
+import { ResultsPanel, type ResultsViewMode } from "./ResultsPanel";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { ScrollReveal } from "./ScrollReveal";
 import { SmoothScroll } from "./SmoothScroll";
@@ -157,6 +158,23 @@ export function ContextWarWorkspace() {
   const [result, setResult] = useState<AnalysisResult | null>(() =>
     runMockAnalysis(initialSample.question, initialSample.documents)
   );
+  const [hoverState, setHoverState] = useState<{
+    docId: string;
+    source: "pool" | "results";
+  } | null>(null);
+  const [viewMode, setViewMode] = useState<ResultsViewMode>("visual");
+
+  const hoveredDocId = hoverState?.docId ?? null;
+  const autoScrollDocId =
+    hoverState?.source === "results" ? hoverState.docId : null;
+
+  const handleHoverFromPool = useCallback((docId: string | null) => {
+    setHoverState(docId ? { docId, source: "pool" } : null);
+  }, []);
+
+  const handleHoverFromResults = useCallback((docId: string | null) => {
+    setHoverState(docId ? { docId, source: "results" } : null);
+  }, []);
 
   const { documents, error: jsonError } = useMemo(
     () => parseDocumentsJson(jsonText),
@@ -235,18 +253,19 @@ export function ContextWarWorkspace() {
     }
   };
 
-  const handleSelectSample = (sample: SampleCase) => {
+  const handleSelectSample = useCallback((sample: SampleCase) => {
     const formatted = JSON.stringify(sample.documents, null, 2);
     setQuestion(sample.question);
     setJsonText(formatted);
     setActiveSampleId(sample.id);
+    setHoverState(null);
     const timestamp = new Date().toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
     });
     setResult(runMockAnalysis(sample.question, sample.documents, timestamp));
-  };
+  }, []);
 
   const handleQuestionChange = (val: string) => {
     setQuestion(val);
@@ -258,26 +277,59 @@ export function ContextWarWorkspace() {
     setActiveSampleId(null);
   };
 
-  const handleFormatJson = () => {
-    if (jsonError || !jsonText.trim()) return;
-    try {
-      const parsed = JSON.parse(jsonText);
-      setJsonText(JSON.stringify(parsed, null, 2));
-    } catch {
-      // ignore
+  const handleAnalyze = useCallback(() => {
+    if (isAnalyzing || jsonError || documents.length === 0 || !question.trim()) {
+      return;
     }
-  };
-
-  const handleAnalyze = () => {
-    if (jsonError || documents.length === 0 || !question.trim()) return;
+    setHoverState(null);
     const caseId = activeSampleId ? `sample-${activeSampleId}` : "custom-case";
     void analyzeViaApi(caseId, question, documents);
-  };
+  }, [activeSampleId, documents, isAnalyzing, jsonError, question]);
+
+  // Lightweight keyboard shortcuts (ignored while typing in inputs/textareas)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        Boolean(target?.isContentEditable);
+      if (isTyping) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        handleAnalyze();
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === "1" || e.key === "2" || e.key === "3") {
+        const sample = SAMPLE_CASES[Number(e.key) - 1];
+        if (sample) {
+          e.preventDefault();
+          handleSelectSample(sample);
+        }
+        return;
+      }
+
+      if (e.key === "j" || e.key === "J") {
+        e.preventDefault();
+        setHoverState(null);
+        setViewMode((prev) => (prev === "visual" ? "json" : "visual"));
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleAnalyze, handleSelectSample]);
 
   return (
-    <div className="min-h-screen bg-[#F6F5F1] text-[#111111] selection:bg-[#FF4D2D]/20 selection:text-[#111111]">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] selection:bg-[#FF4D2D]/25 selection:text-[var(--foreground)]">
       <SmoothScroll />
       <ScrollProgressBar />
+      <PullCordToggle />
       <CustomCursor />
 
       <main>
@@ -288,21 +340,16 @@ export function ContextWarWorkspace() {
           id="workbench"
           className="scroll-mt-8 mx-auto max-w-[1440px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10"
         >
-          <div className="mb-10 grid grid-cols-1 items-end gap-5 border-b border-[#E4E2DC] pb-8 md:grid-cols-12">
+          <div className="mb-10 grid grid-cols-1 items-end gap-5 border-b border-[var(--border-hairline)] pb-8 md:grid-cols-12">
             <div className="md:col-span-7">
               <ScrollReveal variant="unmask">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF4D2D]">
-                  Interactive Evaluator
-                </p>
-              </ScrollReveal>
-              <ScrollReveal variant="unmask" delay={80}>
-                <h2 className="mt-2 text-4xl font-semibold tracking-[-0.035em] text-[#111111] sm:text-5xl">
+                <h2 className="text-4xl font-semibold tracking-[-0.035em] text-[var(--foreground)] sm:text-5xl">
                   Live Workbench
                 </h2>
               </ScrollReveal>
             </div>
             <ScrollReveal delay={140} className="md:col-span-5 md:text-right">
-              <p className="text-[15px] leading-relaxed text-[#52504B] md:ml-auto md:max-w-sm">
+              <p className="text-[15px] leading-relaxed text-[var(--ink-secondary)] md:ml-auto md:max-w-sm">
                 Inspect structured document cards, switch sample presets, and
                 verify strict grader output against the live solver.
               </p>
@@ -325,16 +372,25 @@ export function ContextWarWorkspace() {
                   samples={SAMPLE_CASES}
                   activeSampleId={activeSampleId}
                   onSelectSample={handleSelectSample}
-                  onFormatJson={handleFormatJson}
                   onAnalyze={handleAnalyze}
                   isAnalyzing={isAnalyzing}
+                  hoveredDocId={hoveredDocId}
+                  autoScrollDocId={autoScrollDocId}
+                  onHoverDoc={handleHoverFromPool}
                 />
               </ScrollReveal>
             </div>
 
             <div className="lg:col-span-7">
               <ScrollReveal delay={140}>
-                <ResultsPanel result={result} isAnalyzing={isAnalyzing} />
+                <ResultsPanel
+                  result={result}
+                  isAnalyzing={isAnalyzing}
+                  viewMode={viewMode}
+                  onViewModeChange={setViewMode}
+                  hoveredDocId={hoveredDocId}
+                  onHoverDoc={handleHoverFromResults}
+                />
               </ScrollReveal>
             </div>
           </div>

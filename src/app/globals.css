@@ -1,16 +1,116 @@
 @import "tailwindcss";
 
-:root {
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
   --background: #f6f5f1;
   --foreground: #111111;
   --surface: #ffffff;
   --surface-muted: #efede7;
+  --surface-subtle: #faf9f6;
+  --surface-soft: #f1efe9;
+  --surface-tint: #fcfbf8;
   --border-hairline: #e4e2dc;
+  --border-soft: #eceae4;
+  --border-subtle: #f2f0ea;
+  --border-pill: #dcd9d0;
   --border-strong: #cfccc3;
+  --border-dashed: #d4d1c8;
   --accent: #ff4d2d;
   --accent-hover: #e43f20;
+  --accent-soft: #fff8f6;
+  --accent-text: #c83217;
   --ink-secondary: #52504b;
+  --ink-body: #3d3b37;
   --ink-muted: #78746c;
+  --ink-subtle: #9a968e;
+  --ink-disabled: #8a867e;
+  --ink-strikethrough: #a8a49b;
+  --inverse-bg: #111111;
+  --inverse-fg: #f6f5f1;
+  --grid-line: rgba(17, 17, 17, 0.04);
+  --scroll-thumb: rgba(17, 17, 17, 0.18);
+  --scroll-thumb-hover: rgba(17, 17, 17, 0.34);
+  --spotlight-accent: rgba(255, 77, 45, 0.075);
+  --spotlight-base: rgba(17, 17, 17, 0.025);
+  --card-shadow: 0 14px 40px -24px rgba(17, 17, 17, 0.14);
+  --card-shadow-sm: 0 8px 24px -18px rgba(17, 17, 17, 0.16);
+  --toolbar-shadow: 0 4px 16px -10px rgba(17, 17, 17, 0.12);
+  --btn-shadow: 0 14px 30px -12px rgba(17, 17, 17, 0.35);
+  --btn-shadow-full: 0 14px 28px -14px rgba(17, 17, 17, 0.45);
+  --skeleton-base: #efede7;
+  --skeleton-highlight: #f9f8f5;
+  --json-key: #1d4ed8;
+  --json-string: #047857;
+  --json-id: #d9381e;
+  --json-punct: #8a867e;
+  --cursor-ring-border: rgba(17, 17, 17, 0.35);
+  --cursor-ring-fill: rgba(17, 17, 17, 0.92);
+  --cursor-dot: #111111;
+  --cursor-label: #f6f5f1;
+  --cord-line: #3d3933;
+  --cord-mount: #2b2824;
+  --cord-mount-ring: rgba(17, 17, 17, 0.14);
+  --cord-knob-bg: #1e1c19;
+  --cord-knob-rim: #4b463e;
+  --cord-knob-dot: #f6f5f1;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --background: #141210;
+  --foreground: #f2efe9;
+  --surface: #1d1a17;
+  --surface-muted: #27231e;
+  --surface-subtle: #181512;
+  --surface-soft: #1a1714;
+  --surface-tint: #231f1b;
+  --border-hairline: #2f2a24;
+  --border-soft: #292520;
+  --border-subtle: #25211c;
+  --border-pill: #39332c;
+  --border-strong: #463f37;
+  --border-dashed: #3d372f;
+  --accent: #ff4d2d;
+  --accent-hover: #ff6447;
+  --accent-soft: #2b1a15;
+  --accent-text: #ff8269;
+  --ink-secondary: #bbb5aa;
+  --ink-body: #d6d0c6;
+  --ink-muted: #938c82;
+  --ink-subtle: #787268;
+  --ink-disabled: #6c665d;
+  --ink-strikethrough: #706960;
+  --inverse-bg: #f2efe9;
+  --inverse-fg: #141210;
+  --grid-line: rgba(242, 239, 233, 0.045);
+  --scroll-thumb: rgba(242, 239, 233, 0.2);
+  --scroll-thumb-hover: rgba(242, 239, 233, 0.36);
+  --spotlight-accent: rgba(255, 77, 45, 0.12);
+  --spotlight-base: rgba(242, 239, 233, 0.035);
+  --card-shadow: 0 18px 44px -22px rgba(0, 0, 0, 0.58);
+  --card-shadow-sm: 0 10px 28px -18px rgba(0, 0, 0, 0.52);
+  --toolbar-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.55);
+  --btn-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.65);
+  --btn-shadow-full: 0 14px 28px -14px rgba(0, 0, 0, 0.72);
+  --skeleton-base: #231f1b;
+  --skeleton-highlight: #302a24;
+  --json-key: #82b8ff;
+  --json-string: #6ee7b7;
+  --json-id: #ff7f66;
+  --json-punct: #787268;
+  --cursor-ring-border: rgba(242, 239, 233, 0.4);
+  --cursor-ring-fill: rgba(242, 239, 233, 0.94);
+  --cursor-dot: #f2efe9;
+  --cursor-label: #141210;
+  --cord-line: #c7bfb2;
+  --cord-mount: #e4ded3;
+  --cord-mount-ring: rgba(242, 239, 233, 0.16);
+  --cord-knob-bg: #ebe5da;
+  --cord-knob-rim: #fffcf7;
+  --cord-knob-dot: #ff4d2d;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -21,8 +121,8 @@
 }
 
 html {
-  color-scheme: light;
   background-color: var(--background);
+  scroll-behavior: auto;
 }
 
 body {
@@ -33,7 +133,64 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Smooth View Transition radial theme reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.cw-theme-transitioning::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.cw-theme-transitioning::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Keep the animated pull cord live on top during radial theme reveal */
+.cw-pull-cord-layer {
+  view-transition-name: cw-pull-cord;
+}
+
+::view-transition-group(cw-pull-cord) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(cw-pull-cord) {
+  display: none;
+}
+
+::view-transition-new(cw-pull-cord) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Fallback smooth color fade when View Transitions aren't supported */
+html.cw-theme-fade,
+html.cw-theme-fade body,
+html.cw-theme-fade section,
+html.cw-theme-fade article,
+html.cw-theme-fade footer,
+html.cw-theme-fade div,
+html.cw-theme-fade button,
+html.cw-theme-fade a,
+html.cw-theme-fade textarea,
+html.cw-theme-fade pre,
+html.cw-theme-fade span,
+html.cw-theme-fade h1,
+html.cw-theme-fade h2,
+html.cw-theme-fade h3,
+html.cw-theme-fade h4,
+html.cw-theme-fade p {
+  transition-property: background-color, border-color, color, fill, stroke,
+    box-shadow !important;
+  transition-duration: 340ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Hide native cursor only when custom cursor is active on fine desktop pointers */
@@ -42,7 +199,9 @@ body {
   body.cw-custom-cursor a,
   body.cw-custom-cursor button,
   body.cw-custom-cursor [role="tab"],
-  body.cw-custom-cursor [data-cursor] {
+  body.cw-custom-cursor [data-cursor],
+  body.cw-custom-cursor.cw-dragging-cord,
+  body.cw-custom-cursor.cw-dragging-cord * {
     cursor: none !important;
   }
 
@@ -56,17 +215,17 @@ body {
 .cw-editorial-grid {
   background-image: linear-gradient(
       to right,
-      rgba(17, 17, 17, 0.04) 1px,
+      var(--grid-line) 1px,
       transparent 1px
     ),
-    linear-gradient(to bottom, rgba(17, 17, 17, 0.04) 1px, transparent 1px);
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
 /* Editorial thin scrollbars */
 .cw-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(17, 17, 17, 0.22) transparent;
+  scrollbar-color: var(--scroll-thumb) transparent;
 }
 
 .cw-scroll::-webkit-scrollbar {
@@ -80,11 +239,11 @@ body {
 
 .cw-scroll::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background-color: rgba(17, 17, 17, 0.18);
+  background-color: var(--scroll-thumb);
 }
 
 .cw-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(17, 17, 17, 0.34);
+  background-color: var(--scroll-thumb-hover);
 }
 
 /* Cursor-tracking spotlight sheen for cards */
@@ -103,8 +262,8 @@ body {
   transition: opacity 0.28s ease;
   background: radial-gradient(
     340px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 77, 45, 0.075),
-    rgba(17, 17, 17, 0.025) 45%,
+    var(--spotlight-accent),
+    var(--spotlight-base) 45%,
     transparent 75%
   );
   z-index: 0;
@@ -153,6 +312,28 @@ body {
   }
 }
 
+@keyframes cw-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cw-step-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes cw-shimmer-light {
   0% {
     background-position: -200% 0;
@@ -195,6 +376,19 @@ body {
   animation: cw-verdict-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.cw-panel-reveal {
+  animation: cw-panel-reveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cw-step-fade {
+  animation: cw-step-fade 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-smooth-scroll] {
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
+}
+
 .cw-animate-pulse-dot {
   animation: cw-pulse-dot 2s ease-in-out infinite;
 }
@@ -222,9 +416,9 @@ body {
 .cw-skeleton-light {
   background: linear-gradient(
     90deg,
-    #efede7 0%,
-    #f9f8f5 50%,
-    #efede7 100%
+    var(--skeleton-base) 0%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 100%
   );
   background-size: 200% 100%;
   animation: cw-shimmer-light 1.6s ease-in-out infinite;
@@ -260,6 +454,8 @@ body {
   .cw-hero-unmask,
   .cw-animate-fade-up,
   .cw-animate-verdict,
+  .cw-panel-reveal,
+  .cw-step-fade,
   .cw-animate-pulse-dot,
   .cw-skeleton-light,
   .cw-scan-bar {
@@ -268,5 +464,24 @@ body {
 
   .cw-accordion {
     transition: none !important;
+  }
+
+  html.cw-theme-fade,
+  html.cw-theme-fade body,
+  html.cw-theme-fade section,
+  html.cw-theme-fade article,
+  html.cw-theme-fade footer,
+  html.cw-theme-fade div,
+  html.cw-theme-fade button,
+  html.cw-theme-fade a,
+  html.cw-theme-fade textarea,
+  html.cw-theme-fade pre,
+  html.cw-theme-fade span,
+  html.cw-theme-fade h1,
+  html.cw-theme-fade h2,
+  html.cw-theme-fade h3,
+  html.cw-theme-fade h4,
+  html.cw-theme-fade p {
+    transition-duration: 180ms !important;
   }
 }

@@ -10,13 +10,19 @@ export function ScrollProgressBar() {
     if (!bar) return;
 
     let rafId = 0;
+    let lastProgress = -1;
 
     const update = () => {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      const progress =
+        docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      const rounded = Number(progress.toFixed(4));
+      if (rounded !== lastProgress) {
+        lastProgress = rounded;
+        bar.style.transform = `scaleX(${rounded})`;
+      }
       rafId = 0;
     };
 
@@ -40,7 +46,7 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-[#E4E2DC]/60"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-[var(--border-hairline)]/60"
     >
       <div
         ref={barRef}

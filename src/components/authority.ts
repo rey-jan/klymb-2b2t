@@ -12,36 +12,41 @@ export const ROLE_META: Record<DocRole, AuthorityMeta> = {
   official_policy: {
     label: "Official Policy",
     shortLabel: "Final Policy",
-    badgeClass: "border-[#111111]/15 bg-[#111111]/[0.05] text-[#111111]",
-    dotClass: "bg-[#111111]",
+    badgeClass:
+      "border-[var(--foreground)]/15 bg-[var(--foreground)]/[0.06] text-[var(--foreground)]",
+    dotClass: "bg-[var(--foreground)]",
     tier: "policy",
   },
   correction: {
     label: "Correction",
     shortLabel: "Correction",
-    badgeClass: "border-[#FF4D2D]/30 bg-[#FF4D2D]/[0.08] text-[#C83217]",
+    badgeClass:
+      "border-[#FF4D2D]/30 bg-[#FF4D2D]/[0.09] text-[var(--accent-text)]",
     dotClass: "bg-[#FF4D2D]",
     tier: "correction",
   },
   student_record: {
     label: "Student Record",
     shortLabel: "Official",
-    badgeClass: "border-[#111111]/18 bg-[#F6F5F1] text-[#111111]",
-    dotClass: "bg-[#52504B]",
+    badgeClass:
+      "border-[var(--foreground)]/18 bg-[var(--background)] text-[var(--foreground)]",
+    dotClass: "bg-[var(--ink-secondary)]",
     tier: "record",
   },
   draft: {
     label: "Draft",
     shortLabel: "Draft",
-    badgeClass: "border-amber-600/25 bg-amber-50 text-amber-800",
-    dotClass: "bg-amber-500",
+    badgeClass:
+      "border-amber-600/25 bg-amber-50 text-amber-800 dark:border-amber-400/30 dark:bg-amber-950/50 dark:text-amber-300",
+    dotClass: "bg-amber-500 dark:bg-amber-400",
     tier: "draft",
   },
   noise: {
     label: "Noise",
     shortLabel: "Noise",
-    badgeClass: "border-[#E4E2DC] bg-[#F6F5F1] text-[#78746C]",
-    dotClass: "bg-[#A8A49B]",
+    badgeClass:
+      "border-[var(--border-hairline)] bg-[var(--background)] text-[var(--ink-muted)]",
+    dotClass: "bg-[var(--ink-strikethrough)]",
     tier: "noise",
   },
 };
