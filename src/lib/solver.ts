@@ -22,12 +22,10 @@ const DEFAULT_MODELS = [
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
 ];
-const REQUEST_TIMEOUT_MS = 9_000;
+const REQUEST_TIMEOUT_MS = 15_000;
 const GRADER_MAX_OUTPUT_TOKENS = 160;
 const ANALYZE_MAX_OUTPUT_TOKENS = 1536;
 const MAX_EVIDENCE_IDS = 5;
-
-const FAILOVER_STATUS_CODES = new Set([404, 408, 429, 500, 502, 503, 504]);
 
 const VALID_DECISIONS = new Set<Decision>([
   "eligible",
@@ -235,7 +233,7 @@ function isThinkingConfigError(error: unknown): boolean {
   return status === 400 && /thinking/i.test(message);
 }
 
-function isFailoverError(error: unknown): boolean {
+function isFatalApiKeyError(error: unknown): boolean {
   const seen = new Set<unknown>();
   let current: unknown = error;
 
@@ -243,34 +241,15 @@ function isFailoverError(error: unknown): boolean {
     seen.add(current);
 
     const status = getErrorStatus(current);
-    if (status !== undefined && FAILOVER_STATUS_CODES.has(status)) {
+    if (status === 401) {
       return true;
     }
 
     if (typeof current === "object" && current !== null) {
       const record = current as Record<string, unknown>;
       if (
-        typeof record.code === "string" &&
-        (record.code === "ECONNRESET" ||
-          record.code === "ETIMEDOUT" ||
-          record.code === "EAI_AGAIN" ||
-          record.code === "ENOTFOUND" ||
-          record.code.startsWith("UND_ERR_"))
-      ) {
-        return true;
-      }
-      if (record.name === "AbortError" || record.name === "TimeoutError") {
-        return true;
-      }
-      if (
-        current instanceof TypeError &&
-        /fetch|network/i.test(current.message)
-      ) {
-        return true;
-      }
-      if (
         typeof record.message === "string" &&
-        /\b(404|429|500|502|503|504|not found|does not exist|unsupported model|timeout|timed out|aborted|overloaded|unavailable|rate limit|resource exhausted|socket hang up|fetch failed|network)\b/i.test(
+        /api[_ ]?key[_ ]?(not valid|invalid|expired|missing)|invalid api key|API_KEY_INVALID|UNAUTHENTICATED/i.test(
           record.message
         )
       ) {
@@ -375,18 +354,20 @@ async function generateJsonWithFallback(params: {
         }
       }
 
+      const status = getErrorStatus(error);
+      const statusLabel = status !== undefined ? `status=${status}` : "status=n/a";
       const reason = describeError(error);
-      failures.push(`${model}: ${reason}`);
+      failures.push(`${model} (${statusLabel}): ${reason}`);
 
-      if (!hasNext || !isFailoverError(error)) {
+      if (!hasNext || isFatalApiKeyError(error)) {
         console.warn(
-          `[context-war] model "${model}" failed (${reason}); ${hasNext ? "not failing over" : "no fallback models left"}.`
+          `[context-war] model "${model}" failed (${statusLabel}: ${reason}); ${hasNext ? "fatal API key error, stopping failover" : "no fallback models left"}.`
         );
         throw error;
       }
 
       console.warn(
-        `[context-war] model "${model}" failed (${reason}); failing over to "${models[i + 1]}".`
+        `[context-war] model "${model}" failed (${statusLabel}: ${reason}); failing over to "${models[i + 1]}".`
       );
     }
   }
