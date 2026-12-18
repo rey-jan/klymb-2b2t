@@ -1,16 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  ChevronDown,
-  FileCheck2,
-  FileX2,
-} from "lucide-react";
+import { ChevronDown, FileX2 } from "lucide-react";
 import {
   formatFieldLabel,
   formatRecordValue,
   inferDocumentAuthority,
 } from "./authority";
+import { SpotlightCard } from "./SpotlightCard";
 import type { DocRole, DocumentRecord, VerdictType } from "./types";
 
 interface RecordCardProps {
@@ -27,16 +24,16 @@ interface RecordCardProps {
   animationDelayMs?: number;
 }
 
-const RANK_BADGE: Record<VerdictType, string> = {
-  eligible: "border-emerald-500/30 bg-emerald-500/[0.12] text-emerald-200",
-  ineligible: "border-rose-500/30 bg-rose-500/[0.12] text-rose-200",
-  insufficient_info: "border-amber-500/30 bg-amber-500/[0.12] text-amber-200",
+const RANK_TEXT: Record<VerdictType, string> = {
+  eligible: "text-emerald-700 border-emerald-200 bg-emerald-50",
+  ineligible: "text-rose-700 border-rose-200 bg-rose-50",
+  insufficient_info: "text-amber-800 border-amber-200 bg-amber-50",
 };
 
 const REASON_ACCENT: Record<VerdictType, string> = {
-  eligible: "border-emerald-400/50 bg-emerald-500/[0.04]",
-  ineligible: "border-rose-400/50 bg-rose-500/[0.04]",
-  insufficient_info: "border-amber-400/50 bg-amber-500/[0.04]",
+  eligible: "border-emerald-600 bg-emerald-50/55",
+  ineligible: "border-rose-600 bg-rose-50/55",
+  insufficient_info: "border-amber-500 bg-amber-50/60",
 };
 
 export function RecordCard({
@@ -61,18 +58,18 @@ export function RecordCard({
 
   if (variant === "dimmed") {
     return (
-      <article className="group rounded-xl border border-white/[0.05] bg-[#0a0a0e]/70 px-3.5 py-2.5 opacity-60 transition-all duration-200 hover:border-white/[0.1] hover:opacity-90">
+      <article className="group rounded-xl border border-[#E4E2DC]/90 bg-[#FAF9F6] px-4 py-3 opacity-65 transition-all duration-200 hover:border-[#CFCCC3] hover:opacity-95">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <FileX2 className="h-3.5 w-3.5 shrink-0 text-zinc-600 transition-colors group-hover:text-zinc-400" />
-            <span className="shrink-0 rounded border border-white/[0.06] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
+            <FileX2 className="h-3.5 w-3.5 shrink-0 text-[#9A968E] transition-colors group-hover:text-[#52504B]" />
+            <span className="shrink-0 rounded border border-[#E4E2DC] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#78746C]">
               {record.id}
             </span>
             <span
               className={`truncate text-[13px] ${
                 isSuperseded
-                  ? "text-zinc-500 line-through decoration-zinc-600"
-                  : "text-zinc-400"
+                  ? "text-[#78746C] line-through decoration-[#A8A49B]"
+                  : "text-[#52504B]"
               }`}
             >
               {record.title}
@@ -86,10 +83,10 @@ export function RecordCard({
               {authority.label}
             </span>
             <span
-              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] line-through decoration-current/70 ${
+              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium line-through decoration-current/70 ${
                 isSuperseded
-                  ? "border-rose-500/20 bg-rose-500/[0.06] text-rose-300/75"
-                  : "border-white/[0.08] bg-white/[0.03] text-zinc-500"
+                  ? "border-rose-200 bg-rose-50 text-rose-700"
+                  : "border-[#E4E2DC] bg-[#FFFFFF] text-[#78746C]"
               }`}
             >
               {isSuperseded ? "Superseded" : "Ignored"}
@@ -98,7 +95,7 @@ export function RecordCard({
               type="button"
               onClick={() => setShowRaw((prev) => !prev)}
               aria-label="Toggle raw JSON"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-white/[0.06] hover:text-zinc-200 cursor-pointer"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#78746C] transition-colors hover:bg-[#E4E2DC]/60 hover:text-[#111111] cursor-pointer"
             >
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform duration-200 ${
@@ -110,14 +107,14 @@ export function RecordCard({
         </div>
 
         {classificationReason && (
-          <p className="mt-1.5 pl-6 text-[11px] leading-relaxed text-zinc-500">
+          <p className="mt-1.5 pl-6 text-[11px] leading-relaxed text-[#78746C]">
             {classificationReason}
           </p>
         )}
 
         <div className="cw-accordion" data-open={showRaw}>
           <div className="cw-accordion-inner">
-            <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-lg border border-white/[0.06] bg-zinc-950/90 p-3 font-mono text-[11px] text-zinc-400">
+            <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-lg border border-[#E4E2DC] bg-[#FFFFFF] p-3 font-mono text-[11px] text-[#52504B]">
               {JSON.stringify(record, null, 2)}
             </pre>
           </div>
@@ -127,71 +124,67 @@ export function RecordCard({
   }
 
   return (
-    <article
+    <SpotlightCard
       style={{ animationDelay: `${animationDelayMs}ms` }}
-      className="cw-animate-verdict group rounded-xl border border-white/[0.09] bg-[#0e0e14]/85 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-[#111118] cw-glass-panel"
+      className="cw-animate-verdict rounded-2xl border border-[#E4E2DC] bg-[#FFFFFF] p-5 shadow-[0_8px_24px_-18px_rgba(17,17,17,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111111]/30"
     >
-      {/* Header: Rank + ID + Title + Authority Badge */}
-      <div className="flex flex-wrap items-start justify-between gap-2.5">
+      {/* Card Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {rank !== undefined && (
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${RANK_BADGE[verdict]}`}
+              className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${RANK_TEXT[verdict]}`}
             >
-              <FileCheck2 className="h-3 w-3" />#{rank}
+              {String(rank).padStart(2, "0")}
             </span>
           )}
-          <span className="shrink-0 rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-300">
+          <span className="shrink-0 rounded-md border border-[#E4E2DC] bg-[#F6F5F1] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#111111]">
             {record.id}
           </span>
-          <h4 className="text-sm font-semibold tracking-tight text-zinc-100">
+          <h4 className="text-[15px] font-semibold tracking-[-0.015em] text-[#111111]">
             {record.title}
           </h4>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${authority.badgeClass}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${authority.badgeClass}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${authority.dotClass}`} />
             {authority.label}
           </span>
           {relevanceScore !== undefined && (
-            <span className="rounded-full border border-white/[0.07] bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-zinc-400">
+            <span className="rounded-full border border-[#E4E2DC] bg-[#F6F5F1] px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[#52504B]">
               {Math.round(relevanceScore * 100)}%
             </span>
           )}
         </div>
       </div>
 
-      {/* Prominent 1-line Why Cited Callout */}
+      {/* Prominent 1-line Why Cited */}
       {reason && (
         <div
-          className={`mt-3 rounded-r-lg border-l-2 px-3 py-2 text-xs leading-relaxed text-zinc-300 ${REASON_ACCENT[verdict]}`}
+          className={`mt-3.5 rounded-r-lg border-l-[3px] px-3.5 py-2.5 text-[13px] leading-relaxed text-[#3D3B37] ${REASON_ACCENT[verdict]}`}
         >
-          <span className="font-semibold text-zinc-100">Why cited: </span>
+          <span className="font-semibold text-[#111111]">Why cited: </span>
           <span>{reason}</span>
         </div>
       )}
 
       {/* Key Fields Grid */}
       {detailEntries.length > 0 && (
-        <div className="mt-3.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-0 border-t border-[#ECEAE4] pt-2 sm:grid-cols-2">
           {detailEntries.map(([key, value]) => {
             const isMatched = matchedFields.includes(key);
             const formatted = formatRecordValue(value);
             return (
               <div
                 key={key}
-                className={`flex items-baseline justify-between gap-3 rounded-lg border px-2.5 py-1.5 text-xs ${
-                  isMatched
-                    ? "border-white/[0.1] bg-white/[0.035]"
-                    : "border-white/[0.04] bg-zinc-950/50"
-                }`}
+                className="flex items-baseline justify-between gap-3 border-b border-[#F2F0EA] py-2 text-xs"
               >
                 <span
-                  className={`shrink-0 font-mono text-[10px] ${
-                    isMatched ? "font-medium text-zinc-300" : "text-zinc-500"
+                  className={`shrink-0 font-mono text-[10px] uppercase tracking-wider ${
+                    isMatched ? "font-semibold text-[#111111]" : "text-[#78746C]"
                   }`}
                 >
                   {formatFieldLabel(key)}
@@ -200,10 +193,10 @@ export function RecordCard({
                   title={formatted}
                   className={`truncate text-right ${
                     value === null
-                      ? "italic text-amber-300"
+                      ? "italic text-amber-700"
                       : isMatched
-                      ? "font-medium text-zinc-100"
-                      : "text-zinc-300"
+                      ? "font-semibold text-[#111111]"
+                      : "font-medium text-[#3D3B37]"
                   }`}
                 >
                   {formatted}
@@ -214,25 +207,27 @@ export function RecordCard({
         </div>
       )}
 
-      {/* Footer: Source + Category + Collapsible Raw JSON */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-[11px] text-zinc-500">
+      {/* Footer */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#78746C]">
         <div className="flex items-center gap-2">
-          <span>{record.source ? record.source : record.category}</span>
+          <span className="font-medium text-[#52504B]">
+            {record.source ? record.source : record.category}
+          </span>
           {record.source && record.category && (
             <>
-              <span className="text-zinc-700">&middot;</span>
-              <span className="text-zinc-500">{record.category}</span>
+              <span className="text-[#CFCCC3]">&middot;</span>
+              <span>{record.category}</span>
             </>
           )}
         </div>
         <button
           type="button"
           onClick={() => setShowRaw((prev) => !prev)}
-          className="inline-flex items-center gap-1 font-medium text-zinc-400 transition-colors hover:text-zinc-100 cursor-pointer"
+          className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#52504B] transition-colors hover:text-[#FF4D2D] cursor-pointer"
         >
           <span>{showRaw ? "Hide JSON" : "Raw JSON"}</span>
           <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+            className={`h-3 w-3 transition-transform duration-200 ${
               showRaw ? "rotate-180" : ""
             }`}
           />
@@ -241,11 +236,11 @@ export function RecordCard({
 
       <div className="cw-accordion" data-open={showRaw}>
         <div className="cw-accordion-inner">
-          <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-lg border border-white/[0.06] bg-zinc-950/95 p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
+          <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-xl border border-[#E4E2DC] bg-[#FAF9F6] p-3.5 font-mono text-[11px] leading-relaxed text-[#3D3B37]">
             {JSON.stringify(record, null, 2)}
           </pre>
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }

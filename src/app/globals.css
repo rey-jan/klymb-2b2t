@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #050507;
-  --foreground: #f4f4f5;
-  --surface: #0b0b0f;
-  --surface-elevated: #111116;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
+  --background: #f6f5f1;
+  --foreground: #111111;
+  --surface: #ffffff;
+  --surface-muted: #efede7;
+  --border-hairline: #e4e2dc;
+  --border-strong: #cfccc3;
+  --accent: #ff4d2d;
+  --accent-hover: #e43f20;
+  --ink-secondary: #52504b;
+  --ink-muted: #78746c;
 }
 
 @theme inline {
@@ -17,7 +21,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
   background-color: var(--background);
 }
@@ -33,25 +37,37 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle architectural grid background */
-.cw-bg-grid {
-  background-image: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.032) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.032) 1px,
-      transparent 1px
-    );
-  background-size: 48px 48px;
+/* Hide native cursor only when custom cursor is active on fine desktop pointers */
+@media (pointer: fine) {
+  body.cw-custom-cursor,
+  body.cw-custom-cursor a,
+  body.cw-custom-cursor button,
+  body.cw-custom-cursor [role="tab"],
+  body.cw-custom-cursor [data-cursor] {
+    cursor: none !important;
+  }
+
+  body.cw-custom-cursor input,
+  body.cw-custom-cursor textarea {
+    cursor: text;
+  }
 }
 
-/* Refined dark scrollbars */
+/* Very subtle warm paper grain / hairline drafting grid */
+.cw-editorial-grid {
+  background-image: linear-gradient(
+      to right,
+      rgba(17, 17, 17, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Editorial thin scrollbars */
 .cw-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(113, 113, 122, 0.45) transparent;
+  scrollbar-color: rgba(17, 17, 17, 0.22) transparent;
 }
 
 .cw-scroll::-webkit-scrollbar {
@@ -65,24 +81,61 @@ body {
 
 .cw-scroll::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background-color: rgba(113, 113, 122, 0.4);
+  background-color: rgba(17, 17, 17, 0.18);
 }
 
 .cw-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(161, 161, 170, 0.6);
+  background-color: rgba(17, 17, 17, 0.34);
 }
 
-/* Tactile glass panel highlight */
-.cw-glass-panel {
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 24px 60px -30px rgba(0, 0, 0, 0.8);
+/* Cursor-tracking spotlight sheen for cards */
+.cw-spotlight {
+  position: relative;
+  overflow: hidden;
 }
 
-/* Entrance & transition animations */
+.cw-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 77, 45, 0.075),
+    rgba(17, 17, 17, 0.025) 45%,
+    transparent 75%
+  );
+  z-index: 0;
+}
+
+.cw-spotlight:hover::before {
+  opacity: 1;
+}
+
+.cw-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Hero line unmask animation */
+@keyframes cw-unmask-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes cw-fade-up {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
@@ -93,7 +146,7 @@ body {
 @keyframes cw-verdict-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.985);
+    transform: translate3d(0, 12px, 0) scale(0.985);
   }
   to {
     opacity: 1;
@@ -101,7 +154,7 @@ body {
   }
 }
 
-@keyframes cw-shimmer {
+@keyframes cw-shimmer-light {
   0% {
     background-position: -200% 0;
   }
@@ -112,14 +165,23 @@ body {
 
 @keyframes cw-scan-bar {
   0% {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    transform: translateX(300%);
+    transform: translate3d(320%, 0, 0);
   }
 }
 
-@keyframes cw-pulse-soft {
+@keyframes cw-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes cw-pulse-dot {
   0%,
   100% {
     opacity: 1;
@@ -127,63 +189,77 @@ body {
   }
   50% {
     opacity: 0.45;
-    transform: scale(0.88);
+    transform: scale(0.84);
   }
 }
 
+.cw-hero-unmask {
+  animation: cw-unmask-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .cw-animate-fade-up {
-  animation: cw-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cw-fade-up 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .cw-animate-verdict {
-  animation: cw-verdict-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cw-verdict-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.cw-animate-pulse-soft {
-  animation: cw-pulse-soft 2.2s ease-in-out infinite;
+.cw-animate-pulse-dot {
+  animation: cw-pulse-dot 2s ease-in-out infinite;
+}
+
+.cw-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cw-marquee 30s linear infinite;
+}
+
+.cw-marquee-track:hover {
+  animation-play-state: paused;
 }
 
 .cw-delay-1 {
-  animation-delay: 70ms;
+  animation-delay: 80ms;
 }
 
 .cw-delay-2 {
-  animation-delay: 140ms;
+  animation-delay: 160ms;
 }
 
 .cw-delay-3 {
-  animation-delay: 210ms;
+  animation-delay: 240ms;
 }
 
 .cw-delay-4 {
-  animation-delay: 280ms;
+  animation-delay: 320ms;
 }
 
 .cw-delay-5 {
-  animation-delay: 350ms;
+  animation-delay: 400ms;
 }
 
-.cw-skeleton {
+.cw-skeleton-light {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.03) 0%,
-    rgba(255, 255, 255, 0.085) 50%,
-    rgba(255, 255, 255, 0.03) 100%
+    #efede7 0%,
+    #f9f8f5 50%,
+    #efede7 100%
   );
   background-size: 200% 100%;
-  animation: cw-shimmer 1.8s ease-in-out infinite;
+  animation: cw-shimmer-light 1.6s ease-in-out infinite;
 }
 
 .cw-scan-bar {
-  animation: cw-scan-bar 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: cw-scan-bar 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Smooth CSS accordion */
 .cw-accordion {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.25s ease;
+  transition: grid-template-rows 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.24s ease;
   opacity: 0;
 }
 
@@ -201,10 +277,12 @@ body {
     scroll-behavior: auto;
   }
 
+  .cw-hero-unmask,
   .cw-animate-fade-up,
   .cw-animate-verdict,
-  .cw-animate-pulse-soft,
-  .cw-skeleton,
+  .cw-animate-pulse-dot,
+  .cw-marquee-track,
+  .cw-skeleton-light,
   .cw-scan-bar {
     animation: none !important;
   }

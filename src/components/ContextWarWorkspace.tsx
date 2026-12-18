@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { CustomCursor } from "./CustomCursor";
 import { HeroSection } from "./HeroSection";
 import { HowItWorksFooter } from "./HowItWorksFooter";
 import { InputPanel } from "./InputPanel";
 import { Navbar } from "./Navbar";
 import { ResultsPanel } from "./ResultsPanel";
+import { ScrollProgressBar } from "./ScrollProgressBar";
+import { ScrollReveal } from "./ScrollReveal";
 import { SAMPLE_CASES, runMockAnalysis } from "./mockData";
 import type {
   AnalysisResult,
@@ -272,7 +275,10 @@ export function ContextWarWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050507] text-zinc-100 selection:bg-zinc-700/60 selection:text-zinc-50">
+    <div className="min-h-screen bg-[#F6F5F1] text-[#111111] selection:bg-[#FF4D2D]/20 selection:text-[#111111]">
+      <ScrollProgressBar />
+      <CustomCursor />
+
       <Navbar
         sourceMode={result?.sourceMode}
         isMockFallback={result?.isMockFallback}
@@ -282,51 +288,59 @@ export function ContextWarWorkspace() {
       <main>
         <HeroSection />
 
-        {/* Live Interactive Workbench */}
+        {/* Interactive Workbench */}
         <section
           id="workbench"
-          className="scroll-mt-20 mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+          className="scroll-mt-24 mx-auto max-w-[1440px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10"
         >
-          <div className="mb-8 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-zinc-500">
-                Interactive Evaluator
-              </p>
-              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
-                Live Workbench
-              </h2>
+          <div className="mb-10 grid grid-cols-1 items-end gap-5 border-b border-[#E4E2DC] pb-8 md:grid-cols-12">
+            <div className="md:col-span-7">
+              <ScrollReveal variant="unmask">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FF4D2D]">
+                  Interactive Evaluator
+                </p>
+              </ScrollReveal>
+              <ScrollReveal variant="unmask" delay={80}>
+                <h2 className="mt-2 text-4xl font-semibold tracking-[-0.035em] text-[#111111] sm:text-5xl">
+                  Live Workbench
+                </h2>
+              </ScrollReveal>
             </div>
-            <p className="max-w-md text-sm text-zinc-400">
-              Inspect structured context cards, test edge cases, and compare
-              cited proof against filtered noise in real time.
-            </p>
+            <ScrollReveal delay={140} className="md:col-span-5 md:text-right">
+              <p className="text-[15px] leading-relaxed text-[#52504B] md:ml-auto md:max-w-sm">
+                Inspect structured document cards, switch sample presets, and
+                verify strict grader output against the live solver.
+              </p>
+            </ScrollReveal>
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-7">
-            {/* Left: Sample Pills, Question & Visual Context Pool */}
-            <div className="lg:col-span-5 lg:sticky lg:top-20">
-              <InputPanel
-                question={question}
-                onQuestionChange={handleQuestionChange}
-                jsonText={jsonText}
-                onJsonTextChange={handleJsonTextChange}
-                jsonError={jsonError}
-                documents={documents}
-                classificationById={classificationById}
-                citedIds={citedIds}
-                supersededIds={supersededIds}
-                samples={SAMPLE_CASES}
-                activeSampleId={activeSampleId}
-                onSelectSample={handleSelectSample}
-                onFormatJson={handleFormatJson}
-                onAnalyze={handleAnalyze}
-                isAnalyzing={isAnalyzing}
-              />
+          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-8">
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              <ScrollReveal delay={60}>
+                <InputPanel
+                  question={question}
+                  onQuestionChange={handleQuestionChange}
+                  jsonText={jsonText}
+                  onJsonTextChange={handleJsonTextChange}
+                  jsonError={jsonError}
+                  documents={documents}
+                  classificationById={classificationById}
+                  citedIds={citedIds}
+                  supersededIds={supersededIds}
+                  samples={SAMPLE_CASES}
+                  activeSampleId={activeSampleId}
+                  onSelectSample={handleSelectSample}
+                  onFormatJson={handleFormatJson}
+                  onAnalyze={handleAnalyze}
+                  isAnalyzing={isAnalyzing}
+                />
+              </ScrollReveal>
             </div>
 
-            {/* Right: Animated Verdict, Cited Proof & Filtered Noise */}
             <div className="lg:col-span-7">
-              <ResultsPanel result={result} isAnalyzing={isAnalyzing} />
+              <ScrollReveal delay={140}>
+                <ResultsPanel result={result} isAnalyzing={isAnalyzing} />
+              </ScrollReveal>
             </div>
           </div>
         </section>

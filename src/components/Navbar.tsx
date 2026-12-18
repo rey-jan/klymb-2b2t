@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { Shield } from "lucide-react";
 
 interface NavbarProps {
   sourceMode: "api" | "mock" | "sample" | undefined;
@@ -17,74 +16,80 @@ export function Navbar({
   const status = isAnalyzing
     ? {
         label: "Analyzing",
-        dot: "bg-sky-400 cw-animate-pulse-soft",
-        cls: "border-sky-500/25 bg-sky-500/[0.08] text-sky-300",
+        dot: "bg-[#FF4D2D] cw-animate-pulse-dot",
+        text: "text-[#111111]",
       }
     : isMockFallback
     ? {
         label: "Mock Fallback",
-        dot: "bg-amber-400",
-        cls: "border-amber-500/25 bg-amber-500/[0.08] text-amber-300",
+        dot: "bg-amber-500",
+        text: "text-amber-800",
       }
     : sourceMode === "api"
     ? {
         label: "Live API",
-        dot: "bg-emerald-400 cw-animate-pulse-soft",
-        cls: "border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-300",
+        dot: "bg-emerald-600 cw-animate-pulse-dot",
+        text: "text-emerald-800",
       }
     : {
         label: "Ready",
-        dot: "bg-emerald-400 cw-animate-pulse-soft",
-        cls: "border-white/[0.1] bg-white/[0.04] text-zinc-300",
+        dot: "bg-emerald-600 cw-animate-pulse-dot",
+        text: "text-[#52504B]",
       };
 
+  const scrollTo = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#050507]/75 backdrop-blur-xl supports-[backdrop-filter]:bg-[#050507]/60">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="pointer-events-none fixed inset-x-0 top-3.5 z-40 px-4 sm:px-6">
+      <div className="pointer-events-auto mx-auto flex h-13 max-w-[1160px] items-center justify-between gap-4 rounded-full border border-[#E4E2DC] bg-[#FFFFFF]/88 px-3.5 py-1.5 shadow-[0_8px_30px_-14px_rgba(17,17,17,0.12)] backdrop-blur-xl sm:px-5">
         {/* Brand */}
         <a
           href="#top"
+          onClick={scrollTo("top")}
           className="group flex items-center gap-2.5 focus:outline-none"
         >
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-gradient-to-b from-zinc-800 to-zinc-950 text-zinc-100 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] transition-transform duration-200 group-hover:scale-105">
-            <Shield className="h-4 w-4 text-zinc-100" />
-          </div>
-          <span className="text-[15px] font-semibold tracking-tight text-zinc-100">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111111] font-mono text-[10px] font-semibold tracking-tighter text-[#F6F5F1] transition-colors duration-200 group-hover:bg-[#FF4D2D]">
+            CW
+          </span>
+          <span className="text-[14px] font-semibold tracking-[-0.02em] text-[#111111]">
             Context War
           </span>
         </a>
 
-        {/* Center/Right Nav */}
-        <nav className="flex items-center gap-2.5 sm:gap-4">
+        {/* Anchor Links + Status */}
+        <nav className="flex items-center gap-2 sm:gap-5">
           <a
             href="#workbench"
-            className="hidden text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100 md:inline-flex"
+            onClick={scrollTo("workbench")}
+            className="hidden text-[13px] font-medium text-[#52504B] transition-colors hover:text-[#111111] md:inline-flex"
           >
             Workbench
           </a>
           <a
             href="#how-it-works"
-            className="text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100"
+            onClick={scrollTo("how-it-works")}
+            className="hidden text-[13px] font-medium text-[#52504B] transition-colors hover:text-[#111111] sm:inline-flex"
           >
             How It Works
           </a>
 
-          <span className="hidden h-4 w-px bg-white/[0.09] sm:inline-block" />
+          <span className="hidden h-4 w-px bg-[#E4E2DC] sm:inline-block" />
 
-          {/* Live Status Pill */}
+          {/* Live Status Dot */}
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider transition-colors ${status.cls}`}
+            className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-wider ${status.text}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
-            <span>{status.label}</span>
+            <span className="hidden sm:inline">{status.label}</span>
           </span>
 
-          {/* Team 2B2T Badge */}
-          <span className="hidden items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 sm:inline-flex">
-            <span className="text-zinc-500">by</span>
-            <span className="font-semibold tracking-tight text-zinc-100">
-              Team 2B2T
-            </span>
+          {/* Team 2B2T Pill */}
+          <span className="inline-flex items-center rounded-full border border-[#E4E2DC] bg-[#F6F5F1] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#111111] uppercase">
+            Team 2B2T
           </span>
         </nav>
       </div>
