@@ -413,10 +413,12 @@ export function runMockAnalysis(
           headline: insight.headline,
           summary: insight.summary,
           missingInfo: insight.missingInfo,
+          evidenceIds: citedProofs.slice(0, 5).map((p) => p.record.id),
           citedProofs: citedProofs.slice(0, 5),
           filteredRecords: documents.filter((d) => !citedSet.has(d.id)),
           totalRecords: documents.length,
           analyzedAt,
+          sourceMode: analyzedAt === "Sample" ? "sample" : "mock",
         };
       }
     }
@@ -522,9 +524,11 @@ export function runMockAnalysis(
     headline,
     summary,
     missingInfo,
+    evidenceIds: citedProofs.map((p) => p.record.id),
     citedProofs,
     filteredRecords: documents.filter((d) => !citedIds.has(d.id)),
     totalRecords: documents.length,
     analyzedAt,
+    sourceMode: analyzedAt === "Sample" ? "sample" : "mock",
   };
 }

@@ -17,6 +17,10 @@
 - **Files changed:** `src/components/mockData.ts`, `src/components/ContextWarWorkspace.tsx`, `src/components/ResultsPanel.tsx`.
 - **What I tested / next fix:** 
 
+- **2026-12-18 17:17 UTC:** Asked to connect the frontend to `POST /api/context-war/analyze`, send `{ case_id, question, documents }` on clicking Analyze, render `{ decision, evidence, explanation, superseded_ids, doc_classifications }`, keep mock data only as a fallback with a subtle badge/banner, and make Grader JSON show strictly `{ decision, evidence }`.
+- **Files changed:** `src/components/types.ts`, `src/components/mockData.ts`, `src/components/ContextWarWorkspace.tsx`, `src/components/ResultsPanel.tsx`, `src/components/RecordCard.tsx`.
+- **What I tested / next fix:** 
+
 ## Krishna (Backend)
 
 ### 2026-12-18T15:14:18Z - Context-war backend routes and solver

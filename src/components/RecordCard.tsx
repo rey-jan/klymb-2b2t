@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ChevronDown, ChevronUp, FileCheck2, FileX2 } from "lucide-react";
-import type { DocumentRecord, VerdictType } from "./types";
+import type { DocRole, DocumentRecord, VerdictType } from "./types";
 
 interface RecordCardProps {
   record: DocumentRecord;
@@ -12,7 +12,18 @@ interface RecordCardProps {
   reason?: string;
   matchedFields?: string[];
   relevanceScore?: number;
+  role?: DocRole;
+  isSuperseded?: boolean;
+  classificationReason?: string;
 }
+
+const ROLE_LABELS: Record<DocRole, string> = {
+  official_policy: "Official Policy",
+  correction: "Correction",
+  student_record: "Student Record",
+  draft: "Draft",
+  noise: "Noise",
+};
 
 const RANK_BADGE: Record<VerdictType, string> = {
   eligible: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
@@ -42,6 +53,9 @@ export function RecordCard({
   reason,
   matchedFields = [],
   relevanceScore,
+  role,
+  isSuperseded = false,
+  classificationReason,
 }: RecordCardProps) {
   const [showRaw, setShowRaw] = useState(false);
 
@@ -64,10 +78,19 @@ export function RecordCard({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-md bg-zinc-800/70 px-2 py-0.5 text-[11px] text-zinc-400">
-              {record.category}
+            {role && (
+              <span className="rounded-md bg-zinc-800/70 px-2 py-0.5 text-[11px] text-zinc-400">
+                {ROLE_LABELS[role]}
+              </span>
+            )}
+            {!role && (
+              <span className="rounded-md bg-zinc-800/70 px-2 py-0.5 text-[11px] text-zinc-400">
+                {record.category}
+              </span>
+            )}
+            <span className="text-[11px] text-zinc-500">
+              {isSuperseded ? "Superseded" : "Filtered out"}
             </span>
-            <span className="text-[11px] text-zinc-500">Filtered out</span>
             <button
               type="button"
               onClick={() => setShowRaw((prev) => !prev)}
@@ -82,6 +105,12 @@ export function RecordCard({
             </button>
           </div>
         </div>
+
+        {classificationReason && (
+          <p className="mt-1.5 pl-6 text-[11px] text-zinc-500">
+            {classificationReason}
+          </p>
+        )}
 
         {showRaw && (
           <pre className="mt-2.5 overflow-x-auto rounded-lg bg-zinc-950/90 p-3 font-mono text-[11px] text-zinc-400 [scrollbar-width:thin] [scrollbar-color:#3f3f46_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700/70">
@@ -111,6 +140,11 @@ export function RecordCard({
         </div>
 
         <div className="flex items-center gap-2">
+          {role && (
+            <span className="rounded-md bg-zinc-800/90 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+              {ROLE_LABELS[role]}
+            </span>
+          )}
           <span className="rounded-md bg-zinc-800/70 px-2 py-0.5 text-[11px] font-medium text-zinc-400">
             {record.category}
           </span>
