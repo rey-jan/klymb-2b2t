@@ -22,7 +22,6 @@
 
 html {
   color-scheme: light;
-  scroll-behavior: smooth;
   background-color: var(--background);
 }
 
@@ -172,15 +171,6 @@ body {
   }
 }
 
-@keyframes cw-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 @keyframes cw-pulse-dot {
   0%,
   100% {
@@ -207,16 +197,6 @@ body {
 
 .cw-animate-pulse-dot {
   animation: cw-pulse-dot 2s ease-in-out infinite;
-}
-
-.cw-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: cw-marquee 30s linear infinite;
-}
-
-.cw-marquee-track:hover {
-  animation-play-state: paused;
 }
 
 .cw-delay-1 {
@@ -281,7 +261,6 @@ body {
   .cw-animate-fade-up,
   .cw-animate-verdict,
   .cw-animate-pulse-dot,
-  .cw-marquee-track,
   .cw-skeleton-light,
   .cw-scan-bar {
     animation: none !important;

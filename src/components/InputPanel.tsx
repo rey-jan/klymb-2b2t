@@ -74,6 +74,20 @@ const SAMPLE_META: Record<
   },
 };
 
+function buildCardSummary(
+  record: DocumentRecord,
+  keyFields: Array<[string, unknown]>
+): string {
+  if (typeof record.text === "string" && record.text.trim().length > 0) {
+    return record.text.trim();
+  }
+  if (keyFields.length === 0) return "";
+  return keyFields
+    .slice(0, 4)
+    .map(([k, v]) => `${formatFieldLabel(k)}: ${formatRecordValue(v)}`)
+    .join(" · ");
+}
+
 function PoolDocumentCard({
   record,
   classifiedRole,
@@ -96,21 +110,37 @@ function PoolDocumentCard({
     [record]
   );
 
-  const visibleFields = expanded ? keyFields : keyFields.slice(0, 4);
-  const hiddenCount = keyFields.length - visibleFields.length;
+  const summary = useMemo(
+    () => buildCardSummary(record, keyFields),
+    [record, keyFields]
+  );
+
+  const toggle = () => setExpanded((prev) => !prev);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggle();
+    }
+  };
 
   return (
     <SpotlightCard
-      className={`rounded-xl border p-3.5 transition-all duration-200 ${
+      role="button"
+      tabIndex={0}
+      ariaExpanded={expanded}
+      onClick={toggle}
+      onKeyDown={handleKeyDown}
+      className={`shrink-0 cursor-pointer rounded-xl border p-3.5 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
         isSuperseded
-          ? "border-[#E4E2DC] bg-[#F6F5F1]/70 opacity-60 hover:opacity-90"
+          ? "border-[#E4E2DC] bg-[#F6F5F1]/70 opacity-65 hover:opacity-95"
           : isCited
-          ? "border-[#111111]/25 bg-[#FFFFFF] shadow-[0_2px_12px_-6px_rgba(17,17,17,0.1)] hover:border-[#FF4D2D]/45"
-          : "border-[#E4E2DC] bg-[#FFFFFF] hover:border-[#111111]/25"
+          ? "border-[#111111]/25 bg-[#FFFFFF] shadow-[0_2px_12px_-6px_rgba(17,17,17,0.1)] hover:border-[#FF4D2D]/50"
+          : "border-[#E4E2DC] bg-[#FFFFFF] hover:border-[#111111]/30 hover:bg-[#FCFBF8]"
       }`}
     >
-      {/* Top row: mono ID + source + authority pill */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Top row: mono ID + source + authority pill + chevron */}
+      <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="shrink-0 rounded-md border border-[#E4E2DC] bg-[#F6F5F1] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#111111]">
             {record.id}
@@ -134,10 +164,15 @@ function PoolDocumentCard({
             <span className={`h-1.5 w-1.5 rounded-full ${authority.dotClass}`} />
             {authority.shortLabel}
           </span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 text-[#78746C] transition-transform duration-200 ${
+              expanded ? "rotate-180 text-[#111111]" : ""
+            }`}
+          />
         </div>
       </div>
 
-      {/* Title */}
+      {/* Document Title */}
       <h4
         className={`mt-2 text-[13.5px] font-semibold leading-snug tracking-[-0.01em] ${
           isSuperseded
@@ -148,62 +183,31 @@ function PoolDocumentCard({
         {record.title}
       </h4>
 
-      {/* Text snippet for custom text-only docs */}
-      {typeof record.text === "string" &&
-        record.text.trim().length > 0 &&
-        keyFields.length === 0 && (
-          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#52504B]">
-            {record.text}
-          </p>
-        )}
+      {/* Compact 1-2 line summary / key fields preview */}
+      {summary && (
+        <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-[#52504B]">
+          {summary}
+        </p>
+      )}
 
-      {/* Key field chips */}
-      {visibleFields.length > 0 && (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {visibleFields.map(([key, value]) => {
-            const formatted = formatRecordValue(value);
-            return (
-              <span
-                key={key}
-                title={`${key}: ${formatted}`}
-                className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#ECEAE4] bg-[#FAF9F6] px-2 py-0.5 text-[11px]"
-              >
-                <span className="shrink-0 font-mono text-[10px] text-[#78746C]">
-                  {formatFieldLabel(key)}:
-                </span>
-                <span
-                  className={`truncate font-medium ${
-                    value === null
-                      ? "italic text-amber-700"
-                      : "text-[#111111]"
-                  }`}
-                >
-                  {formatted}
-                </span>
-              </span>
-            );
-          })}
+      {/* Expandable full JSON view */}
+      <div className="cw-accordion" data-open={expanded}>
+        <div className="cw-accordion-inner">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            className="mt-3 cursor-text"
+          >
+            <div className="mb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#78746C]">
+              <span>Full JSON</span>
+              <span>{record.category}</span>
+            </div>
+            <pre className="cw-scroll max-h-56 overflow-auto rounded-lg border border-[#E4E2DC] bg-[#FAF9F6] p-3 font-mono text-[11px] leading-relaxed text-[#3D3B37]">
+              {JSON.stringify(record, null, 2)}
+            </pre>
+          </div>
         </div>
-      )}
-
-      {keyFields.length > 4 && (
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#78746C] transition-colors hover:text-[#111111] cursor-pointer"
-        >
-          <span>
-            {expanded
-              ? "Show fewer"
-              : `+${hiddenCount} more ${hiddenCount === 1 ? "field" : "fields"}`}
-          </span>
-          <ChevronDown
-            className={`h-3 w-3 transition-transform duration-200 ${
-              expanded ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-      )}
+      </div>
     </SpotlightCard>
   );
 }
@@ -238,47 +242,34 @@ export function InputPanel({
   return (
     <section className="flex flex-col gap-6 rounded-2xl border border-[#E4E2DC] bg-[#FFFFFF] p-5 shadow-[0_14px_40px_-24px_rgba(17,17,17,0.14)] sm:p-6">
       {/* Quick Sample Cases */}
-      <div className="flex flex-col gap-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52504B]">
-            Sample Cases
-          </h2>
-          {activeSampleId && (
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#78746C]">
-              Active preset
-            </span>
-          )}
-        </div>
+      <div
+        role="tablist"
+        aria-label="Sample eligibility cases"
+        className="grid grid-cols-3 gap-2"
+      >
+        {samples.map((sample) => {
+          const meta = SAMPLE_META[sample.id];
+          const isActive = activeSampleId === sample.id;
 
-        <div
-          role="tablist"
-          aria-label="Sample eligibility cases"
-          className="grid grid-cols-3 gap-2"
-        >
-          {samples.map((sample) => {
-            const meta = SAMPLE_META[sample.id];
-            const isActive = activeSampleId === sample.id;
-
-            return (
-              <MagneticButton
-                key={sample.id}
-                role="tab"
-                type="button"
-                strength={0.18}
-                ariaSelected={isActive}
-                dataCursor="LOAD"
-                onClick={() => onSelectSample(sample)}
-                title={sample.description}
-                className={`flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
-                  isActive ? meta.activeCls : meta.idleCls
-                }`}
-              >
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotCls}`} />
-                <span className="truncate">{sample.label}</span>
-              </MagneticButton>
-            );
-          })}
-        </div>
+          return (
+            <MagneticButton
+              key={sample.id}
+              role="tab"
+              type="button"
+              strength={0.18}
+              ariaSelected={isActive}
+              dataCursor="LOAD"
+              onClick={() => onSelectSample(sample)}
+              title={sample.description}
+              className={`flex items-center justify-center gap-1.5 rounded-full border px-2.5 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
+                isActive ? meta.activeCls : meta.idleCls
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${meta.dotCls}`} />
+              <span className="truncate">{sample.label}</span>
+            </MagneticButton>
+          );
+        })}
       </div>
 
       {/* Question Input */}
@@ -392,7 +383,10 @@ export function InputPanel({
                 </button>
               </div>
             ) : (
-              <div className="cw-scroll flex max-h-[440px] flex-col gap-2.5 overflow-y-auto pr-1">
+              <div
+                data-smooth-scroll-bypass="true"
+                className="cw-scroll flex max-h-[460px] flex-col gap-2.5 overflow-y-auto overscroll-contain pr-1.5"
+              >
                 {documents.map((doc) => (
                   <PoolDocumentCard
                     key={doc.id}
@@ -421,12 +415,13 @@ export function InputPanel({
           <div className="flex flex-col gap-1.5">
             <textarea
               id="json-documents"
+              data-smooth-scroll-bypass="true"
               rows={15}
               spellCheck={false}
               value={jsonText}
               onChange={(e) => onJsonTextChange(e.target.value)}
               placeholder='[ { "id": "DOC-01", "title": "Academic Transcript", "cgpa": 8.5 } ]'
-              className={`cw-scroll w-full resize-y rounded-xl border bg-[#FAF9F6] px-3.5 py-3 font-mono text-xs leading-relaxed text-[#111111] placeholder:text-[#9A968E] transition-colors focus:bg-[#FFFFFF] focus:outline-none ${
+              className={`cw-scroll w-full resize-y overscroll-contain rounded-xl border bg-[#FAF9F6] px-3.5 py-3 font-mono text-xs leading-relaxed text-[#111111] placeholder:text-[#9A968E] transition-colors focus:bg-[#FFFFFF] focus:outline-none ${
                 jsonError
                   ? "border-rose-400 focus:border-rose-600"
                   : "border-[#E4E2DC] focus:border-[#111111]"

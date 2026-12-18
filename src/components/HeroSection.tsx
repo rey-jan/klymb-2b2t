@@ -3,19 +3,10 @@
 import React, { useEffect, useRef } from "react";
 import { ArrowDownRight, ArrowRight } from "lucide-react";
 import { MagneticButton } from "./MagneticButton";
-
-const TICKER_ITEMS = [
-  "FINAL > DRAFT",
-  "OFFICIAL CORRECTION",
-  "1–5 CITATIONS",
-  "F1 SCORED",
-  "NOISE SUPPRESSED",
-  "STRICT JSON",
-];
+import { smoothScrollTo } from "./SmoothScroll";
 
 export function HeroSection() {
   const headlineRef = useRef<HTMLDivElement | null>(null);
-  const tickerParallaxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia(
@@ -39,13 +30,6 @@ export function HeroSection() {
         headlineRef.current.style.opacity = opacity.toFixed(3);
       }
 
-      if (tickerParallaxRef.current) {
-        const shiftX = -clamped * 0.18;
-        tickerParallaxRef.current.style.transform = `translate3d(${shiftX.toFixed(
-          2
-        )}px, 0, 0)`;
-      }
-
       rafId = 0;
     };
 
@@ -63,16 +47,15 @@ export function HeroSection() {
     };
   }, []);
 
-  const scrollTo = (id: string) => (e: React.MouseEvent<HTMLElement>) => {
+  const handleScrollTo = (id: string) => (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
-    const target = document.getElementById(id);
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    smoothScrollTo(id);
   };
 
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[#E4E2DC] bg-[#F6F5F1] pt-24"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden border-b border-[#E4E2DC] bg-[#F6F5F1]"
     >
       {/* Subtle architectural drafting lines */}
       <div
@@ -81,9 +64,9 @@ export function HeroSection() {
       />
 
       {/* Main Editorial Centerpiece */}
-      <div className="relative mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:px-10">
+      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-center px-4 py-16 sm:px-6 sm:py-20 lg:px-10">
         {/* Top meta row */}
-        <div className="cw-animate-fade-up mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DC] pb-4">
+        <div className="cw-animate-fade-up mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E2DC] pb-4">
           <div className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#52504B]">
             <span className="h-2 w-2 rounded-full bg-[#FF4D2D]" />
             <span>Klymb AI Hackathon</span>
@@ -110,7 +93,7 @@ export function HeroSection() {
         </div>
 
         {/* Asymmetric editorial pitch + CTAs */}
-        <div className="cw-animate-fade-up cw-delay-2 mt-10 grid grid-cols-1 items-end gap-8 md:grid-cols-12 md:mt-14">
+        <div className="cw-animate-fade-up cw-delay-2 mt-10 grid grid-cols-1 items-end gap-8 md:mt-14 md:grid-cols-12">
           <p className="max-w-xl text-lg leading-relaxed text-[#52504B] sm:text-xl md:col-span-7">
             Resolve conflicting placement policies, suppress superseded drafts,
             and output auditable verdicts backed by 1–5 minimal citations.
@@ -119,7 +102,7 @@ export function HeroSection() {
           <div className="flex flex-wrap items-center gap-3 md:col-span-5 md:justify-end">
             <MagneticButton
               href="#workbench"
-              onClick={scrollTo("workbench")}
+              onClick={handleScrollTo("workbench")}
               dataCursor="OPEN"
               className="group inline-flex items-center gap-2.5 rounded-full bg-[#111111] px-6 py-3.5 text-sm font-semibold text-[#F6F5F1] shadow-[0_14px_30px_-12px_rgba(17,17,17,0.35)] transition-colors duration-200 hover:bg-[#FF4D2D]"
             >
@@ -129,32 +112,13 @@ export function HeroSection() {
 
             <MagneticButton
               href="#how-it-works"
-              onClick={scrollTo("how-it-works")}
+              onClick={handleScrollTo("how-it-works")}
               strength={0.18}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#D4D1C8] bg-[#FFFFFF]/70 px-5 py-3.5 text-sm font-medium text-[#111111] transition-colors duration-200 hover:border-[#111111] hover:bg-[#FFFFFF]"
             >
               <span>How It Works</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </MagneticButton>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Rules Marquee Ticker Strip */}
-      <div className="relative overflow-hidden border-t border-[#E4E2DC] bg-[#FFFFFF] py-3.5">
-        <div ref={tickerParallaxRef} className="will-change-transform">
-          <div className="cw-marquee-track">
-            {[...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS].map(
-              (item, idx) => (
-                <div
-                  key={`${item}-${idx}`}
-                  className="flex items-center gap-6 pr-6 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#111111]"
-                >
-                  <span>{item}</span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2D]" />
-                </div>
-              )
-            )}
           </div>
         </div>
       </div>

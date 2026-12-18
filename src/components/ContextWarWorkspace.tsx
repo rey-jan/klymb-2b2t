@@ -5,10 +5,10 @@ import { CustomCursor } from "./CustomCursor";
 import { HeroSection } from "./HeroSection";
 import { HowItWorksFooter } from "./HowItWorksFooter";
 import { InputPanel } from "./InputPanel";
-import { Navbar } from "./Navbar";
 import { ResultsPanel } from "./ResultsPanel";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { ScrollReveal } from "./ScrollReveal";
+import { SmoothScroll } from "./SmoothScroll";
 import { SAMPLE_CASES, runMockAnalysis } from "./mockData";
 import type {
   AnalysisResult,
@@ -276,14 +276,9 @@ export function ContextWarWorkspace() {
 
   return (
     <div className="min-h-screen bg-[#F6F5F1] text-[#111111] selection:bg-[#FF4D2D]/20 selection:text-[#111111]">
+      <SmoothScroll />
       <ScrollProgressBar />
       <CustomCursor />
-
-      <Navbar
-        sourceMode={result?.sourceMode}
-        isMockFallback={result?.isMockFallback}
-        isAnalyzing={isAnalyzing}
-      />
 
       <main>
         <HeroSection />
@@ -291,7 +286,7 @@ export function ContextWarWorkspace() {
         {/* Interactive Workbench */}
         <section
           id="workbench"
-          className="scroll-mt-24 mx-auto max-w-[1440px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10"
+          className="scroll-mt-8 mx-auto max-w-[1440px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10"
         >
           <div className="mb-10 grid grid-cols-1 items-end gap-5 border-b border-[#E4E2DC] pb-8 md:grid-cols-12">
             <div className="md:col-span-7">
@@ -315,7 +310,7 @@ export function ContextWarWorkspace() {
           </div>
 
           <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <div className="lg:col-span-5 lg:sticky lg:top-8">
               <ScrollReveal delay={60}>
                 <InputPanel
                   question={question}
