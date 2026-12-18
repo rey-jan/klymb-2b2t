@@ -1,11 +1,5 @@
 # AI Usage & Prompt Log (Team 2B2T)
 
-## Log Format
-### [Time / Step] - Feature or Bug
-- **What we tried:** 
-- **What broke / changed:** 
-- **How we steered the fix:**
-
 ## Krishna
 
 ### 2026-12-18T15:14:18Z - Context-war backend routes and solver
