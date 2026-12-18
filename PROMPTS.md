@@ -1,34 +1,40 @@
 # AI Usage & Prompt Log (Team 2B2T)
 
 ## Reyansh (Frontend)
-- **2026-12-18 15:14 UTC:** Asked for a dark-mode frontend for Context War with a question/JSON input box, 3 quick sample buttons (eligible, ineligible, insufficient info), an Analyze button, a verdict badge, 1–5 highlighted proof cards, and dimmed-out filtered records using mock data.
-- **Files changed:** `src/app/page.tsx`, `src/components/ContextWarWorkspace.tsx`, `src/components/InputPanel.tsx`, `src/components/ResultsPanel.tsx`, `src/components/VerdictBanner.tsx`, `src/components/RecordCard.tsx`, `src/components/mockData.ts`, `src/components/types.ts`.
-- **What I tested / next fix: UI doesnt looks good locally ** 
 
-### [9:00 PM] - UI cleanup pass
-- **What I tested:** Ran the mock UI locally; layout worked but looked cramped with a bright white scrollbar and too much purple/border clutter.
-- **How I steered the fix:** Tightened the color palette, widened the container, styled the dark scrollbar, and added a Grader JSON toggle.
+### 2026-12-18 15:14 UTC — Initial Context War UI (mock data)
+- **What I asked:** Build a dark-mode frontend for Context War with a question/JSON input box, 3 quick sample buttons (eligible, ineligible, insufficient info), an Analyze button, a verdict badge, 1–5 highlighted proof cards, and dimmed-out filtered records using mock data.
+- **Files changed:** `src/app/page.tsx`, `src/components/ContextWarWorkspace.tsx`, `src/components/InputPanel.tsx`, `src/components/ResultsPanel.tsx`, `src/components/VerdictBanner.tsx`, `src/components/RecordCard.tsx`, `src/components/mockData.ts`, `src/components/types.ts`
+- **Summary / result:** Ran the mock UI locally; layout worked, but it felt cramped with a bright white scrollbar and too much purple/border clutter.
 
-- **2026-12-18 15:35 UTC:** Asked to fix the hydration mismatch on `Analyzed at {result.analyzedAt}` and keep the cleaned-up UI (wider container, dark scrollbar, neutral zinc cards, and Visual Proof / Grader JSON toggle with copy button).
-- **Files changed:** `src/components/ResultsPanel.tsx`, `src/components/ContextWarWorkspace.tsx`, `src/components/InputPanel.tsx`, `src/components/RecordCard.tsx`, `src/components/VerdictBanner.tsx`.
-- **What I tested / next fix:** 
+### 2026-12-18 15:30 UTC — UI cleanup pass
+- **What I asked:** Clean up the visual layout by tightening the color palette, widening the container, styling a dark scrollbar, and adding a Grader JSON toggle.
+- **Files changed:** `src/components/ContextWarWorkspace.tsx`, `src/components/InputPanel.tsx`, `src/components/ResultsPanel.tsx`, `src/components/RecordCard.tsx`, `src/components/VerdictBanner.tsx`
+- **Summary / result:** UI looked much cleaner locally, but introduced a hydration mismatch on `Analyzed at {result.analyzedAt}`.
 
-- **2026-12-18 16:01 UTC:** Asked to fix the Next.js 16 prerender build error caused by calling `new Date().toLocaleTimeString(...)` during initial render in `mockData.ts`, defaulting `analyzedAt` to `"Sample"` and only computing the timestamp on client analyze clicks.
-- **Files changed:** `src/components/mockData.ts`, `src/components/ContextWarWorkspace.tsx`, `src/components/ResultsPanel.tsx`.
-- **What I tested / next fix:** 
+### 2026-12-18 15:35 UTC — Fix hydration mismatch
+- **What I asked:** Fix the hydration mismatch on `Analyzed at {result.analyzedAt}` while keeping the cleaned-up UI (wider container, dark scrollbar, neutral zinc cards, Visual Proof / Grader JSON toggle, and copy button).
+- **Files changed:** `src/components/ResultsPanel.tsx`, `src/components/ContextWarWorkspace.tsx`, `src/components/InputPanel.tsx`, `src/components/RecordCard.tsx`, `src/components/VerdictBanner.tsx`
+- **Summary / result:** Hydration warning cleared up locally; next blocker was a Vercel build error during prerendering.
 
-- **2026-12-18 17:17 UTC:** Asked to connect the frontend to `POST /api/context-war/analyze`, send `{ case_id, question, documents }` on clicking Analyze, render `{ decision, evidence, explanation, superseded_ids, doc_classifications }`, keep mock data only as a fallback with a subtle badge/banner, and make Grader JSON show strictly `{ decision, evidence }`.
-- **Files changed:** `src/components/types.ts`, `src/components/mockData.ts`, `src/components/ContextWarWorkspace.tsx`, `src/components/ResultsPanel.tsx`, `src/components/RecordCard.tsx`.
-- **What I tested / next fix:** 
+### 2026-12-18 16:01 UTC — Fix Next.js 16 prerender build error
+- **What I asked:** Fix the Next.js 16 prerender error caused by calling `new Date().toLocaleTimeString(...)` during initial render in `mockData.ts` by defaulting `analyzedAt` to `"Sample"` and only computing the timestamp on client Analyze clicks.
+- **Files changed:** `src/components/mockData.ts`, `src/components/ContextWarWorkspace.tsx`, `src/components/ResultsPanel.tsx`
+- **Summary / result:** `npm run build` passed, Vercel deployment turned green after setting Framework Preset to Next.js, and the PR merged into `main`.
+
+### 2026-12-18 17:17 UTC — Wire frontend to live backend API
+- **What I asked:** Connect the frontend to `POST /api/context-war/analyze`, send `{ case_id, question, documents }` on clicking Analyze, render `{ decision, evidence, explanation, superseded_ids, doc_classifications }`, keep mock data only as a fallback with a subtle badge/banner, and make Grader JSON show strictly `{ decision, evidence }`.
+- **Files changed:** `src/components/types.ts`, `src/components/mockData.ts`, `src/components/ContextWarWorkspace.tsx`, `src/components/ResultsPanel.tsx`, `src/components/RecordCard.tsx`
+- **Summary / result:** Merged cleanly with Krishna's `gemini-3.5-flash-lite` update on `main`; ready to push `reyansh`, configure `GEMINI_API_KEY` on Vercel + `.env.local`, and test live.
 
 ## Krishna (Backend)
 
-### 2026-12-18T15:14:18Z - Context-war backend routes and solver
+### 2026-12-18 15:14 UTC — Context War backend routes and solver
 - **What I asked:** Build the types, input validator, Gemini 2.5 Flash solver with post-validation, and the `/api/context-war` and `/api/context-war/analyze` POST routes without touching UI, config, or running `npm install`.
-- **What files changed:** `src/lib/types.ts`, `src/lib/validate.ts`, `src/lib/solver.ts`, `src/app/api/context-war/route.ts`, `src/app/api/context-war/analyze/route.ts`
-- **What I tested / next fix:** 
+- **Files changed:** `src/lib/types.ts`, `src/lib/validate.ts`, `src/lib/solver.ts`, `src/app/api/context-war/route.ts`, `src/app/api/context-war/analyze/route.ts`
+- **Summary / result:** Initial local `curl` failed with missing `@google/genai` (fixed with `npm install`), then returned a 404 saying `gemini-2.5-flash` is unavailable and to switch to `gemini-3.5-flash-lite`.
 
-### 2026-12-18T17:30:47Z - Switch Gemini model to gemini-3.5-flash-lite
+### 2026-12-18 17:30 UTC — Switch Gemini model to gemini-3.5-flash-lite
 - **What I asked:** Switch the Gemini model name in `src/lib/solver.ts` from `gemini-2.5-flash` to `gemini-3.5-flash-lite` to match the API error.
-- **What files changed:** `src/lib/solver.ts`
-- **What I tested / next fix:** 
+- **Files changed:** `src/lib/solver.ts`
+- **Summary / result:** Local `curl` test against `/api/context-war` returned `{"decision":"eligible","evidence":["D1","D3","D5"]}` cleanly and merged into `main`.
