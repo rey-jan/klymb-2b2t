@@ -7,10 +7,18 @@ import { ResultsPanel } from "./ResultsPanel";
 import { SAMPLE_CASES, runMockAnalysis } from "./mockData";
 import type {
   AnalysisResult,
+  BackendAnalyzeResponse,
+  CitedProof,
   DocumentRecord,
   SampleCase,
   VerdictType,
 } from "./types";
+
+const VERDICT_HEADLINES: Record<VerdictType, string> = {
+  eligible: "Eligible for Placement Drive",
+  ineligible: "Ineligible for Placement Drive",
+  insufficient_info: "Insufficient Information to Verify Eligibility",
+};
 
 function parseDocumentsJson(raw: string): {
   documents: DocumentRecord[];
@@ -60,6 +68,66 @@ function parseDocumentsJson(raw: string): {
   }
 }
 
+function buildDocumentText(doc: DocumentRecord): string {
+  if (typeof doc.text === "string" && doc.text.trim().length > 0) {
+    return doc.text.trim();
+  }
+
+  const headerParts = [doc.title, doc.category ? `(${doc.category})` : "", doc.source ? `[Source: ${doc.source}]` : ""]
+    .filter(Boolean)
+    .join(" ");
+
+  const extraPairs = Object.entries(doc)
+    .filter(([k]) => !["id", "title", "category", "source", "text"].includes(k))
+    .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : JSON.stringify(v)}`);
+
+  return extraPairs.length > 0
+    ? `${headerParts}. ${extraPairs.join("; ")}`
+    : headerParts || `Document ${doc.id}`;
+}
+
+function mapApiResponseToResult(
+  data: BackendAnalyzeResponse,
+  documents: DocumentRecord[],
+  analyzedAt: string
+): AnalysisResult {
+  const byId = new Map(documents.map((d) => [d.id, d]));
+  const classificationMap = new Map(
+    (data.doc_classifications ?? []).map((c) => [c.id, c])
+  );
+
+  const evidenceIds = Array.isArray(data.evidence) ? data.evidence.slice(0, 5) : [];
+  const citedSet = new Set(evidenceIds);
+
+  const citedProofs: CitedProof[] = [];
+  for (const id of evidenceIds) {
+    const rec = byId.get(id);
+    if (!rec) continue;
+    const cls = classificationMap.get(id);
+    citedProofs.push({
+      record: rec,
+      reason: cls?.reason ?? "Cited as primary eligibility evidence by solver.",
+      matchedFields: [],
+      role: cls?.role,
+    });
+  }
+
+  return {
+    verdict: data.decision,
+    headline: VERDICT_HEADLINES[data.decision],
+    summary: data.explanation || "Analysis completed.",
+    evidenceIds,
+    supersededIds: data.superseded_ids ?? [],
+    docClassifications: data.doc_classifications ?? [],
+    citedProofs,
+    filteredRecords: documents.filter((d) => !citedSet.has(d.id)),
+    totalRecords: documents.length,
+    analyzedAt,
+    sourceMode: "api",
+    isMockFallback: false,
+  };
+}
+
 export function ContextWarWorkspace() {
   const initialSample = SAMPLE_CASES[0];
 
@@ -80,18 +148,56 @@ export function ContextWarWorkspace() {
     [jsonText]
   );
 
-  const triggerAnalysis = (q: string, docs: DocumentRecord[]) => {
+  const analyzeViaApi = async (
+    caseId: string,
+    q: string,
+    docs: DocumentRecord[]
+  ) => {
     setIsAnalyzing(true);
-    setTimeout(() => {
-      const timestamp = new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+
+    try {
+      const payload = {
+        case_id: caseId,
+        question: q.trim(),
+        documents: docs.map((doc) => ({
+          ...doc,
+          id: doc.id,
+          text: buildDocumentText(doc),
+        })),
+      };
+
+      const res = await fetch("/api/context-war/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
-      const next = runMockAnalysis(q, docs, timestamp);
-      setResult(next);
+
+      if (!res.ok) {
+        const errBody = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(errBody?.error || `HTTP ${res.status}`);
+      }
+
+      const data = (await res.json()) as BackendAnalyzeResponse;
+      setResult(mapApiResponseToResult(data, docs, timestamp));
+    } catch (err) {
+      const fallback = runMockAnalysis(q, docs, timestamp);
+      setResult({
+        ...fallback,
+        sourceMode: "mock",
+        isMockFallback: true,
+        fallbackReason:
+          err instanceof Error ? err.message : "Failed to reach backend",
+      });
+    } finally {
       setIsAnalyzing(false);
-    }, 320);
+    }
   };
 
   const handleSelectSample = (sample: SampleCase) => {
@@ -99,7 +205,12 @@ export function ContextWarWorkspace() {
     setQuestion(sample.question);
     setJsonText(formatted);
     setActiveSampleId(sample.id);
-    triggerAnalysis(sample.question, sample.documents);
+    const timestamp = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    setResult(runMockAnalysis(sample.question, sample.documents, timestamp));
   };
 
   const handleQuestionChange = (val: string) => {
@@ -124,8 +235,24 @@ export function ContextWarWorkspace() {
 
   const handleAnalyze = () => {
     if (jsonError || documents.length === 0 || !question.trim()) return;
-    triggerAnalysis(question, documents);
+    const caseId = activeSampleId ? `sample-${activeSampleId}` : "custom-case";
+    void analyzeViaApi(caseId, question, documents);
   };
+
+  const modeBadge = result?.isMockFallback
+    ? {
+        label: "Mock Fallback",
+        cls: "border-amber-500/30 bg-amber-500/10 text-amber-300",
+      }
+    : result?.sourceMode === "api"
+    ? {
+        label: "Live API",
+        cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+      }
+    : {
+        label: "Sample Preview",
+        cls: "border-zinc-800 bg-zinc-900 text-zinc-400",
+      };
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-zinc-700/60 selection:text-zinc-100">
@@ -141,8 +268,10 @@ export function ContextWarWorkspace() {
                 <h1 className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg">
                   Context War
                 </h1>
-                <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-400 uppercase">
-                  Mock UI
+                <span
+                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase ${modeBadge.cls}`}
+                >
+                  {modeBadge.label}
                 </span>
               </div>
               <p className="text-xs text-zinc-400">

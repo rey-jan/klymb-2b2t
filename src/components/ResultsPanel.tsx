@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  AlertTriangle,
   Braces,
   Check,
   Copy,
@@ -29,16 +30,28 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
     if (!result) return "";
     const payload = {
       decision: result.verdict,
-      evidence: result.citedProofs.map((proof) => ({
-        id: proof.record.id,
-        title: proof.record.title,
-        category: proof.record.category,
-        reason: proof.reason,
-        matched_fields: proof.matchedFields,
-      })),
+      evidence: result.evidenceIds,
     };
     return JSON.stringify(payload, null, 2);
   }, [result]);
+
+  const classificationMap = useMemo(() => {
+    const map = new Map<
+      string,
+      { role: NonNullable<AnalysisResult["docClassifications"]>[number]["role"]; reason: string }
+    >();
+    if (result?.docClassifications) {
+      for (const item of result.docClassifications) {
+        map.set(item.id, { role: item.role, reason: item.reason });
+      }
+    }
+    return map;
+  }, [result]);
+
+  const supersededSet = useMemo(
+    () => new Set(result?.supersededIds ?? []),
+    [result]
+  );
 
   const handleCopy = async () => {
     if (!graderJsonString) return;
@@ -119,6 +132,22 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
         </span>
       </div>
 
+      {/* Mock Fallback Subtle Banner */}
+      {result.isMockFallback && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/25 bg-amber-500/5 px-3.5 py-2 text-xs text-amber-300/90">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <span className="truncate">
+              Backend API unreachable — showing local mock fallback
+              {result.fallbackReason ? ` (${result.fallbackReason})` : ""}.
+            </span>
+          </div>
+          <span className="shrink-0 rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-amber-300">
+            Mock Fallback
+          </span>
+        </div>
+      )}
+
       {viewMode === "json" ? (
         <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -178,6 +207,7 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
                   reason={proof.reason}
                   matchedFields={proof.matchedFields}
                   relevanceScore={proof.relevanceScore}
+                  role={proof.role}
                 />
               ))}
             </div>
@@ -199,9 +229,19 @@ export function ResultsPanel({ result, isAnalyzing }: ResultsPanelProps) {
               </div>
 
               <div className="flex flex-col gap-2">
-                {result.filteredRecords.map((rec) => (
-                  <RecordCard key={rec.id} record={rec} variant="dimmed" />
-                ))}
+                {result.filteredRecords.map((rec) => {
+                  const cls = classificationMap.get(rec.id);
+                  return (
+                    <RecordCard
+                      key={rec.id}
+                      record={rec}
+                      variant="dimmed"
+                      role={cls?.role}
+                      isSuperseded={supersededSet.has(rec.id)}
+                      classificationReason={cls?.reason}
+                    />
+                  );
+                })}
               </div>
             </div>
           )}
