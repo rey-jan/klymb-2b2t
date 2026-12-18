@@ -83,8 +83,8 @@ export function InputPanel({
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-indigo-400" />
-            <h2 className="text-sm font-semibold tracking-wide text-zinc-100 uppercase">
+            <Sparkles className="h-4 w-4 text-zinc-400" />
+            <h2 className="text-xs font-semibold tracking-wider text-zinc-200 uppercase">
               Query &amp; Context Input
             </h2>
           </div>
@@ -129,7 +129,7 @@ export function InputPanel({
           value={question}
           onChange={(e) => onQuestionChange(e.target.value)}
           placeholder="e.g., Is Aarav Sharma (22CS1042) eligible to sit for the ApexCloud Systems SDE-1 drive?"
-          className="w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950/80 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-zinc-500/20"
         />
       </div>
 
@@ -172,10 +172,10 @@ export function InputPanel({
           value={jsonText}
           onChange={(e) => onJsonTextChange(e.target.value)}
           placeholder='[ { "id": "DOC-01", "title": "Academic Transcript", "cgpa": 8.5 } ]'
-          className={`w-full flex-1 resize-y rounded-xl border bg-zinc-950/90 px-3.5 py-3 font-mono text-xs leading-relaxed text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:ring-2 ${
+          className={`w-full flex-1 resize-y rounded-xl border bg-zinc-950/90 px-3.5 py-3 font-mono text-xs leading-relaxed text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:ring-2 [scrollbar-width:thin] [scrollbar-color:#3f3f46_transparent] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700/70 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600 ${
             jsonError
               ? "border-rose-500/50 focus:border-rose-500 focus:ring-rose-500/20"
-              : "border-zinc-800 focus:border-indigo-500/60 focus:ring-indigo-500/20"
+              : "border-zinc-800 focus:border-zinc-600 focus:ring-zinc-500/20"
           }`}
         />
 
@@ -192,7 +192,7 @@ export function InputPanel({
         type="button"
         onClick={onAnalyze}
         disabled={!canAnalyze}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-950/50 transition-all hover:bg-indigo-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 disabled:shadow-none cursor-pointer"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-all hover:bg-white active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 cursor-pointer"
       >
         {isAnalyzing ? (
           <>

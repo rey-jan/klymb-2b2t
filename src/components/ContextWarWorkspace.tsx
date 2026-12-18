@@ -123,20 +123,20 @@ export function ContextWarWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-zinc-700/60 selection:text-zinc-100">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
-              <Shield className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-200">
+              <Shield className="h-4 w-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-zinc-100 sm:text-lg">
+                <h1 className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg">
                   Context War
                 </h1>
-                <span className="rounded-full border border-zinc-700/80 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-400 uppercase">
+                <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-400 uppercase">
                   Mock UI
                 </span>
               </div>
@@ -146,15 +146,15 @@ export function ContextWarWorkspace() {
             </div>
           </div>
 
-          <div className="hidden items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-1.5 text-xs text-zinc-400 sm:flex">
-            <Cpu className="h-3.5 w-3.5 text-indigo-400" />
+          <div className="hidden items-center gap-2 rounded-lg border border-zinc-800/90 bg-zinc-900/60 px-3 py-1.5 text-xs text-zinc-400 sm:flex">
+            <Cpu className="h-3.5 w-3.5 text-zinc-400" />
             <span>1–5 Proof Citations &middot; Noise Dimmed</span>
           </div>
         </div>
       </header>
 
       {/* Main Two-Column Split */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Side: Question + JSON Docs + 3 Sample Buttons + Analyze */}
           <div className="lg:col-span-5 lg:sticky lg:top-20">
