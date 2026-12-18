@@ -19,6 +19,7 @@ export interface BackendAnalyzeResponse {
   explanation: string;
   superseded_ids: string[];
   doc_classifications: DocClassification[];
+  model_used?: string;
 }
 
 export interface DocumentRecord {
@@ -53,6 +54,7 @@ export interface AnalysisResult {
   sourceMode: "api" | "mock" | "sample";
   isMockFallback?: boolean;
   fallbackReason?: string;
+  modelUsed?: string;
 }
 
 export interface SampleCase {

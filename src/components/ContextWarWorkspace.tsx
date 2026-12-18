@@ -1,14 +1,17 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Cpu, Shield } from "lucide-react";
+import { HeroSection } from "./HeroSection";
+import { HowItWorksFooter } from "./HowItWorksFooter";
 import { InputPanel } from "./InputPanel";
+import { Navbar } from "./Navbar";
 import { ResultsPanel } from "./ResultsPanel";
 import { SAMPLE_CASES, runMockAnalysis } from "./mockData";
 import type {
   AnalysisResult,
   BackendAnalyzeResponse,
   CitedProof,
+  DocRole,
   DocumentRecord,
   SampleCase,
   VerdictType,
@@ -73,13 +76,19 @@ function buildDocumentText(doc: DocumentRecord): string {
     return doc.text.trim();
   }
 
-  const headerParts = [doc.title, doc.category ? `(${doc.category})` : "", doc.source ? `[Source: ${doc.source}]` : ""]
+  const headerParts = [
+    doc.title,
+    doc.category ? `(${doc.category})` : "",
+    doc.source ? `[Source: ${doc.source}]` : "",
+  ]
     .filter(Boolean)
     .join(" ");
 
   const extraPairs = Object.entries(doc)
     .filter(([k]) => !["id", "title", "category", "source", "text"].includes(k))
-    .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : JSON.stringify(v)}`);
+    .map(
+      ([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : JSON.stringify(v)}`
+    );
 
   return extraPairs.length > 0
     ? `${headerParts}. ${extraPairs.join("; ")}`
@@ -96,7 +105,9 @@ function mapApiResponseToResult(
     (data.doc_classifications ?? []).map((c) => [c.id, c])
   );
 
-  const evidenceIds = Array.isArray(data.evidence) ? data.evidence.slice(0, 5) : [];
+  const evidenceIds = Array.isArray(data.evidence)
+    ? data.evidence.slice(0, 5)
+    : [];
   const citedSet = new Set(evidenceIds);
 
   const citedProofs: CitedProof[] = [];
@@ -125,6 +136,7 @@ function mapApiResponseToResult(
     analyzedAt,
     sourceMode: "api",
     isMockFallback: false,
+    modelUsed: data.model_used,
   };
 }
 
@@ -146,6 +158,26 @@ export function ContextWarWorkspace() {
   const { documents, error: jsonError } = useMemo(
     () => parseDocumentsJson(jsonText),
     [jsonText]
+  );
+
+  const classificationById = useMemo(() => {
+    const map = new Map<string, DocRole>();
+    if (result?.docClassifications) {
+      for (const item of result.docClassifications) {
+        map.set(item.id, item.role);
+      }
+    }
+    return map;
+  }, [result]);
+
+  const citedIds = useMemo(
+    () => new Set(result?.evidenceIds ?? []),
+    [result]
+  );
+
+  const supersededIds = useMemo(
+    () => new Set(result?.supersededIds ?? []),
+    [result]
   );
 
   const analyzeViaApi = async (
@@ -239,80 +271,67 @@ export function ContextWarWorkspace() {
     void analyzeViaApi(caseId, question, documents);
   };
 
-  const modeBadge = result?.isMockFallback
-    ? {
-        label: "Mock Fallback",
-        cls: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-      }
-    : result?.sourceMode === "api"
-    ? {
-        label: "Live API",
-        cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-      }
-    : {
-        label: "Sample Preview",
-        cls: "border-zinc-800 bg-zinc-900 text-zinc-400",
-      };
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-zinc-700/60 selection:text-zinc-100">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-200">
-              <Shield className="h-4 w-4" />
-            </div>
+    <div className="min-h-screen bg-[#050507] text-zinc-100 selection:bg-zinc-700/60 selection:text-zinc-50">
+      <Navbar
+        sourceMode={result?.sourceMode}
+        isMockFallback={result?.isMockFallback}
+        isAnalyzing={isAnalyzing}
+      />
+
+      <main>
+        <HeroSection />
+
+        {/* Live Interactive Workbench */}
+        <section
+          id="workbench"
+          className="scroll-mt-20 mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        >
+          <div className="mb-8 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg">
-                  Context War
-                </h1>
-                <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase ${modeBadge.cls}`}
-                >
-                  {modeBadge.label}
-                </span>
-              </div>
-              <p className="text-xs text-zinc-400">
-                AI Campus Placement Eligibility Checker &amp; Context Filter
+              <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-zinc-500">
+                Interactive Evaluator
               </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
+                Live Workbench
+              </h2>
+            </div>
+            <p className="max-w-md text-sm text-zinc-400">
+              Inspect structured context cards, test edge cases, and compare
+              cited proof against filtered noise in real time.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-7">
+            {/* Left: Sample Pills, Question & Visual Context Pool */}
+            <div className="lg:col-span-5 lg:sticky lg:top-20">
+              <InputPanel
+                question={question}
+                onQuestionChange={handleQuestionChange}
+                jsonText={jsonText}
+                onJsonTextChange={handleJsonTextChange}
+                jsonError={jsonError}
+                documents={documents}
+                classificationById={classificationById}
+                citedIds={citedIds}
+                supersededIds={supersededIds}
+                samples={SAMPLE_CASES}
+                activeSampleId={activeSampleId}
+                onSelectSample={handleSelectSample}
+                onFormatJson={handleFormatJson}
+                onAnalyze={handleAnalyze}
+                isAnalyzing={isAnalyzing}
+              />
+            </div>
+
+            {/* Right: Animated Verdict, Cited Proof & Filtered Noise */}
+            <div className="lg:col-span-7">
+              <ResultsPanel result={result} isAnalyzing={isAnalyzing} />
             </div>
           </div>
+        </section>
 
-          <div className="hidden items-center gap-2 rounded-lg border border-zinc-800/90 bg-zinc-900/60 px-3 py-1.5 text-xs text-zinc-400 sm:flex">
-            <Cpu className="h-3.5 w-3.5 text-zinc-400" />
-            <span>1–5 Proof Citations &middot; Noise Dimmed</span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Two-Column Split */}
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Left Side: Question + JSON Docs + 3 Sample Buttons + Analyze */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20">
-            <InputPanel
-              question={question}
-              onQuestionChange={handleQuestionChange}
-              jsonText={jsonText}
-              onJsonTextChange={handleJsonTextChange}
-              jsonError={jsonError}
-              recordCount={documents.length}
-              samples={SAMPLE_CASES}
-              activeSampleId={activeSampleId}
-              onSelectSample={handleSelectSample}
-              onFormatJson={handleFormatJson}
-              onAnalyze={handleAnalyze}
-              isAnalyzing={isAnalyzing}
-            />
-          </div>
-
-          {/* Right Side: Verdict Badge + 1-5 Cited Proofs + Dimmed Filtered Records */}
-          <div className="lg:col-span-7">
-            <ResultsPanel result={result} isAnalyzing={isAnalyzing} />
-          </div>
-        </div>
+        <HowItWorksFooter />
       </main>
     </div>
   );
