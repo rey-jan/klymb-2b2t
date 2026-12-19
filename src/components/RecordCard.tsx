@@ -85,14 +85,14 @@ export function RecordCard({
         onKeyDown={handleKeyDown}
         onMouseEnter={() => onHoverChange?.(record.id)}
         onMouseLeave={() => onHoverChange?.(null)}
-        className={`group shrink-0 cursor-pointer rounded-xl border px-4 py-3 text-left transition-[color,background-color,border-color,opacity,transform] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
+        className={`group shrink-0 cursor-pointer rounded-xl border px-4 py-3 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
           isHighlighted
-            ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100 ring-2 ring-[#FF4D2D]/20 shadow-[0_6px_20px_-10px_rgba(255,77,45,0.28)]"
+            ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100"
             : isDimmedByHover
-            ? "border-[var(--border-hairline)]/90 bg-[var(--surface-subtle)] opacity-40 hover:border-[var(--border-strong)] hover:bg-[var(--surface)] hover:opacity-100"
+            ? "border-[var(--border-hairline)]/90 bg-[var(--surface-subtle)] opacity-45"
             : showRaw
             ? "border-[var(--border-strong)] bg-[var(--surface)] opacity-100 shadow-[var(--toolbar-shadow)]"
-            : "border-[var(--border-hairline)]/90 bg-[var(--surface-subtle)] opacity-75 hover:border-[var(--border-strong)] hover:bg-[var(--surface)] hover:opacity-100"
+            : "border-[var(--border-hairline)]/90 bg-[var(--surface-subtle)] opacity-75"
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -168,12 +168,12 @@ export function RecordCard({
       dataDocId={record.id}
       onMouseEnter={() => onHoverChange?.(record.id)}
       onMouseLeave={() => onHoverChange?.(null)}
-      className={`rounded-2xl border p-5 transition-[color,background-color,border-color,opacity,transform] duration-200 ${
+      className={`rounded-2xl border p-5 shadow-[var(--card-shadow-sm)] transition-opacity duration-100 ${
         isHighlighted
-          ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100 ring-2 ring-[#FF4D2D]/20 shadow-[0_12px_30px_-14px_rgba(255,77,45,0.3)] -translate-y-0.5"
+          ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100"
           : isDimmedByHover
-          ? "border-[var(--border-hairline)] bg-[var(--surface)] opacity-50 shadow-[var(--card-shadow-sm)]"
-          : "border-[var(--border-hairline)] bg-[var(--surface)] opacity-100 shadow-[var(--card-shadow-sm)] hover:-translate-y-0.5 hover:border-[var(--foreground)]/30"
+          ? "border-[var(--border-hairline)] bg-[var(--surface)] opacity-50"
+          : "border-[var(--border-hairline)] bg-[var(--surface)] opacity-100"
       }`}
     >
       {/* Card Header */}

@@ -9,21 +9,18 @@ import { SpotlightCard } from "./SpotlightCard";
 const STEPS = [
   {
     number: "01",
-    tag: "Precedence",
     title: "Authority & Conflict Resolution",
     description:
       "Ranks official policies, registrar records, and final corrections above stale drafts, emails, and irrelevant campus noise.",
   },
   {
     number: "02",
-    tag: "F1 Scored",
     title: "Minimal 1–5 Citations",
     description:
       "Selects only the decisive 1 to 5 proof records needed to verify eligibility—never padding with superseded or redundant docs.",
   },
   {
     number: "03",
-    tag: "Schema",
     title: "Strict Grader JSON",
     description:
       "Returns a clean { decision, evidence } payload ready for automated evaluation alongside readable explanations for judges.",
@@ -72,9 +69,6 @@ export function HowItWorksFooter() {
                     <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
                       <span className="font-mono text-5xl font-light tracking-[-0.06em] text-[var(--foreground)] transition-colors duration-200 group-hover:text-[#FF4D2D]">
                         {step.number}
-                      </span>
-                      <span className="rounded-full border border-[var(--border-pill)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
-                        {step.tag}
                       </span>
                     </div>
 

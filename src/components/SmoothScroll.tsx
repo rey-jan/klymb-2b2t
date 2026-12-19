@@ -4,19 +4,29 @@ import { useEffect } from "react";
 
 type ScrollTarget = number | string | HTMLElement;
 
+interface SmoothScrollContainerOptions {
+  yieldToUser?: boolean;
+}
+
 interface SmoothScrollController {
   scrollWindowTo: (targetY: number) => void;
-  scrollContainerTo: (el: HTMLElement, targetTop: number) => void;
+  scrollContainerTo: (
+    el: HTMLElement,
+    targetTop: number,
+    options?: SmoothScrollContainerOptions
+  ) => void;
 }
 
 interface ContainerScrollState {
   current: number;
   target: number;
   lastWritten: number;
-  lastTime: number;
   damping: number;
-  rafId: number;
   isAnimating: boolean;
+  isUserScrolling: boolean;
+  maxScroll: number;
+  clientHeight: number;
+  metricsDirty: boolean;
   lastWheelTime: number;
   lastWheelDir: number;
   wheelStreak: number;
@@ -32,6 +42,7 @@ const MANUAL_SYNC_TOLERANCE = 4;
 const MAX_FRAME_DT = 0.05; // Clamp to 50ms so tab switches never overshoot
 const MIN_FRAME_DT = 0.001;
 const FLICK_WINDOW_MS = 190;
+const USER_SCROLL_YIELD_MS = 280;
 const BASE_MOUSE_MULTIPLIER = 1.25;
 const MAX_STREAK_BOOST = 0.75; // Up to 2.0x total on rapid flicks
 
@@ -80,14 +91,18 @@ export function smoothScrollTo(target: ScrollTarget, offset = 0) {
   }
 }
 
-export function smoothScrollContainerTo(el: HTMLElement, targetTop: number) {
+export function smoothScrollContainerTo(
+  el: HTMLElement,
+  targetTop: number,
+  options?: SmoothScrollContainerOptions
+) {
   if (typeof window === "undefined") return;
 
   const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
   const clamped = Math.max(0, Math.min(maxScroll, targetTop));
 
   if (activeController && !isReducedMotion()) {
-    activeController.scrollContainerTo(el, clamped);
+    activeController.scrollContainerTo(el, clamped, options);
   } else {
     el.scrollTop = clamped;
   }
@@ -98,14 +113,11 @@ function normalizeWheelInput(
   pageHeight: number
 ): { delta: number; isDiscreteMouse: boolean } {
   if (e.deltaMode === 1) {
-    // DOM_DELTA_LINE (e.g. Firefox mouse wheel)
     return { delta: e.deltaY * 36, isDiscreteMouse: true };
   }
   if (e.deltaMode === 2) {
-    // DOM_DELTA_PAGE
     return { delta: e.deltaY * pageHeight * 0.85, isDiscreteMouse: true };
   }
-  // DOM_DELTA_PIXEL: discrete mice typically emit integer steps >= 48px
   const isDiscreteMouse =
     Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 48;
   return { delta: e.deltaY, isDiscreteMouse };
@@ -138,15 +150,13 @@ function computeFlickDelta(
   return rawDelta * (BASE_MOUSE_MULTIPLIER + streakBoost);
 }
 
-function canElementScroll(
-  el: HTMLElement,
+function canScrollFromCached(
+  actualTop: number,
+  maxScroll: number,
   deltaY: number,
   state?: ContainerScrollState
 ): boolean {
-  const maxScroll = el.scrollHeight - el.clientHeight;
   if (maxScroll <= 1) return false;
-
-  const actualTop = el.scrollTop;
   if (deltaY < 0) {
     return actualTop > 0.5 || Boolean(state?.isAnimating && state.target > 0.5);
   }
@@ -154,49 +164,6 @@ function canElementScroll(
     actualTop < maxScroll - 0.5 ||
     Boolean(state?.isAnimating && state.target < maxScroll - 0.5)
   );
-}
-
-function findScrollTarget(
-  eventTarget: EventTarget | null,
-  e: WheelEvent,
-  states: Map<HTMLElement, ContainerScrollState>
-):
-  | { type: "container"; el: HTMLElement; delta: number; isDiscreteMouse: boolean }
-  | { type: "native" }
-  | { type: "window"; delta: number; isDiscreteMouse: boolean } {
-  let node = eventTarget instanceof HTMLElement ? eventTarget : null;
-
-  while (node && node !== document.body && node !== document.documentElement) {
-    if (node.hasAttribute("data-smooth-scroll")) {
-      const { delta, isDiscreteMouse } = normalizeWheelInput(
-        e,
-        node.clientHeight || window.innerHeight
-      );
-      if (canElementScroll(node, delta, states.get(node))) {
-        return { type: "container", el: node, delta, isDiscreteMouse };
-      }
-    } else {
-      const style = window.getComputedStyle(node);
-      const isNativeScrollable =
-        style.overflowY === "auto" ||
-        style.overflowY === "scroll" ||
-        style.overflowY === "overlay";
-      if (isNativeScrollable) {
-        const { delta } = normalizeWheelInput(
-          e,
-          node.clientHeight || window.innerHeight
-        );
-        if (canElementScroll(node, delta)) {
-          return { type: "native" };
-        }
-      }
-    }
-
-    node = node.parentElement;
-  }
-
-  const { delta, isDiscreteMouse } = normalizeWheelInput(e, window.innerHeight);
-  return { type: "window", delta, isDiscreteMouse };
 }
 
 function getFrameDt(now: number, prevTime: number): number {
@@ -215,13 +182,31 @@ export function SmoothScroll() {
       return;
     }
 
+    const clamp = (value: number, max: number) =>
+      Math.max(0, Math.min(max, value));
+
+    // Cached window metrics (updated on resize / ResizeObserver, never per-frame)
+    let winMaxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    let winHeight = window.innerHeight;
+
+    const refreshWindowMetrics = () => {
+      winHeight = window.innerHeight;
+      winMaxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - winHeight
+      );
+      if (winState.target > winMaxScroll) winState.target = winMaxScroll;
+      if (winState.current > winMaxScroll) winState.current = winMaxScroll;
+    };
+
     const winState = {
       current: window.scrollY,
       target: window.scrollY,
       lastWritten: window.scrollY,
-      lastTime: 0,
       damping: WHEEL_DAMPING,
-      rafId: 0,
       isAnimating: false,
       lastWheelTime: 0,
       lastWheelDir: 0,
@@ -230,17 +215,193 @@ export function SmoothScroll() {
 
     const containerStates = new Map<HTMLElement, ContainerScrollState>();
 
-    const getWindowMaxScroll = () =>
-      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    // Single shared rAF driver for window + all active inner scroll containers
+    let driverRafId = 0;
+    let driverLastTime = 0;
 
-    const clamp = (value: number, max: number) =>
-      Math.max(0, Math.min(max, value));
+    const refreshContainerMetrics = (
+      el: HTMLElement,
+      state: ContainerScrollState
+    ) => {
+      const ch = el.clientHeight;
+      state.clientHeight = ch;
+      state.maxScroll = Math.max(0, el.scrollHeight - ch);
+      state.metricsDirty = false;
+      if (state.target > state.maxScroll) state.target = state.maxScroll;
+      if (state.current > state.maxScroll) state.current = state.maxScroll;
+    };
+
+    const containerRO =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver((entries) => {
+            for (const entry of entries) {
+              const target = entry.target;
+              if (
+                target === document.documentElement ||
+                target === document.body
+              ) {
+                refreshWindowMetrics();
+                continue;
+              }
+              if (target instanceof HTMLElement) {
+                const state = containerStates.get(target);
+                if (state) {
+                  state.metricsDirty = true;
+                }
+              }
+            }
+          })
+        : null;
+
+    if (containerRO) {
+      containerRO.observe(document.documentElement);
+      containerRO.observe(document.body);
+    }
+
+    // Track content mutations inside [data-smooth-scroll] containers to invalidate cache
+    const contentMO =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver((mutations) => {
+            let docDirty = false;
+            for (const m of mutations) {
+              const target = m.target;
+              if (target instanceof HTMLElement) {
+                const container = target.closest<HTMLElement>(
+                  "[data-smooth-scroll]"
+                );
+                if (container) {
+                  const st = containerStates.get(container);
+                  if (st) st.metricsDirty = true;
+                }
+              }
+              docDirty = true;
+            }
+            if (docDirty) {
+              winMetricsDirty = true;
+            }
+          })
+        : null;
+
+    let winMetricsDirty = false;
+    if (contentMO) {
+      contentMO.observe(document.body, {
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    const getOrCreateContainerState = (
+      el: HTMLElement
+    ): ContainerScrollState => {
+      let state = containerStates.get(el);
+      if (!state) {
+        const top = el.scrollTop;
+        const ch = el.clientHeight;
+        state = {
+          current: top,
+          target: top,
+          lastWritten: top,
+          damping: WHEEL_DAMPING,
+          isAnimating: false,
+          isUserScrolling: false,
+          maxScroll: Math.max(0, el.scrollHeight - ch),
+          clientHeight: ch,
+          metricsDirty: false,
+          lastWheelTime: 0,
+          lastWheelDir: 0,
+          wheelStreak: 0,
+        };
+        containerStates.set(el, state);
+        containerRO?.observe(el);
+      } else if (state.metricsDirty) {
+        refreshContainerMetrics(el, state);
+      }
+      return state;
+    };
+
+    const tickAll = (now: number) => {
+      const dt = getFrameDt(now, driverLastTime || now - 16.67);
+      driverLastTime = now;
+
+      let anyActive = false;
+
+      // Batch any lazy metric refreshes before issuing scroll writes
+      if (winMetricsDirty && winState.isAnimating) {
+        winMetricsDirty = false;
+        refreshWindowMetrics();
+      }
+
+      // Compute window next position (no per-frame scrollHeight reads!)
+      let writeWin: number | null = null;
+      if (winState.isAnimating) {
+        const diff = winState.target - winState.current;
+        if (Math.abs(diff) < SNAP_THRESHOLD) {
+          winState.current = winState.target;
+          winState.isAnimating = false;
+          writeWin = winState.current;
+        } else {
+          const alpha = 1 - Math.exp(-winState.damping * dt);
+          winState.current += diff * alpha;
+          writeWin = winState.current;
+          anyActive = true;
+        }
+      }
+
+      // Compute active container next positions
+      const containerWrites: Array<[HTMLElement, ContainerScrollState, number]> =
+        [];
+      for (const [el, state] of containerStates.entries()) {
+        if (!state.isAnimating) continue;
+        if (!el.isConnected) {
+          containerRO?.unobserve(el);
+          containerStates.delete(el);
+          continue;
+        }
+        if (state.metricsDirty) {
+          refreshContainerMetrics(el, state);
+        }
+
+        const diff = state.target - state.current;
+        if (Math.abs(diff) < SNAP_THRESHOLD) {
+          state.current = state.target;
+          state.isAnimating = false;
+          state.isUserScrolling = false;
+          containerWrites.push([el, state, state.current]);
+        } else {
+          const alpha = 1 - Math.exp(-state.damping * dt);
+          state.current += diff * alpha;
+          containerWrites.push([el, state, state.current]);
+          anyActive = true;
+        }
+      }
+
+      // Issue all scroll writes together (zero post-write layout reads)
+      if (writeWin !== null) {
+        winState.lastWritten = writeWin;
+        window.scrollTo({ top: writeWin, behavior: "instant" });
+      }
+      for (let i = 0; i < containerWrites.length; i++) {
+        const [el, state, nextTop] = containerWrites[i];
+        state.lastWritten = nextTop;
+        el.scrollTop = nextTop;
+      }
+
+      if (anyActive) {
+        driverRafId = window.requestAnimationFrame(tickAll);
+      } else {
+        driverRafId = 0;
+        driverLastTime = 0;
+      }
+    };
+
+    const ensureDriver = () => {
+      if (!driverRafId) {
+        driverLastTime = performance.now();
+        driverRafId = window.requestAnimationFrame(tickAll);
+      }
+    };
 
     const stopWindowAnimation = () => {
-      if (winState.rafId) {
-        window.cancelAnimationFrame(winState.rafId);
-        winState.rafId = 0;
-      }
       winState.isAnimating = false;
       const actual = window.scrollY;
       winState.current = actual;
@@ -253,11 +414,8 @@ export function SmoothScroll() {
       el: HTMLElement,
       state: ContainerScrollState
     ) => {
-      if (state.rafId) {
-        window.cancelAnimationFrame(state.rafId);
-        state.rafId = 0;
-      }
       state.isAnimating = false;
+      state.isUserScrolling = false;
       const actual = el.scrollTop;
       state.current = actual;
       state.target = actual;
@@ -265,198 +423,162 @@ export function SmoothScroll() {
       state.wheelStreak = 0;
     };
 
-    const tickWindow = (now: number) => {
-      const dt = getFrameDt(now, winState.lastTime || now - 16.67);
-      winState.lastTime = now;
-
-      winState.target = clamp(winState.target, getWindowMaxScroll());
-      const diff = winState.target - winState.current;
-
-      if (Math.abs(diff) < SNAP_THRESHOLD) {
-        winState.current = winState.target;
-        window.scrollTo({ top: winState.current, behavior: "instant" });
-        winState.lastWritten = window.scrollY;
-        winState.isAnimating = false;
-        winState.rafId = 0;
-        return;
-      }
-
-      const alpha = 1 - Math.exp(-winState.damping * dt);
-      winState.current += diff * alpha;
-      window.scrollTo({ top: winState.current, behavior: "instant" });
-      winState.lastWritten = window.scrollY;
-      winState.rafId = window.requestAnimationFrame(tickWindow);
-    };
-
-    const startWindowLoop = () => {
-      if (!winState.isAnimating) {
-        winState.isAnimating = true;
-        winState.lastTime = performance.now();
-        winState.rafId = window.requestAnimationFrame(tickWindow);
-      }
-    };
-
-    const getOrCreateContainerState = (
-      el: HTMLElement
-    ): ContainerScrollState => {
-      let state = containerStates.get(el);
-      if (!state) {
-        const top = el.scrollTop;
-        state = {
-          current: top,
-          target: top,
-          lastWritten: top,
-          lastTime: 0,
-          damping: WHEEL_DAMPING,
-          rafId: 0,
-          isAnimating: false,
-          lastWheelTime: 0,
-          lastWheelDir: 0,
-          wheelStreak: 0,
-        };
-        containerStates.set(el, state);
-      }
-      return state;
-    };
-
-    const startContainerLoop = (
-      el: HTMLElement,
-      state: ContainerScrollState
-    ) => {
-      if (state.isAnimating) return;
-      state.isAnimating = true;
-      state.lastTime = performance.now();
-
-      const tickContainer = (now: number) => {
-        if (!el.isConnected) {
-          if (state.rafId) window.cancelAnimationFrame(state.rafId);
-          containerStates.delete(el);
-          return;
-        }
-
-        const dt = getFrameDt(now, state.lastTime || now - 16.67);
-        state.lastTime = now;
-
-        const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
-        state.target = clamp(state.target, maxScroll);
-        const diff = state.target - state.current;
-
-        if (Math.abs(diff) < SNAP_THRESHOLD) {
-          state.current = state.target;
-          el.scrollTop = state.current;
-          state.lastWritten = el.scrollTop;
-          state.isAnimating = false;
-          state.rafId = 0;
-          return;
-        }
-
-        const alpha = 1 - Math.exp(-state.damping * dt);
-        state.current += diff * alpha;
-        el.scrollTop = state.current;
-        state.lastWritten = el.scrollTop;
-        state.rafId = window.requestAnimationFrame(tickContainer);
-      };
-
-      state.rafId = window.requestAnimationFrame(tickContainer);
-    };
-
-    const pruneDisconnectedContainers = () => {
-      for (const [el, state] of containerStates.entries()) {
-        if (!el.isConnected) {
-          if (state.rafId) window.cancelAnimationFrame(state.rafId);
-          containerStates.delete(el);
-        }
-      }
-    };
-
     const controller: SmoothScrollController = {
       scrollWindowTo: (destY) => {
-        const maxWin = getWindowMaxScroll();
-        const clamped = clamp(destY, maxWin);
+        refreshWindowMetrics();
+        const clamped = clamp(destY, winMaxScroll);
 
         if (!winState.isAnimating) {
-          winState.current = window.scrollY;
-          winState.lastWritten = window.scrollY;
+          const actual = window.scrollY;
+          winState.current = actual;
+          winState.lastWritten = actual;
         }
         winState.wheelStreak = 0;
         winState.damping = JUMP_DAMPING;
         winState.target = clamped;
 
         if (Math.abs(winState.target - winState.current) < SNAP_THRESHOLD) {
+          winState.current = clamped;
+          winState.target = clamped;
+          winState.lastWritten = clamped;
           window.scrollTo({ top: clamped, behavior: "instant" });
-          winState.current = window.scrollY;
-          winState.target = window.scrollY;
-          winState.lastWritten = window.scrollY;
           return;
         }
-        startWindowLoop();
+        winState.isAnimating = true;
+        ensureDriver();
       },
-      scrollContainerTo: (el, destTop) => {
-        const maxEl = Math.max(0, el.scrollHeight - el.clientHeight);
-        const clamped = clamp(destTop, maxEl);
+      scrollContainerTo: (el, destTop, options) => {
         const state = getOrCreateContainerState(el);
 
+        // Let active user wheel momentum finish without fighting it
+        if (options?.yieldToUser) {
+          const recentlyWheeled =
+            performance.now() - state.lastWheelTime < USER_SCROLL_YIELD_MS;
+          if (state.isUserScrolling || recentlyWheeled) {
+            return;
+          }
+        }
+
+        refreshContainerMetrics(el, state);
+        const clamped = clamp(destTop, state.maxScroll);
+
         if (!state.isAnimating) {
-          state.current = el.scrollTop;
-          state.lastWritten = el.scrollTop;
+          const actual = el.scrollTop;
+          state.current = actual;
+          state.lastWritten = actual;
         }
         state.wheelStreak = 0;
+        state.isUserScrolling = false;
         state.damping = JUMP_DAMPING;
         state.target = clamped;
 
         if (Math.abs(state.target - state.current) < SNAP_THRESHOLD) {
+          state.current = clamped;
+          state.target = clamped;
+          state.lastWritten = clamped;
           el.scrollTop = clamped;
-          state.current = el.scrollTop;
-          state.target = el.scrollTop;
-          state.lastWritten = el.scrollTop;
           return;
         }
-        startContainerLoop(el, state);
+        state.isAnimating = true;
+        ensureDriver();
       },
     };
     activeController = controller;
+
+    // Fast path lookup without calling getComputedStyle on every ancestor every wheel tick
+    const findScrollTarget = (
+      eventTarget: EventTarget | null,
+      e: WheelEvent
+    ):
+      | {
+          type: "container";
+          el: HTMLElement;
+          state: ContainerScrollState;
+          delta: number;
+          isDiscreteMouse: boolean;
+        }
+      | { type: "native" }
+      | { type: "window"; delta: number; isDiscreteMouse: boolean } => {
+      let node = eventTarget instanceof HTMLElement ? eventTarget : null;
+
+      while (
+        node &&
+        node !== document.body &&
+        node !== document.documentElement
+      ) {
+        if (node.hasAttribute("data-smooth-scroll")) {
+          const state = getOrCreateContainerState(node);
+          const { delta, isDiscreteMouse } = normalizeWheelInput(
+            e,
+            state.clientHeight || winHeight
+          );
+          if (
+            canScrollFromCached(node.scrollTop, state.maxScroll, delta, state)
+          ) {
+            return {
+              type: "container",
+              el: node,
+              state,
+              delta,
+              isDiscreteMouse,
+            };
+          }
+        }
+        node = node.parentElement;
+      }
+
+      const { delta, isDiscreteMouse } = normalizeWheelInput(e, winHeight);
+      return { type: "window", delta, isDiscreteMouse };
+    };
 
     const onWheel = (e: WheelEvent) => {
       if (reducedMotionQuery.matches) return;
       if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       if (Math.abs(e.deltaY) < 0.1) return;
 
-      pruneDisconnectedContainers();
       const now = performance.now();
-
-      const resolution = findScrollTarget(e.target, e, containerStates);
+      const resolution = findScrollTarget(e.target, e);
 
       if (resolution.type === "native") {
         return;
       }
 
       if (resolution.type === "container") {
-        const { el, delta, isDiscreteMouse } = resolution;
-        const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
-        const state = getOrCreateContainerState(el);
-
+        const { el, state, delta, isDiscreteMouse } = resolution;
         e.preventDefault();
 
         if (!state.isAnimating) {
-          state.current = el.scrollTop;
-          state.target = el.scrollTop;
-          state.lastWritten = el.scrollTop;
+          const top = el.scrollTop;
+          state.current = top;
+          state.target = top;
+          state.lastWritten = top;
+        } else if (!state.isUserScrolling) {
+          // Immediately hand control back from an auto-scroll to the user's wheel
+          state.target = state.current;
         }
 
         const step = computeFlickDelta(delta, isDiscreteMouse, now, state);
+        state.isUserScrolling = true;
         state.damping = isDiscreteMouse ? WHEEL_DAMPING : TRACKPAD_DAMPING;
-        state.target = clamp(state.target + step, maxScroll);
-        startContainerLoop(el, state);
+        state.target = clamp(state.target + step, state.maxScroll);
+        state.isAnimating = true;
+        ensureDriver();
         return;
       }
 
       // Main window momentum scroll
       e.preventDefault();
 
+      if (winMetricsDirty) {
+        winMetricsDirty = false;
+        refreshWindowMetrics();
+      }
+
       if (!winState.isAnimating) {
-        winState.current = window.scrollY;
-        winState.target = window.scrollY;
-        winState.lastWritten = window.scrollY;
+        const y = window.scrollY;
+        winState.current = y;
+        winState.target = y;
+        winState.lastWritten = y;
       }
 
       const step = computeFlickDelta(
@@ -468,8 +590,9 @@ export function SmoothScroll() {
       winState.damping = resolution.isDiscreteMouse
         ? WHEEL_DAMPING
         : TRACKPAD_DAMPING;
-      winState.target = clamp(winState.target + step, getWindowMaxScroll());
-      startWindowLoop();
+      winState.target = clamp(winState.target + step, winMaxScroll);
+      winState.isAnimating = true;
+      ensureDriver();
     };
 
     const onWindowScroll = () => {
@@ -504,7 +627,6 @@ export function SmoothScroll() {
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      // Immediately yield control if user grabs the browser's main scrollbar
       if (e.clientX >= document.documentElement.clientWidth) {
         stopWindowAnimation();
         return;
@@ -513,14 +635,12 @@ export function SmoothScroll() {
       if (target instanceof HTMLElement) {
         const container = target.closest<HTMLElement>("[data-smooth-scroll]");
         if (container) {
-          const rect = container.getBoundingClientRect();
-          // Clicking near the container's right scrollbar edge yields immediately
-          if (
-            container.scrollHeight > container.clientHeight &&
-            e.clientX >= rect.left + container.clientWidth
-          ) {
-            const state = containerStates.get(container);
-            if (state) stopContainerAnimation(container, state);
+          const state = containerStates.get(container);
+          if (state && state.maxScroll > 0) {
+            const rect = container.getBoundingClientRect();
+            if (e.clientX >= rect.left + container.clientWidth) {
+              stopContainerAnimation(container, state);
+            }
           }
         }
       }
@@ -552,10 +672,9 @@ export function SmoothScroll() {
     };
 
     const onResize = () => {
-      const maxWin = getWindowMaxScroll();
-      const actualWin = clamp(window.scrollY, maxWin);
-      winState.target = clamp(winState.target, maxWin);
-      winState.current = clamp(winState.current, maxWin);
+      winMetricsDirty = false;
+      refreshWindowMetrics();
+      const actualWin = clamp(window.scrollY, winMaxScroll);
       if (!winState.isAnimating) {
         winState.current = actualWin;
         winState.target = actualWin;
@@ -564,13 +683,11 @@ export function SmoothScroll() {
 
       for (const [el, state] of containerStates.entries()) {
         if (!el.isConnected) {
-          if (state.rafId) window.cancelAnimationFrame(state.rafId);
+          containerRO?.unobserve(el);
           containerStates.delete(el);
           continue;
         }
-        const maxEl = Math.max(0, el.scrollHeight - el.clientHeight);
-        state.target = clamp(state.target, maxEl);
-        state.current = clamp(state.current, maxEl);
+        refreshContainerMetrics(el, state);
         if (!state.isAnimating) {
           const actual = el.scrollTop;
           state.current = actual;
@@ -585,6 +702,10 @@ export function SmoothScroll() {
         stopWindowAnimation();
         for (const [el, state] of containerStates.entries()) {
           stopContainerAnimation(el, state);
+        }
+        if (driverRafId) {
+          window.cancelAnimationFrame(driverRafId);
+          driverRafId = 0;
         }
       }
     };
@@ -613,10 +734,9 @@ export function SmoothScroll() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", onResize);
       reducedMotionQuery.removeEventListener("change", onReducedMotionChange);
-      if (winState.rafId) window.cancelAnimationFrame(winState.rafId);
-      for (const state of containerStates.values()) {
-        if (state.rafId) window.cancelAnimationFrame(state.rafId);
-      }
+      containerRO?.disconnect();
+      contentMO?.disconnect();
+      if (driverRafId) window.cancelAnimationFrame(driverRafId);
       containerStates.clear();
     };
   }, []);

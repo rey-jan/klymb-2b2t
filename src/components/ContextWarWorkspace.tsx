@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CustomCursor } from "./CustomCursor";
 import { HeroSection } from "./HeroSection";
 import { HowItWorksFooter } from "./HowItWorksFooter";
@@ -164,17 +164,127 @@ export function ContextWarWorkspace() {
   } | null>(null);
   const [viewMode, setViewMode] = useState<ResultsViewMode>("visual");
 
+  const hoverStateRef = useRef<{
+    docId: string;
+    source: "pool" | "results";
+  } | null>(null);
+  const cursorRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: -1,
+    y: -1,
+    active: false,
+  });
+
+  const applyHoverState = useCallback(
+    (next: { docId: string; source: "pool" | "results" } | null) => {
+      const prev = hoverStateRef.current;
+      if (prev?.docId === next?.docId && prev?.source === next?.source) {
+        return;
+      }
+      hoverStateRef.current = next;
+      setHoverState(next);
+    },
+    []
+  );
+
   const hoveredDocId = hoverState?.docId ?? null;
   const autoScrollDocId =
     hoverState?.source === "results" ? hoverState.docId : null;
 
-  const handleHoverFromPool = useCallback((docId: string | null) => {
-    setHoverState(docId ? { docId, source: "pool" } : null);
-  }, []);
+  const handleHoverFromPool = useCallback(
+    (docId: string | null) => {
+      applyHoverState(docId ? { docId, source: "pool" } : null);
+    },
+    [applyHoverState]
+  );
 
-  const handleHoverFromResults = useCallback((docId: string | null) => {
-    setHoverState(docId ? { docId, source: "results" } : null);
-  }, []);
+  const handleHoverFromResults = useCallback(
+    (docId: string | null) => {
+      applyHoverState(docId ? { docId, source: "results" } : null);
+    },
+    [applyHoverState]
+  );
+
+  // Sync hover-linked highlight to the card actually under the stationary cursor while scrolling
+  useEffect(() => {
+    let rafId = 0;
+
+    const syncHoverAtCursor = () => {
+      rafId = 0;
+      const cursor = cursorRef.current;
+      if (!cursor.active) return;
+
+      const hit = document.elementFromPoint(cursor.x, cursor.y);
+      if (!(hit instanceof Element)) {
+        applyHoverState(null);
+        return;
+      }
+
+      const card = hit.closest<HTMLElement>("[data-doc-id]");
+      const zoneEl = card?.closest<HTMLElement>("[data-hover-zone]");
+      const docId = card?.dataset.docId;
+      const zone = zoneEl?.dataset.hoverZone;
+
+      if (docId && (zone === "pool" || zone === "results")) {
+        applyHoverState({ docId, source: zone });
+      } else {
+        applyHoverState(null);
+      }
+    };
+
+    const scheduleSync = () => {
+      if (!cursorRef.current.active || rafId) return;
+      rafId = window.requestAnimationFrame(syncHoverAtCursor);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      cursorRef.current.x = e.clientX;
+      cursorRef.current.y = e.clientY;
+      cursorRef.current.active = true;
+    };
+
+    const onMouseLeave = () => {
+      cursorRef.current.active = false;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      applyHoverState(null);
+    };
+
+    const onDocumentScrollCapture = (e: Event) => {
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        target.dataset.hoverZone === "pool"
+      ) {
+        scheduleSync();
+      }
+    };
+
+    window.addEventListener("pointermove", onPointerMove, {
+      passive: true,
+      capture: true,
+    });
+    document.addEventListener("mouseleave", onMouseLeave);
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    document.addEventListener("scroll", onDocumentScrollCapture, {
+      passive: true,
+      capture: true,
+    });
+
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove, {
+        capture: true,
+      });
+      document.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("scroll", scheduleSync);
+      document.removeEventListener("scroll", onDocumentScrollCapture, {
+        capture: true,
+      });
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [applyHoverState]);
 
   const { documents, error: jsonError } = useMemo(
     () => parseDocumentsJson(jsonText),
@@ -258,14 +368,14 @@ export function ContextWarWorkspace() {
     setQuestion(sample.question);
     setJsonText(formatted);
     setActiveSampleId(sample.id);
-    setHoverState(null);
+    applyHoverState(null);
     const timestamp = new Date().toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
     });
     setResult(runMockAnalysis(sample.question, sample.documents, timestamp));
-  }, []);
+  }, [applyHoverState]);
 
   const handleQuestionChange = (val: string) => {
     setQuestion(val);
@@ -281,10 +391,10 @@ export function ContextWarWorkspace() {
     if (isAnalyzing || jsonError || documents.length === 0 || !question.trim()) {
       return;
     }
-    setHoverState(null);
+    applyHoverState(null);
     const caseId = activeSampleId ? `sample-${activeSampleId}` : "custom-case";
     void analyzeViaApi(caseId, question, documents);
-  }, [activeSampleId, documents, isAnalyzing, jsonError, question]);
+  }, [activeSampleId, applyHoverState, documents, isAnalyzing, jsonError, question]);
 
   // Lightweight keyboard shortcuts (ignored while typing in inputs/textareas)
   useEffect(() => {
@@ -316,14 +426,14 @@ export function ContextWarWorkspace() {
 
       if (e.key === "j" || e.key === "J") {
         e.preventDefault();
-        setHoverState(null);
+        applyHoverState(null);
         setViewMode((prev) => (prev === "visual" ? "json" : "visual"));
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleAnalyze, handleSelectSample]);
+  }, [applyHoverState, handleAnalyze, handleSelectSample]);
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] selection:bg-[#FF4D2D]/25 selection:text-[var(--foreground)]">

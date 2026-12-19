@@ -248,7 +248,7 @@ export function ResultsPanel({
   const resultKey = `${result.verdict}-${result.sourceMode}-${result.analyzedAt}-${result.evidenceIds.join(",")}`;
 
   return (
-    <section className="flex flex-col gap-5">
+    <section data-hover-zone="results" className="flex flex-col gap-5">
       {/* Toolbar: Visual Proof | Grader JSON Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
