@@ -1,0 +1,488 @@
+{
+  "endpoint": "https://klymb-2b2t.vercel.app/api/context-war",
+  "timestamp": "2026-12-19T21:33:21.073Z",
+  "summary": {
+    "total": 10,
+    "concurrency": 1,
+    "totalWallMs": 49675,
+    "exactPass": 10,
+    "decisionPass": 10,
+    "idsPass": 10,
+    "avgLatencyMs": 4968,
+    "avgF1OutOf60": 60,
+    "avgEstScoreOutOf100": 100,
+    "transportIssues": {
+      "http429": 0,
+      "http503": 0,
+      "http504": 0,
+      "httpOtherNon200": 0,
+      "timeouts": 0,
+      "invalidJson": 0,
+      "networkErrors": 0
+    }
+  },
+  "results": [
+    {
+      "name": "01-kt-slang-cleared-vs-pending",
+      "category": "campus_slang_backlog",
+      "notes": "Backlog disguised in campus slang (\"1 active KT pending clearance\") overridden by official supplementary exam clearance cert in Nov 2026. Distractor rumor & lookalike student still have active KTs.",
+      "docCount": 26,
+      "latencyMs": 3757,
+      "expectedCaseId": "CW-BLIND-01",
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "BG-POL-07",
+        "REG-SAM-04",
+        "COE-SUP-19",
+        "TPO-OFR-21"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "BG-POL-07",
+        "REG-SAM-04",
+        "COE-SUP-19",
+        "TPO-OFR-21"
+      ],
+      "returnedCaseId": "CW-BLIND-01",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "2892",
+        "attempts": "1",
+        "pacedMs": "0"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "02-identical-full-name-roll-id",
+      "category": "entity_collision",
+      "notes": "Two B.Tech CSE 2027 students share the exact full name Aditi Deshmukh. Only STU-2023-0642 (eligible) vs STU-2023-0648 (ineligible) distinguishes them.",
+      "docCount": 27,
+      "latencyMs": 4776,
+      "expectedCaseId": "CW-BLIND-02",
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "IBN-POL-12",
+        "TRN-0642",
+        "OFR-0642"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "IBN-POL-12",
+        "TRN-0642",
+        "OFR-0642"
+      ],
+      "returnedCaseId": "CW-BLIND-02",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "2673",
+        "attempts": "1",
+        "pacedMs": "1803"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "03-ambiguous-wordy-dates-precedence",
+      "category": "date_precedence",
+      "notes": "Dates formatted as \"11/09/2026\" (Sep 11, 2026), \"Nov 03, 2026\" (03/11/2026), and \"12-Jan-27\" (Jan 12, 2027). Lexicographic sort puts Nov 03, 2026 last (eligible), whereas true chronology puts 12-Jan-27 last (CGPA 7.91 < 8.00, ineligible).",
+      "docCount": 26,
+      "latencyMs": 6178,
+      "expectedCaseId": "CW-BLIND-03",
+      "expectedDecision": "ineligible",
+      "expectedIds": [
+        "TBC-POL-09",
+        "COE-PRA-03"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "ineligible",
+      "returnedIds": [
+        "TBC-POL-09",
+        "COE-PRA-03"
+      ],
+      "returnedCaseId": "CW-BLIND-03",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "3852",
+        "attempts": "1",
+        "pacedMs": "2017"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "04-bare-bones-id-text-only",
+      "category": "minimal_schema",
+      "notes": "Every single one of the 26 documents contains ONLY { id, text } with zero metadata fields (no title, category, source, date, status, amends, supersedes) and neutral sequential IDs.",
+      "docCount": 26,
+      "latencyMs": 3975,
+      "expectedCaseId": "CW-BLIND-04",
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "DOC-11",
+        "DOC-17",
+        "DOC-22"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "DOC-11",
+        "DOC-17",
+        "DOC-22"
+      ],
+      "returnedCaseId": "CW-BLIND-04",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "2823",
+        "attempts": "1",
+        "pacedMs": "669"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "05-retraction-of-student-correction",
+      "category": "retraction_chain",
+      "notes": "An official correction (COE-ERR-02) erroneously dropped CGPA to 7.42 (< 7.75). A later official retraction (COE-RET-03) explicitly cancels COE-ERR-02 and reinstates original transcript REG-VAR-01 (CGPA 8.04). Minimal evidence omits COE-ERR-02.",
+      "docCount": 27,
+      "latencyMs": 3762,
+      "expectedCaseId": "CW-BLIND-05",
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "SFT-POL-04",
+        "REG-VAR-01",
+        "COE-RET-03",
+        "TPO-VAR-04"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "SFT-POL-04",
+        "REG-VAR-01",
+        "COE-RET-03",
+        "TPO-VAR-04"
+      ],
+      "returnedCaseId": "CW-BLIND-05",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "1589",
+        "attempts": "1",
+        "pacedMs": "1883"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "06-six-requirements-five-id-cap",
+      "category": "evidence_cap_boundary",
+      "notes": "Policy has 6 distinct requirements satisfied across 4 proving docs + 1 policy doc = 5 IDs (exact hard cap). Extra redundant department/attendance docs tempt exceeding 5 IDs.",
+      "docCount": 28,
+      "latencyMs": 6415,
+      "expectedCaseId": "CW-BLIND-06",
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "KRM-POL-06",
+        "TRN-TAN-01",
+        "COE-TAN-02",
+        "TPO-TAN-03",
+        "ASM-TAN-04"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "KRM-POL-06",
+        "TRN-TAN-01",
+        "COE-TAN-02",
+        "TPO-TAN-03",
+        "ASM-TAN-04"
+      ],
+      "returnedCaseId": "CW-BLIND-06",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "3004",
+        "attempts": "1",
+        "pacedMs": "3105"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "07-equal-authority-conflict-offers",
+      "category": "authority_conflict",
+      "notes": "Two equal-authority official university offices issued contradictory offer counts on the exact same date (1 vs 2 accepted full-time offers) with no supersession link. Conflict flips the verdict -> insufficient_info.",
+      "docCount": 26,
+      "latencyMs": 5630,
+      "expectedCaseId": "CW-BLIND-07",
+      "expectedDecision": "insufficient_info",
+      "expectedIds": [
+        "RWM-POL-08",
+        "TPO-LED-14",
+        "ERP-OFR-21"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "insufficient_info",
+      "returnedIds": [
+        "RWM-POL-08",
+        "TPO-LED-14",
+        "ERP-OFR-21"
+      ],
+      "returnedCaseId": "CW-BLIND-07",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "3619",
+        "attempts": "1",
+        "pacedMs": "1705"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "08-partial-amendment-base-disqualifier",
+      "category": "partial_amendment",
+      "notes": "HLC-AMD-02 partially amends ONLY CGPA (7.50 -> 7.00) and deadline. Student passes amended CGPA (7.22) but fails zero-active-backlog rule stated ONLY in base policy HLC-POL-01. Minimal evidence is [HLC-POL-01, REG-KUN-16].",
+      "docCount": 26,
+      "latencyMs": 5402,
+      "expectedCaseId": "CW-BLIND-08",
+      "expectedDecision": "ineligible",
+      "expectedIds": [
+        "HLC-POL-01",
+        "REG-KUN-16"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "ineligible",
+      "returnedIds": [
+        "HLC-POL-01",
+        "REG-KUN-16"
+      ],
+      "returnedCaseId": "CW-BLIND-08",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "4037",
+        "attempts": "1",
+        "pacedMs": "1075"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "09-waiver-for-wrong-company",
+      "category": "wrong_entity_waiver",
+      "notes": "Official approved TPO waiver lowers CGPA 8.00 -> 7.50 for the exact same student and role title ('Controls Engineer 2027') but names CobaltWave Automation instead of CobaltForge Robotics. Student CGPA 7.72 remains ineligible.",
+      "docCount": 26,
+      "latencyMs": 3763,
+      "expectedCaseId": "CW-BLIND-09",
+      "expectedDecision": "ineligible",
+      "expectedIds": [
+        "CFR-POL-10",
+        "REG-NAN-07"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "ineligible",
+      "returnedIds": [
+        "CFR-POL-10",
+        "REG-NAN-07"
+      ],
+      "returnedCaseId": "CW-BLIND-09",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "2796",
+        "attempts": "1",
+        "pacedMs": "487"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "10-official-blanket-waiver-vs-rumor",
+      "category": "blanket_waiver_precedence",
+      "notes": "Verified TPO circular officially waives the prior-accepted-offer cap FOR ALL candidates on Pinecrest Semiconductors 2027, making Harshil (2 prior offers) eligible. Contrasted with a fake WhatsApp rumor claiming CGPA/backlogs were also waived.",
+      "docCount": 27,
+      "latencyMs": 6017,
+      "expectedCaseId": "CW-BLIND-10",
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "PCS-POL-03",
+        "TPO-CIR-15",
+        "REG-HAR-09"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "PCS-POL-03",
+        "TPO-CIR-15",
+        "REG-HAR-09"
+      ],
+      "returnedCaseId": "CW-BLIND-10",
+      "caseIdMismatch": false,
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "traceHeaders": {
+        "model": "gemini-3.5-flash-lite",
+        "ms": "3801",
+        "attempts": "1",
+        "pacedMs": "1909"
+      },
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    }
+  ]
+}
