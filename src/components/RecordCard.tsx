@@ -23,7 +23,6 @@ interface RecordCardProps {
   isSuperseded?: boolean;
   classificationReason?: string;
   isHighlighted?: boolean;
-  isDimmedByHover?: boolean;
   onHoverChange?: (id: string | null) => void;
 }
 
@@ -48,7 +47,6 @@ export function RecordCard({
   isSuperseded = false,
   classificationReason,
   isHighlighted = false,
-  isDimmedByHover = false,
   onHoverChange,
 }: RecordCardProps) {
   const [expanded, setExpanded] = useState(false);
@@ -83,11 +81,9 @@ export function RecordCard({
         onKeyDown={handleKeyDown}
         onMouseEnter={() => onHoverChange?.(record.id)}
         onMouseLeave={() => onHoverChange?.(null)}
-        className={`group shrink-0 cursor-pointer rounded-xl px-3 py-2.5 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-soft)] ${
+        className={`group shrink-0 cursor-pointer rounded-xl px-3 py-2.5 text-left transition-colors duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-soft)] ${
           isHighlighted
             ? "bg-[var(--accent-soft)] opacity-100 ring-1 ring-[#FF4D2D]"
-            : isDimmedByHover
-            ? "opacity-45"
             : expanded
             ? "bg-[var(--surface)] opacity-100"
             : "opacity-85 hover:bg-[var(--surface)]/70 hover:opacity-100"
@@ -193,11 +189,9 @@ export function RecordCard({
       onKeyDown={handleKeyDown}
       onMouseEnter={() => onHoverChange?.(record.id)}
       onMouseLeave={() => onHoverChange?.(null)}
-      className={`group cursor-pointer rounded-xl border px-4 py-3 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] ${
+      className={`group cursor-pointer rounded-xl border px-4 py-3 text-left transition-colors duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] ${
         isHighlighted
           ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100"
-          : isDimmedByHover
-          ? "border-[var(--border-hairline)] bg-[var(--background)]/70 opacity-50"
           : expanded
           ? "border-[var(--border-strong)] bg-[var(--surface)] opacity-100"
           : "border-[var(--border-hairline)] bg-[var(--background)]/60 opacity-100 hover:border-[var(--foreground)]/25 hover:bg-[var(--surface)]"
