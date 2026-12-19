@@ -195,13 +195,23 @@ function evaluateResponse(tc, httpStatus, body, meta) {
     decisionOk && idsValid && extraIds.length === 0 && missingIds.length === 0;
   const extraResponseKeys =
     body && typeof body === "object" && !Array.isArray(body)
-      ? Object.keys(body).filter((k) => k !== "decision" && k !== "evidence")
+      ? Object.keys(body).filter(
+          (k) => k !== "case_id" && k !== "decision" && k !== "evidence"
+        )
       : [];
+  const returnedCaseId =
+    body && typeof body === "object" && typeof body.case_id === "string"
+      ? body.case_id
+      : undefined;
+  const caseIdMismatch =
+    returnedCaseId !== undefined && returnedCaseId !== tc.payload.case_id;
 
   return {
     httpStatus,
     actualDecision,
     returnedIds: rawEvidence,
+    returnedCaseId,
+    caseIdMismatch,
     idsValid,
     idsValidDetail: {
       countOk,
@@ -371,9 +381,22 @@ function buildMarkdownReport(endpoint, timestamp, meta, results) {
       if (r.missingIds.length) {
         lines.push(`- **Missing IDs:** \`${r.missingIds.join(", ")}\``);
       }
+      if (r.caseIdMismatch) {
+        lines.push(
+          `- **case_id mismatch:** expected \`${r.expectedCaseId}\`, got \`${r.returnedCaseId}\``
+        );
+      }
       if (r.extraResponseKeys.length) {
         lines.push(
           `- **Unexpected response keys:** \`${r.extraResponseKeys.join(", ")}\``
+        );
+      }
+      if (
+        r.traceHeaders &&
+        (r.traceHeaders.model || r.traceHeaders.attempts || r.traceHeaders.pacedMs)
+      ) {
+        lines.push(
+          `- **Trace headers:** model=\`${r.traceHeaders.model ?? "-"}\`, ms=\`${r.traceHeaders.ms ?? "-"}\`, attempts=\`${r.traceHeaders.attempts ?? "-"}\`, pacedMs=\`${r.traceHeaders.pacedMs ?? "-"}\``
         );
       }
       if (r.isInvalidJson) {
@@ -402,6 +425,7 @@ async function executeCase(tc, endpoint, timeoutMs) {
   let error = null;
   let isTimeout = false;
   let isInvalidJson = false;
+  let traceHeaders = {};
 
   try {
     const res = await fetch(endpoint, {
@@ -411,6 +435,12 @@ async function executeCase(tc, endpoint, timeoutMs) {
       signal: controller.signal,
     });
     httpStatus = res.status;
+    traceHeaders = {
+      model: res.headers.get("x-cw-model") ?? undefined,
+      ms: res.headers.get("x-cw-ms") ?? undefined,
+      attempts: res.headers.get("x-cw-attempts") ?? undefined,
+      pacedMs: res.headers.get("x-cw-paced-ms") ?? undefined,
+    };
     rawText = await res.text();
     try {
       body = rawText.length > 0 ? JSON.parse(rawText) : null;
@@ -453,9 +483,11 @@ async function executeCase(tc, endpoint, timeoutMs) {
     notes: tc.notes,
     docCount: tc.payload.documents.length,
     latencyMs,
+    expectedCaseId: tc.payload.case_id,
     expectedDecision: tc.expected.decision,
     expectedIds: tc.expected.evidence,
     ...evaluation,
+    traceHeaders,
     isTimeout,
     isInvalidJson,
     error,
@@ -470,8 +502,13 @@ async function executeCase(tc, endpoint, timeoutMs) {
       : "FAIL";
   const httpLabel = httpStatus ?? (isTimeout ? "TMOUT" : "ERR");
   const errSuffix = error ? ` | err=${truncateText(error, 160)}` : "";
+  const paceSuffix =
+    traceHeaders.pacedMs && traceHeaders.pacedMs !== "0"
+      ? ` | paced=${traceHeaders.pacedMs}ms`
+      : "";
+  const modelSuffix = traceHeaders.model ? ` | model=${traceHeaders.model}` : "";
   console.log(
-    `[${tag}] ${tc.name} (${latencyMs}ms, HTTP ${httpLabel}) -> ${record.actualDecision ?? "N/A"} ${JSON.stringify(record.returnedIds)} | IDs=${record.idsValid ? "OK" : "BAD"} | F1=${record.f1Score60.toFixed(1)}/60${errSuffix}`
+    `[${tag}] ${tc.name} (${latencyMs}ms, HTTP ${httpLabel}) -> ${record.actualDecision ?? "N/A"} ${JSON.stringify(record.returnedIds)} | IDs=${record.idsValid ? "OK" : "BAD"} | F1=${record.f1Score60.toFixed(1)}/60${modelSuffix}${paceSuffix}${errSuffix}`
   );
 
   return record;
