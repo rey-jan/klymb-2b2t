@@ -28,8 +28,8 @@ const MIN_API_DEADLINE_MS = 10_000;
 const MODEL_NOT_FOUND_COOLDOWN_MS = 60 * 60_000;
 const MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS = 6 * 60 * 60_000;
 const MODEL_TRANSIENT_COOLDOWN_MS = 60_000;
-const GRADER_MAX_OUTPUT_TOKENS = 256;
-const ANALYZE_MAX_OUTPUT_TOKENS = 1536;
+const GRADER_MAX_OUTPUT_TOKENS = 4096;
+const ANALYZE_MAX_OUTPUT_TOKENS = 4096;
 const MAX_EVIDENCE_IDS = 5;
 
 const VALID_DECISIONS = new Set<Decision>([
@@ -62,6 +62,7 @@ Decision rules (evaluate in THIS exact order):
 
 Minimal evidence set (1 to 5 distinct exact-case doc IDs; F1-scored: 120 * matches / (submitted + expected)):
 - "eligible": the final policy + records proving each requirement is met.
+  Never output eligible if any single requirement in the active final policy is MISSING or lacks an explicit official record for this student — return insufficient_info (policy alone if nothing in the packet mentions the missing item).
 - "ineligible": the final policy + the record proving one disqualifier (one is enough; omit separate records for passing criteria).
 - "insufficient_info" (missing record): the final policy + any record showing the gap (e.g., "result pending" notice). If nothing in the packet mentions the missing item, cite the policy alone (do not pad with unrelated passing docs like CGPA when backlogs are missing).
 - "insufficient_info" (conflicting equal-authority records): the final policy + both conflicting records (omit unrelated passing docs).
@@ -73,7 +74,7 @@ Minimal evidence set (1 to 5 distinct exact-case doc IDs; F1-scored: 120 * match
 
 const GRADER_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
-Output field "check" (emitted first, <= 25 words): concisely note (1) active final policy ID, (2) any equal-authority conflict on the same criterion, (3) minimal proof doc ID(s).`;
+Output field "check" (emitted first, <= 45 words): note (1) active final policy ID, (2) every requirement from the active final policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), (3) any equal-authority conflict on the same criterion.`;
 
 const ANALYZE_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
@@ -88,7 +89,7 @@ const GRADER_RESPONSE_SCHEMA: Schema = {
     check: {
       type: Type.STRING,
       description:
-        "Max 25 words: active final policy ID, any equal-authority conflict on the same criterion, and minimal proof doc ID(s).",
+        "Max 45 words: active final policy ID, every requirement from that policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), and any equal-authority conflict on the same criterion.",
     },
     decision: {
       type: Type.STRING,
@@ -438,6 +439,27 @@ function describeError(error: unknown, timeoutMs = REQUEST_TIMEOUT_MS): string {
   return raw.length > 160 ? `${raw.slice(0, 157)}...` : raw;
 }
 
+function extractResponseText(response: {
+  text?: string;
+  candidates?: Array<{
+    content?: {
+      parts?: Array<{ text?: string; thought?: boolean }>;
+    };
+  }>;
+}): string | undefined {
+  const parts = response.candidates?.[0]?.content?.parts;
+  if (Array.isArray(parts) && parts.length > 0) {
+    const text = parts
+      .filter((part) => part.thought !== true && typeof part.text === "string")
+      .map((part) => part.text)
+      .join("");
+    if (text.length > 0) {
+      return text;
+    }
+  }
+  return response.text;
+}
+
 async function callModelOnce(
   ai: GoogleGenAI,
   model: string,
@@ -468,7 +490,7 @@ async function callModelOnce(
         responseMimeType: "application/json",
         responseSchema: params.responseSchema,
         ...(useThinkingConfig
-          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } }
+          ? { thinkingConfig: { thinkingLevel: ThinkingLevel.MEDIUM } }
           : {}),
         abortSignal: controller.signal,
         httpOptions: {
@@ -478,7 +500,7 @@ async function callModelOnce(
       },
     });
 
-    const rawText = response.text;
+    const rawText = extractResponseText(response);
     if (!rawText) {
       throw new Error("Model returned an empty response.");
     }
