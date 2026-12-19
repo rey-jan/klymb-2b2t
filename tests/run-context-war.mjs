@@ -430,7 +430,13 @@ async function executeCase(tc, endpoint, timeoutMs) {
   try {
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // Note: Node undici may ignore hop-by-hop "Connection: close" on HTTP/2
+      // or pooled connections; if stale WSL2 keep-alive sockets stall, pass
+      // a shorter --timeout (e.g. --timeout=35000).
+      headers: {
+        "Content-Type": "application/json",
+        Connection: "close",
+      },
       body: JSON.stringify(tc.payload),
       signal: controller.signal,
     });
@@ -568,7 +574,7 @@ async function run() {
     `Running ${selected.length} Context War stress tests against ${endpoint}`
   );
   console.log(
-    `Per-request timeout: ${args.timeoutMs} ms | Concurrency: ${args.concurrency}`
+    `Per-request timeout: ${args.timeoutMs} ms | Concurrency: ${args.concurrency} | Note: Connection: close set (undici may ignore on HTTP/2; use --timeout=35000 on WSL2 if keep-alive stalls)`
   );
 
   const wallStart = performance.now();
