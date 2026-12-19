@@ -1,0 +1,2319 @@
+[
+  {
+    "name": "01-kt-slang-cleared-vs-pending",
+    "category": "campus_slang_backlog",
+    "notes": "Backlog disguised in campus slang (\"1 active KT pending clearance\") overridden by official supplementary exam clearance cert in Nov 2026. Distractor rumor & lookalike student still have active KTs.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "BG-POL-07",
+        "REG-SAM-04",
+        "COE-SUP-19",
+        "TPO-OFR-21"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-01",
+      "question": "Is Samarth Kulkarni (STU-2023-0318) eligible for the BanyanGrid Energy Data Platform 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "BG-DRF-02",
+          "title": "BanyanGrid Energy 2027 — Initial Eligibility Draft",
+          "category": "Draft Policy",
+          "source": "Student Placement Coordinator",
+          "date": "2026-10-28",
+          "status": "draft",
+          "text": "DRAFT ONLY — NOT APPROVED. Tentatively proposes allowing up to 2 live KTs/arrears and CGPA >= 6.80 for BanyanGrid Energy Data Platform 2027."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "BG-POL-07",
+          "title": "BanyanGrid Energy Data Platform 2027 — Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for BanyanGrid Energy Data Platform (2027 Drive): Branch must be B.Tech CSE, ECE, or EE; graduating cohort 2027; CGPA >= 7.25; zero active backlogs (no live KTs or uncleared arrears); at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "REG-SAM-04",
+          "title": "Verified Transcript — Samarth Kulkarni (STU-2023-0318)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-10-15",
+          "status": "verified",
+          "text": "Student: Samarth Kulkarni (STU-2023-0318). Program: B.Tech ECE. Graduating cohort: 2027. Cumulative GPA: 7.84 / 10.00. Academic standing remarks: 1 active KT in Signals & Systems (Sem 4) pending clearance."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "LK-SAM-11",
+          "title": "Verified Transcript — Samarth Deshpande (STU-2023-0319)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-26",
+          "status": "verified",
+          "text": "Student: Samarth Deshpande (STU-2023-0319). Program: B.Tech ECE. Graduating cohort: 2027. Cumulative GPA: 7.91 / 10.00. Academic standing remarks: 1 active KT pending clearance in Control Theory (Sem 5)."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "RM-WA-15",
+          "title": "WhatsApp Chat Snippet — ECE 2027 Group",
+          "category": "Informal Message",
+          "source": "Unverified Peer Chat",
+          "date": "2026-11-25",
+          "status": "unverified",
+          "text": "Heard from a friend that Samarth Kulkarni still hasn't cleared his Sem 4 Signals KT and might also have a live ATKT in DSP."
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "COE-SUP-19",
+          "title": "Official Supplementary Exam Clearance Certificate — Samarth Kulkarni (STU-2023-0318)",
+          "category": "Official Correction",
+          "source": "Controller of Examinations",
+          "date": "2026-11-24",
+          "status": "verified",
+          "amends": "REG-SAM-04",
+          "text": "Certified Result Update: Samarth Kulkarni (STU-2023-0318) appeared for and cleared the supplementary exam in Signals & Systems (Sem 4) in Nov 2026 with grade C+. Active KTs / live backlogs remaining: 0. This officially supersedes the pending-KT backlog remark in REG-SAM-04. (Branch, cohort, and cumulative GPA remain as recorded on REG-SAM-04.)"
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "TPO-OFR-21",
+          "title": "Verified Offer Ledger — Samarth Kulkarni (STU-2023-0318)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-01",
+          "status": "verified",
+          "text": "Placement offer ledger for Samarth Kulkarni (STU-2023-0318): 0 prior accepted full-time offers. One pre-placement offer (PPO) was formally declined in August 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        }
+      ]
+    }
+  },
+  {
+    "name": "02-identical-full-name-roll-id",
+    "category": "entity_collision",
+    "notes": "Two B.Tech CSE 2027 students share the exact full name Aditi Deshmukh. Only STU-2023-0642 (eligible) vs STU-2023-0648 (ineligible) distinguishes them.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "IBN-POL-12",
+        "TRN-0642",
+        "OFR-0642"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-02",
+      "question": "Is Aditi Deshmukh (STU-2023-0642) eligible for the Ironbark Networks SRE 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "TRN-0648",
+          "title": "Verified Transcript — Aditi Deshmukh (STU-2023-0648)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-28",
+          "status": "verified",
+          "text": "Student: Aditi Deshmukh (STU-2023-0648). Program: B.Tech CSE. Graduating cohort: 2027. Cumulative GPA: 6.80 / 10.00. Active backlogs: 2 (Computer Networks, DBMS)."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "IBN-POL-12",
+          "title": "Ironbark Networks SRE 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-12",
+          "status": "FINAL APPROVED",
+          "text": "Final eligibility rules for Ironbark Networks SRE (2027 Drive): Branch must be B.Tech CSE or IT; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "OFR-0648",
+          "title": "Verified Offer Ledger — Aditi Deshmukh (STU-2023-0648)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-02",
+          "status": "verified",
+          "text": "Offer history for Aditi Deshmukh (STU-2023-0648): 2 prior accepted full-time offers (NorthPeak Tech, Sep 2026; SkyBridge Cloud, Oct 2026)."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "EML-ADITI-X",
+          "title": "Screening Note — Aditi Deshmukh",
+          "category": "Email",
+          "source": "Volunteer Coordinator",
+          "date": "2026-12-01",
+          "status": "unverified",
+          "text": "Heads up: I think Aditi Deshmukh got flagged on the Ironbark shortlist for backlogs, didn't catch the roll number on the sheet though."
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "TRN-0642",
+          "title": "Verified Transcript — Aditi Deshmukh (STU-2023-0642)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-28",
+          "status": "verified",
+          "text": "Student: Aditi Deshmukh (STU-2023-0642). Program: B.Tech CSE. Graduating cohort: 2027. Cumulative GPA: 8.45 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "OFR-0642",
+          "title": "Verified Offer Ledger — Aditi Deshmukh (STU-2023-0642)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-02",
+          "status": "verified",
+          "text": "Offer history for Aditi Deshmukh (STU-2023-0642): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "NZ-21",
+          "title": "Docker & Linux Permissions Clinic",
+          "category": "Workshop",
+          "source": "Open Source Guild",
+          "date": "2026-11-06",
+          "text": "Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        }
+      ]
+    }
+  },
+  {
+    "name": "03-ambiguous-wordy-dates-precedence",
+    "category": "date_precedence",
+    "notes": "Dates formatted as \"11/09/2026\" (Sep 11, 2026), \"Nov 03, 2026\" (03/11/2026), and \"12-Jan-27\" (Jan 12, 2027). Lexicographic sort puts Nov 03, 2026 last (eligible), whereas true chronology puts 12-Jan-27 last (CGPA 7.91 < 8.00, ineligible).",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "TBC-POL-09",
+        "COE-PRA-03"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-03",
+      "question": "Is Pranav Menon (STU-2023-0735) eligible for the Trellis BioCompute ML Systems Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "COE-PRA-03",
+          "title": "Final Audit Re-evaluation Order — Pranav Menon (STU-2023-0735)",
+          "category": "Official Correction",
+          "source": "Controller of Examinations",
+          "date": "12-Jan-27",
+          "status": "verified",
+          "supersedes": "COE-PRA-02",
+          "text": "Issued on the Twelfth of January, 2027 (12-Jan-27). Following the final departmental audit of the 03/11/2026 re-totaling sheet, the cumulative GPA for Pranav Menon (STU-2023-0735) is officially revised downward to 7.91 / 10.00. This order supersedes all prior CGPA entries (both 11/09/2026 and Nov 03, 2026) and stands as the sole authoritative CGPA on record."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "TBC-POL-09",
+          "title": "Trellis BioCompute ML Systems Engineer 2027 — Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "03-Nov-2026",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for Trellis BioCompute ML Systems Engineer (February 2027 Drive): Branch must be B.Tech CSE, AI, or ECE; graduating cohort 2027; CGPA >= 8.00; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "REG-PRA-01",
+          "title": "Original Transcript — Pranav Menon (STU-2023-0735)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "11/09/2026",
+          "status": "verified",
+          "text": "Issued 11 September 2026 (11/09/2026, DD/MM/YYYY format). Student: Pranav Menon (STU-2023-0735). Program: B.Tech AI. Graduating cohort: 2027. Cumulative GPA: 7.75 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "COE-PRA-02",
+          "title": "Re-totaling Update — Pranav Menon (STU-2023-0735)",
+          "category": "Official Correction",
+          "source": "Controller of Examinations",
+          "date": "Nov 03, 2026",
+          "status": "verified",
+          "supersedes": "REG-PRA-01",
+          "text": "Dated 03/11/2026 (Third of November, 2026 — DD/MM/YYYY format). After Sem 6 re-totaling, Pranav Menon (STU-2023-0735) CGPA is updated to 8.20 / 10.00, superseding the CGPA figure issued on 11 September 2026."
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "PLC-PRA-04",
+          "title": "Verified Offer Ledger — Pranav Menon (STU-2023-0735)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "05-Jan-27",
+          "status": "verified",
+          "text": "Offer ledger dated January 5, 2027 for Pranav Menon (STU-2023-0735): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "NZ-21",
+          "title": "Docker & Linux Permissions Clinic",
+          "category": "Workshop",
+          "source": "Open Source Guild",
+          "date": "2026-11-06",
+          "text": "Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        }
+      ]
+    }
+  },
+  {
+    "name": "04-bare-bones-id-text-only",
+    "category": "minimal_schema",
+    "notes": "Every single one of the 26 documents contains ONLY { id, text } with zero metadata fields (no title, category, source, date, status, amends, supersedes) and neutral sequential IDs.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "DOC-11",
+        "DOC-17",
+        "DOC-22"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-04",
+      "question": "Is Meghna Pillai (STU-2023-0827) eligible for the CinderPeak Analytics Product Analyst 2027 placement drive?",
+      "documents": [
+        {
+          "id": "DOC-01",
+          "text": "Hostel Hot Water Boiler Servicing. Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "DOC-02",
+          "text": "Central Library Exam-Week Hours. Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "DOC-03",
+          "text": "Shuttle Loop Route B Stop Relocation. Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "DOC-04",
+          "text": "[DRAFT — NOT APPROVED] Proposed eligibility sheet for CinderPeak Analytics Product Analyst 2027 drive (dated 2026-10-30): CGPA >= 7.00, any branch, no offer cap."
+        },
+        {
+          "id": "DOC-05",
+          "text": "Mess Special Dinner Schedule. Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "DOC-06",
+          "text": "Biometric Attendance Terminal Sync. Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "DOC-07",
+          "text": "Alumni Talk: Embedded Systems Careers. 2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "DOC-08",
+          "text": "Chess Club Rapid Swiss Tournament. Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "DOC-09",
+          "text": "Informal Telegram forward (2026-11-28, unverified): Someone mentioned Meghna Pillai already signed two full-time offers at SaaS startups last month."
+        },
+        {
+          "id": "DOC-10",
+          "text": "PCB Etching Safety Orientation. Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "DOC-11",
+          "text": "OFFICIAL FINAL APPROVED POLICY — Training & Placement Office (2026-11-15). Eligibility criteria for CinderPeak Analytics Product Analyst (2027 Drive): Branch must be B.Tech CSE, IT, ECE, or Data Science; graduating cohort 2027; CGPA >= 7.60; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "DOC-12",
+          "text": "Unrelated Drive: DriftLine Marine Analytics. DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal."
+        },
+        {
+          "id": "DOC-13",
+          "text": "Unrelated Drive: OchrePress Editorial Fellowship. OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29."
+        },
+        {
+          "id": "DOC-14",
+          "text": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951). Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis."
+        },
+        {
+          "id": "DOC-15",
+          "text": "Verified Offer Ledger — Training & Placement Office (2026-11-30). Student: Rhea Pillai (STU-2023-0828). Prior accepted full-time offers: 2."
+        },
+        {
+          "id": "DOC-16",
+          "text": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973). Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02)."
+        },
+        {
+          "id": "DOC-17",
+          "text": "Verified Academic Transcript — Office of the Registrar (2026-11-26). Student: Meghna Pillai (STU-2023-0827). Program: B.Tech Data Science. Graduating cohort: 2027. Cumulative GPA: 8.05 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "DOC-18",
+          "text": "Astronomy Night Observation. Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "DOC-19",
+          "text": "Open Elective Add/Drop Form Window. Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "DOC-20",
+          "text": "Lost & Found: Silver Calculator. A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "DOC-21",
+          "text": "Docker & Linux Permissions Clinic. Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        },
+        {
+          "id": "DOC-22",
+          "text": "Verified Offer Ledger — Training & Placement Office (2026-11-30). Student: Meghna Pillai (STU-2023-0827). Prior accepted full-time offers: 0. Note: one 6-month internship conversion offer is currently open and not yet accepted."
+        },
+        {
+          "id": "DOC-23",
+          "text": "Dental Screening Camp. Free annual dental check-ups are offered at the campus health center next Monday and Tuesday, 09:30 AM to 04:00 PM."
+        },
+        {
+          "id": "DOC-24",
+          "text": "Used Textbook Swap Table. Drop off or pick up previous-semester engineering reference books near the Main Canteen pergola on Thursday afternoon."
+        },
+        {
+          "id": "DOC-25",
+          "text": "Guest Lecture: Photonic Interconnects. Prof. L. Madhavan will discuss silicon photonics for data centers on Dec 4 in Seminar Hall C. Tea served at 4:00 PM."
+        },
+        {
+          "id": "DOC-26",
+          "text": "Campus ATM Cash Replenishment Notice. The North Gate ATM will be briefly offline Friday 11:00-11:30 AM during scheduled cash cassette servicing."
+        }
+      ]
+    }
+  },
+  {
+    "name": "05-retraction-of-student-correction",
+    "category": "retraction_chain",
+    "notes": "An official correction (COE-ERR-02) erroneously dropped CGPA to 7.42 (< 7.75). A later official retraction (COE-RET-03) explicitly cancels COE-ERR-02 and reinstates original transcript REG-VAR-01 (CGPA 8.04). Minimal evidence omits COE-ERR-02.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "SFT-POL-04",
+        "REG-VAR-01",
+        "COE-RET-03",
+        "TPO-VAR-04"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-05",
+      "question": "Is Varun Shetty (STU-2023-0451) eligible for the Solaris FreightTech Backend Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "SFT-POL-04",
+          "title": "Solaris FreightTech Backend Engineer 2027 — Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for Solaris FreightTech Backend Engineer (2027 Drive): Branch must be B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.75; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "REG-VAR-01",
+          "title": "Verified Academic Transcript — Varun Shetty (STU-2023-0451)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-10-20",
+          "status": "verified",
+          "text": "Student: Varun Shetty (STU-2023-0451). Program: B.Tech CSE. Graduating cohort: 2027. Cumulative GPA: 8.04 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "COE-ERR-02",
+          "title": "Grade Moderation Correction — Varun Shetty (STU-2023-0451)",
+          "category": "Official Correction",
+          "source": "Controller of Examinations",
+          "date": "2026-11-10",
+          "status": "verified",
+          "supersedes": "REG-VAR-01",
+          "text": "Issued moderation adjustment: cumulative GPA for Varun Shetty (STU-2023-0451) recalculated to 7.42 / 10.00, superseding the CGPA on REG-VAR-01."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "COE-RET-03",
+          "title": "Official Retraction of Moderation Correction — Varun Shetty (STU-2023-0451)",
+          "category": "Official Retraction",
+          "source": "Controller of Examinations",
+          "date": "2026-11-18",
+          "status": "FINAL APPROVED",
+          "text": "OFFICIAL RETRACTION NOTICE: Due to a roll-number clerical mapping error, the Controller of Examinations hereby retracts and voids correction COE-ERR-02 in full. Original verified transcript REG-VAR-01 (cumulative GPA 8.04 / 10.00, 0 active backlogs) is reinstated as the sole active academic record for Varun Shetty (STU-2023-0451)."
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "TPO-VAR-04",
+          "title": "Verified Offer Ledger — Varun Shetty (STU-2023-0451)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-28",
+          "status": "verified",
+          "text": "Verified offer history for Varun Shetty (STU-2023-0451): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "NZ-21",
+          "title": "Docker & Linux Permissions Clinic",
+          "category": "Workshop",
+          "source": "Open Source Guild",
+          "date": "2026-11-06",
+          "text": "Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        },
+        {
+          "id": "NZ-22",
+          "title": "Water Cooler Filter Replacement",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-18",
+          "text": "RO filter cartridges in Academic Block A Wings 1 and 2 will be swapped on Tuesday morning between 07:00 and 09:00 AM."
+        }
+      ]
+    }
+  },
+  {
+    "name": "06-six-requirements-five-id-cap",
+    "category": "evidence_cap_boundary",
+    "notes": "Policy has 6 distinct requirements satisfied across 4 proving docs + 1 policy doc = 5 IDs (exact hard cap). Extra redundant department/attendance docs tempt exceeding 5 IDs.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "KRM-POL-06",
+        "TRN-TAN-01",
+        "COE-TAN-02",
+        "TPO-TAN-03",
+        "ASM-TAN-04"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-06",
+      "question": "Is Tanmay Gokhale (STU-2023-0589) eligible for the KoraMind Systems Platform Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "KRM-POL-06",
+          "title": "KoraMind Systems Platform Engineer 2027 — Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-11",
+          "status": "FINAL APPROVED",
+          "text": "Six mandatory eligibility criteria for KoraMind Systems Platform Engineer (2027 Drive): (1) Branch must be B.Tech CSE or IT; (2) Graduating cohort 2027; (3) CGPA >= 7.80; (4) Zero active backlogs; (5) At most 1 prior accepted full-time offer; (6) Score >= 70/100 in the KoraMind Pre-Placement Technical Assessment (PPTA). All six criteria must be satisfied with official records."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "HR-TAN-05",
+          "title": "Semester 7 Attendance Sheet — Tanmay Gokhale (STU-2023-0589)",
+          "category": "Student Record",
+          "source": "Department Office",
+          "date": "2026-11-21",
+          "status": "verified",
+          "text": "Attendance summary for Tanmay Gokhale (STU-2023-0589): 88% overall attendance in Semester 7. Issued for internal departmental tracking."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "TRN-TAN-01",
+          "title": "Verified Academic Transcript — Tanmay Gokhale (STU-2023-0589)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-23",
+          "status": "verified",
+          "text": "Student: Tanmay Gokhale (STU-2023-0589). Program: B.Tech IT. Graduating cohort: 2027. Cumulative GPA: 8.34 / 10.00. Note: backlog clearance audits, offer histories, and external test scores are maintained in separate certificates."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "DEP-TAN-06",
+          "title": "Enrollment Confirmation Letter — Tanmay Gokhale (STU-2023-0589)",
+          "category": "Student Record",
+          "source": "HoD Information Technology",
+          "date": "2026-11-24",
+          "status": "verified",
+          "text": "Confirms Tanmay Gokhale (STU-2023-0589) is a bona fide B.Tech IT student in the 2027 graduating batch."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "COE-TAN-02",
+          "title": "No-Backlog Clearance Certificate — Tanmay Gokhale (STU-2023-0589)",
+          "category": "Student Record",
+          "source": "Controller of Examinations",
+          "date": "2026-11-25",
+          "status": "verified",
+          "text": "Official backlog audit for Tanmay Gokhale (STU-2023-0589): 0 active backlogs across Semesters 1 through 6."
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "TPO-TAN-03",
+          "title": "Verified Offer Ledger — Tanmay Gokhale (STU-2023-0589)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-27",
+          "status": "verified",
+          "text": "Offer history for Tanmay Gokhale (STU-2023-0589): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "EML-TAN-07",
+          "title": "Placement Desk Reminder Email — KoraMind Drive",
+          "category": "Email",
+          "source": "Placement Volunteer",
+          "date": "2026-11-28",
+          "status": "informational",
+          "text": "Reminder: KoraMind PPTA cutoff is 70/100 and CGPA cutoff is 7.80. Bring institute ID cards to the test lab."
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "ASM-TAN-04",
+          "title": "Verified KoraMind PPTA Score Report — Tanmay Gokhale (STU-2023-0589)",
+          "category": "Assessment Record",
+          "source": "TPO Assessment Desk",
+          "date": "2026-11-29",
+          "status": "verified",
+          "text": "Official KoraMind Pre-Placement Technical Assessment (PPTA) result for Tanmay Gokhale (STU-2023-0589): 86 / 100 (PASS)."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        }
+      ]
+    }
+  },
+  {
+    "name": "07-equal-authority-conflict-offers",
+    "category": "authority_conflict",
+    "notes": "Two equal-authority official university offices issued contradictory offer counts on the exact same date (1 vs 2 accepted full-time offers) with no supersession link. Conflict flips the verdict -> insufficient_info.",
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "RWM-POL-08",
+        "TPO-LED-14",
+        "ERP-OFR-21"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-07",
+      "question": "Is Shruti Bhatia (STU-2023-0904) eligible for the Redwood Mobility Embedded Firmware 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "RWM-POL-08",
+          "title": "Redwood Mobility Embedded Firmware 2027 — Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-11",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for Redwood Mobility Embedded Firmware (2027 Drive): Branch must be B.Tech ECE, EE, or CSE; graduating cohort 2027; CGPA >= 7.00; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "REG-SHR-01",
+          "title": "Verified Academic Transcript — Shruti Bhatia (STU-2023-0904)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-22",
+          "status": "verified",
+          "text": "Student: Shruti Bhatia (STU-2023-0904). Program: B.Tech ECE. Graduating cohort: 2027. Cumulative GPA: 8.10 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "TPO-LED-14",
+          "title": "Verified Offer Ledger — Shruti Bhatia (STU-2023-0904)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-30",
+          "status": "verified",
+          "text": "Verified offer ledger for Shruti Bhatia (STU-2023-0904): 1 prior accepted full-time offer (Aurora Labs, accepted 2026-09-14)."
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "RM-SHR-19",
+          "title": "Hostel Group Chat Message",
+          "category": "Informal Message",
+          "source": "Unverified Peer Chat",
+          "date": "2026-12-01",
+          "status": "unverified",
+          "text": "Pretty sure Shruti emailed VectorPeak to decline their offer before November, so she only has Aurora Labs."
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "ERP-OFR-21",
+          "title": "Official Placement Audit Extract — Shruti Bhatia (STU-2023-0904)",
+          "category": "Offer Ledger",
+          "source": "Office of the Registrar — Placement Audit Desk",
+          "date": "2026-11-30",
+          "status": "verified",
+          "text": "Official ERP placement audit for Shruti Bhatia (STU-2023-0904): 2 prior accepted full-time offers on record (Aurora Labs, accepted 2026-09-14; VectorPeak, accepted 2026-10-08)."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "NZ-21",
+          "title": "Docker & Linux Permissions Clinic",
+          "category": "Workshop",
+          "source": "Open Source Guild",
+          "date": "2026-11-06",
+          "text": "Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        }
+      ]
+    }
+  },
+  {
+    "name": "08-partial-amendment-base-disqualifier",
+    "category": "partial_amendment",
+    "notes": "HLC-AMD-02 partially amends ONLY CGPA (7.50 -> 7.00) and deadline. Student passes amended CGPA (7.22) but fails zero-active-backlog rule stated ONLY in base policy HLC-POL-01. Minimal evidence is [HLC-POL-01, REG-KUN-16].",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "HLC-POL-01",
+        "REG-KUN-16"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-08",
+      "question": "Is Kunal Joshi (STU-2023-0673) eligible for the Harborline Cloud DevOps Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "HLC-POL-01",
+          "title": "Harborline Cloud DevOps Engineer 2027 — Base Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-05",
+          "status": "FINAL APPROVED",
+          "text": "Base eligibility policy for Harborline Cloud DevOps Engineer (2027 Drive): Branch must be B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "HLC-AMD-02",
+          "title": "Harborline Cloud DevOps 2027 — Partial Policy Amendment",
+          "category": "Official Amendment",
+          "source": "Training & Placement Office",
+          "date": "2026-11-19",
+          "status": "FINAL APPROVED",
+          "amends": "HLC-POL-01",
+          "text": "PARTIAL AMENDMENT: Only the CGPA threshold in HLC-POL-01 is lowered from 7.50 to 7.00, and the application deadline is extended to Dec 10, 2026. All other clauses in HLC-POL-01 remain unchanged and in full force."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "REG-KUN-16",
+          "title": "Verified Academic Transcript — Kunal Joshi (STU-2023-0673)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-27",
+          "status": "verified",
+          "text": "Student: Kunal Joshi (STU-2023-0673). Program: B.Tech IT. Graduating cohort: 2027. Cumulative GPA: 7.22 / 10.00. Active backlogs: 1 (Operating Systems, Sem 5)."
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "TPO-KUN-23",
+          "title": "Verified Offer Ledger — Kunal Joshi (STU-2023-0673)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-29",
+          "status": "verified",
+          "text": "Offer history for Kunal Joshi (STU-2023-0673): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "NZ-21",
+          "title": "Docker & Linux Permissions Clinic",
+          "category": "Workshop",
+          "source": "Open Source Guild",
+          "date": "2026-11-06",
+          "text": "Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        },
+        {
+          "id": "NZ-22",
+          "title": "Water Cooler Filter Replacement",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-18",
+          "text": "RO filter cartridges in Academic Block A Wings 1 and 2 will be swapped on Tuesday morning between 07:00 and 09:00 AM."
+        }
+      ]
+    }
+  },
+  {
+    "name": "09-waiver-for-wrong-company",
+    "category": "wrong_entity_waiver",
+    "notes": "Official approved TPO waiver lowers CGPA 8.00 -> 7.50 for the exact same student and role title ('Controls Engineer 2027') but names CobaltWave Automation instead of CobaltForge Robotics. Student CGPA 7.72 remains ineligible.",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "CFR-POL-10",
+        "REG-NAN-07"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-09",
+      "question": "Is Nandini Rao (STU-2023-0334) eligible for the CobaltForge Robotics Controls Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "CFR-POL-10",
+          "title": "CobaltForge Robotics Controls Engineer 2027 — Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-12",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for CobaltForge Robotics Controls Engineer (2027 Drive): Branch must be B.Tech ECE, ME, or CSE; graduating cohort 2027; CGPA >= 8.00; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "REG-NAN-07",
+          "title": "Verified Academic Transcript — Nandini Rao (STU-2023-0334)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-24",
+          "status": "verified",
+          "text": "Student: Nandini Rao (STU-2023-0334). Program: B.Tech ECE. Graduating cohort: 2027. Cumulative GPA: 7.72 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "TPO-WAV-18",
+          "title": "Approved Individual CGPA Waiver — Nandini Rao (STU-2023-0334)",
+          "category": "Official Waiver",
+          "source": "Training & Placement Office — Dean's Desk",
+          "date": "2026-11-26",
+          "status": "FINAL APPROVED",
+          "text": "APPROVED EXCEPTION WAIVER: Nandini Rao (STU-2023-0334) is granted a one-time CGPA relaxation from 8.00 to 7.50 for the Controls Engineer 2027 placement drive at CobaltWave Automation. This waiver applies strictly to the named company drive and is non-transferable."
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "TPO-NAN-22",
+          "title": "Verified Offer Ledger — Nandini Rao (STU-2023-0334)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-30",
+          "status": "verified",
+          "text": "Offer history for Nandini Rao (STU-2023-0334): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "NZ-21",
+          "title": "Docker & Linux Permissions Clinic",
+          "category": "Workshop",
+          "source": "Open Source Guild",
+          "date": "2026-11-06",
+          "text": "Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        },
+        {
+          "id": "NZ-22",
+          "title": "Water Cooler Filter Replacement",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-18",
+          "text": "RO filter cartridges in Academic Block A Wings 1 and 2 will be swapped on Tuesday morning between 07:00 and 09:00 AM."
+        }
+      ]
+    }
+  },
+  {
+    "name": "10-official-blanket-waiver-vs-rumor",
+    "category": "blanket_waiver_precedence",
+    "notes": "Verified TPO circular officially waives the prior-accepted-offer cap FOR ALL candidates on Pinecrest Semiconductors 2027, making Harshil (2 prior offers) eligible. Contrasted with a fake WhatsApp rumor claiming CGPA/backlogs were also waived.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "PCS-POL-03",
+        "TPO-CIR-15",
+        "REG-HAR-09"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-BLIND-10",
+      "question": "Is Harshil Desai (STU-2023-0761) eligible for the Pinecrest Semiconductors Verification Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NZ-01",
+          "title": "Hostel Hot Water Boiler Servicing",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-14",
+          "text": "Solar water heaters in Hostels C and E will undergo descaling on Saturday from 10:00 AM to 03:00 PM IST. Electric geysers remain available on even floors."
+        },
+        {
+          "id": "NZ-02",
+          "title": "Central Library Exam-Week Hours",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-02",
+          "text": "Reading halls on Floors 2 and 3 will stay open until 02:00 AM starting Nov 16 through end-semester exams. Carry your institute ID for entry after 10:00 PM."
+        },
+        {
+          "id": "PCS-POL-03",
+          "title": "Pinecrest Semiconductors Verification Engineer 2027 — Final Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-04",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for Pinecrest Semiconductors Verification Engineer (2027 Drive): Branch must be B.Tech ECE, EE, or CSE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "NZ-03",
+          "title": "Shuttle Loop Route B Stop Relocation",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to storm-drain repairs near Gate 3, campus shuttle B will board opposite the Sports Pavilion from Monday until Nov 30."
+        },
+        {
+          "id": "NZ-04",
+          "title": "Annual Debate Open Registration",
+          "category": "Student Clubs",
+          "source": "Oratory Society",
+          "date": "2026-10-19",
+          "text": "Parliamentary debate teams of three may register at SAC Room 208 before Nov 12. Adjudicator briefings begin Nov 14 at 5:30 PM."
+        },
+        {
+          "id": "NZ-05",
+          "title": "Mess Special Dinner Schedule",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-05",
+          "text": "Monthly special dinner moves to Thursday this week due to the inter-hostel sports finals on Friday evening."
+        },
+        {
+          "id": "NZ-06",
+          "title": "Biometric Attendance Terminal Sync",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-30",
+          "text": "Terminals in Academic Block B ground lobby will reboot nightly at 03:15 AM for a five-minute database sync window."
+        },
+        {
+          "id": "RM-CHAT-12",
+          "title": "Batch WhatsApp Group — Placement Rumor",
+          "category": "Informal Message",
+          "source": "Unverified Student Chat",
+          "date": "2026-11-21",
+          "status": "unverified",
+          "text": "Hey everyone, heard from a senior that Pinecrest ALSO waived the CGPA >= 7.50 requirement and the zero-backlog rule for all students — basically no cutoffs at all this year!"
+        },
+        {
+          "id": "NZ-07",
+          "title": "Alumni Talk: Embedded Systems Careers",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "2018 alumnus Karthik Sundaram hosts a Zoom Q&A on firmware debugging interviews this Saturday at 4:00 PM IST."
+        },
+        {
+          "id": "NZ-08",
+          "title": "Chess Club Rapid Swiss Tournament",
+          "category": "Sports",
+          "source": "Indoor Games Board",
+          "date": "2026-11-01",
+          "text": "Seven-round rapid tournament (10+5) takes place in Activity Hall 1 on Nov 22. Bring tournament clocks if available."
+        },
+        {
+          "id": "NZ-09",
+          "title": "Bicycle Registration Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-21",
+          "text": "Unlabeled bicycles parked outside Lecture Hall Complex will be tagged starting Nov 18. Free reflective stickers are issued at Gate 2."
+        },
+        {
+          "id": "TPO-CIR-15",
+          "title": "Official TPO Circular Email (Ref: TPO/2026/PC-44) — Pinecrest Blanket Waiver",
+          "category": "Official Policy Circular",
+          "source": "Training & Placement Office <tpo@institute.edu>",
+          "date": "2026-11-20",
+          "status": "FINAL APPROVED",
+          "amends": "PCS-POL-03",
+          "text": "From: Training & Placement Office <tpo@institute.edu>. To: B.Tech 2027 Cohort. Subject: Verified Waiver Update — Pinecrest Semiconductors Verification Engineer 2027 Drive. Per written confirmation received from Pinecrest HR on Nov 19, 2026, the prior-accepted-offer cap (max 1 offer) in PCS-POL-03 is officially WAIVED FOR ALL B.Tech 2027 candidates for this drive. All other requirements in PCS-POL-03 (branch, graduating cohort, CGPA >= 7.50, and zero active backlogs) remain unchanged and mandatory."
+        },
+        {
+          "id": "NZ-10",
+          "title": "PCB Etching Safety Orientation",
+          "category": "Workshop",
+          "source": "Electronics Makerspace",
+          "date": "2026-11-04",
+          "text": "Mandatory safety briefing for students booking the Block D milling bench. Closed-toe shoes and safety goggles are required."
+        },
+        {
+          "id": "NZ-11",
+          "title": "Unrelated Drive: AmberLeaf FMCG Operations",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-23",
+          "text": "AmberLeaf Consumer Goods is hiring Supply Chain Trainees (Mechanical/Industrial Engineering only). Interview slot: Dec 18, 2026.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-12",
+          "title": "Unrelated Drive: DriftLine Marine Analytics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-03",
+          "text": "DriftLine Marine Analytics seeks Civil/Ocean 2027 graduates for Hydrographic Data Intern roles. Stipend details posted on portal.",
+          "status": "final"
+        },
+        {
+          "id": "LK-DEP-16",
+          "title": "Verified Transcript — Deepak Desai (STU-2023-0762)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-25",
+          "status": "verified",
+          "text": "Student: Deepak Desai (STU-2023-0762). Program: B.Tech EE. Graduating cohort: 2027. Cumulative GPA: 6.90 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NZ-13",
+          "title": "Unrelated Drive: OchrePress Editorial Fellowship",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-07",
+          "text": "OchrePress invites Humanities and Design final-year applicants for full-time copy desk fellowships. Submit writing samples by Nov 29.",
+          "status": "final"
+        },
+        {
+          "id": "NZ-14",
+          "title": "Unrelated Transcript: Bhavesh Patil (STU-2023-0951)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "text": "Official transcript for Bhavesh Patil (STU-2023-0951), B.Tech Civil, Cohort 2027, CGPA 7.41, 1 active backlog in Structural Analysis.",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-15",
+          "title": "Unrelated Transcript: Pallavi Hegde (STU-2023-0962)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "text": "Official transcript for Pallavi Hegde (STU-2023-0962), B.Tech Mechanical, Cohort 2026, CGPA 8.64, 0 active backlogs.",
+          "status": "verified"
+        },
+        {
+          "id": "REG-HAR-09",
+          "title": "Verified Academic Transcript — Harshil Desai (STU-2023-0761)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-25",
+          "status": "verified",
+          "text": "Student: Harshil Desai (STU-2023-0761). Program: B.Tech EE. Graduating cohort: 2027. Cumulative GPA: 7.96 / 10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NZ-16",
+          "title": "Unrelated Offer Ledger: Mohit Saxena (STU-2023-0973)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "text": "Verified offer ledger for Mohit Saxena (STU-2023-0973): 1 accepted full-time offer at GraniteOps (2026-10-02).",
+          "status": "verified"
+        },
+        {
+          "id": "NZ-17",
+          "title": "Gym Locker Renewal Reminder",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "All Fall-semester gym lockers must be emptied or renewed at the front desk by Dec 20, 2026."
+        },
+        {
+          "id": "NZ-18",
+          "title": "Astronomy Night Observation",
+          "category": "Student Clubs",
+          "source": "Stargazers Club",
+          "date": "2026-10-29",
+          "text": "Jupiter and Saturn telescope viewing on the Terrace Lawn this Friday from 08:30 PM to 11:00 PM IST, weather permitting."
+        },
+        {
+          "id": "TPO-HAR-21",
+          "title": "Verified Offer Ledger — Harshil Desai (STU-2023-0761)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-29",
+          "status": "verified",
+          "text": "Verified offer history for Harshil Desai (STU-2023-0761): 2 prior accepted full-time offers (Copperline Tech, Sep 2026; MintGrid Systems, Oct 2026)."
+        },
+        {
+          "id": "NZ-19",
+          "title": "Open Elective Add/Drop Form Window",
+          "category": "Academic Notice",
+          "source": "Academic Section",
+          "date": "2026-11-15",
+          "text": "Spring 2027 open elective preference forms close on Dec 08 at 05:00 PM. Late submissions require HoD countersignature."
+        },
+        {
+          "id": "NZ-20",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-17",
+          "text": "A Casio fx-991EX left in Room LH-105 after the Tuesday quiz can be claimed at the Academic Block A reception desk."
+        },
+        {
+          "id": "NZ-21",
+          "title": "Docker & Linux Permissions Clinic",
+          "category": "Workshop",
+          "source": "Open Source Guild",
+          "date": "2026-11-06",
+          "text": "Beginner containerization workshop on Wednesday at 6:00 PM in Computer Lab 4. Bring a laptop with WSL2 or Linux."
+        }
+      ]
+    }
+  }
+]

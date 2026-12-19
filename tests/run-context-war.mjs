@@ -10,6 +10,7 @@ const VALID_DECISIONS = new Set(["eligible", "ineligible", "insufficient_info"])
 function parseArgs(argv) {
   const args = {
     url: process.env.TARGET_URL || process.env.API_URL || DEFAULT_BASE_URL,
+    casesPath: "",
     filter: "",
     timeoutMs: Number(process.env.REQUEST_TIMEOUT_MS || 65_000),
     concurrency: Number(process.env.CONCURRENCY || 1),
@@ -19,6 +20,8 @@ function parseArgs(argv) {
   for (const arg of argv) {
     if (arg === "--validate") {
       args.validateOnly = true;
+    } else if (arg.startsWith("--cases=")) {
+      args.casesPath = arg.slice("--cases=".length);
     } else if (arg.startsWith("--url=")) {
       args.url = arg.slice("--url=".length);
     } else if (arg.startsWith("--filter=")) {
@@ -539,7 +542,9 @@ async function runWithConcurrency(items, concurrency, worker) {
 
 async function run() {
   const args = parseArgs(process.argv.slice(2));
-  const casesPath = path.join(__dirname, "cases.json");
+  const casesPath = args.casesPath
+    ? path.resolve(process.cwd(), args.casesPath)
+    : path.join(__dirname, "cases.json");
   const allCases = JSON.parse(await readFile(casesPath, "utf8"));
 
   const validationErrors = validateCases(allCases);
