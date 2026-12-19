@@ -178,3 +178,8 @@
 - **What I asked:** Add 6 tougher placement-drive cases (13–18: branch mismatch, multi-hop override + retraction, similar student names, 5-ID boundary, missing company criteria, exact cutoff boundary) and upgrade `tests/run-context-war.mjs` with `--concurrency`/`--burst`, full error logging, fixed `/60` F1 + `/100` estimated score, and comma/range `--filter` support without touching `src/`, `package.json`, or `next.config.*`.
 - **Files changed:** `tests/build-cases.mjs`, `tests/cases.json`, `tests/run-context-war.mjs`
 - **Summary / result:** Regenerated all 18 validated cases (26–28 docs each) and verified the upgraded runner with `--validate` and `node --check`.
+
+### 2026-12-19 15:36 UTC — Add leading check scratchpad, conflict-first rubric, and cases 19–20
+- **What I asked:** Fix Case 09 conflict-before-disqualifier and Case 14 retracted-addendum citations in `src/lib/solver.ts` with a stripped leading `check` field (`<= 25` words), confirm `temperature: 0`, add missing cases 19–20 to `tests/cases.json`, and add `Connection: close` + WSL2 keep-alive note in `tests/run-context-war.mjs` without touching UI or `package.json`.
+- **Files changed:** `src/lib/solver.ts`, `tests/build-cases.mjs`, `tests/cases.json`, `tests/run-context-war.mjs`, `PROMPTS.md`
+- **Summary / result:** Confirmed `temperature` was already `0`, added `check` (`propertyOrdering`, `GRADER_MAX_OUTPUT_TOKENS = 256`, stripped by `postValidateGrader`), tightened conflict-first + retraction-chain rules in `CORE_RUBRIC`, regenerated all 20 validated cases, and passed `tsc`, `eslint`, and `--validate` (`next build` blocked offline only on Google Fonts).

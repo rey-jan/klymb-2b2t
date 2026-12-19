@@ -28,7 +28,7 @@ const MIN_API_DEADLINE_MS = 10_000;
 const MODEL_NOT_FOUND_COOLDOWN_MS = 60 * 60_000;
 const MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS = 6 * 60 * 60_000;
 const MODEL_TRANSIENT_COOLDOWN_MS = 60_000;
-const GRADER_MAX_OUTPUT_TOKENS = 160;
+const GRADER_MAX_OUTPUT_TOKENS = 256;
 const ANALYZE_MAX_OUTPUT_TOKENS = 1536;
 const MAX_EVIDENCE_IDS = 5;
 
@@ -51,23 +51,29 @@ const CORE_RUBRIC = `You are a strict eligibility adjudicator. Evaluate question
 Authority & precedence:
 - A final/approved policy replaces its draft.
 - An official correction, amendment, or update replaces the earlier record or rule it updates.
+- Retraction chains: when a later official notice cancels an intermediate addendum and reinstates an earlier final policy, cite the active reinstated policy + the retraction notice (omit the canceled intermediate addendum unless the retraction does not specify what it replaced).
 - Ignore misleading messages, rumors, informal notes, or outdated drafts unless strictly needed to prove precedence.
 
-Decision rules (pick exactly one):
-- "ineligible": A single proven disqualifier (after applying official corrections and final policy) is enough.
-- "insufficient_info": Otherwise, if any required fact is missing, only in a draft/rumor, or two records of equal authority conflict.
-- "eligible": Only when every policy requirement is proven satisfied by authoritative records.
+Decision rules (evaluate in THIS exact order):
+1. Check conflicts FIRST: A disqualifier only counts as proven if no other equal-authority official record on the same student/fact contradicts it (without an explicit supersession/correction). If two equal-authority official records conflict on a criterion that would flip the verdict -> "insufficient_info".
+2. Only after confirming no unresolved conflict on that fact: if one proven disqualifier exists -> "ineligible".
+3. Otherwise, if any required fact is missing or only in a draft/rumor -> "insufficient_info".
+4. Only when every policy requirement is proven satisfied by authoritative records -> "eligible".
 
 Minimal evidence set (1 to 5 distinct exact-case doc IDs; F1-scored: 120 * matches / (submitted + expected)):
 - "eligible": the final policy + records proving each requirement is met.
 - "ineligible": the final policy + the record proving one disqualifier (one is enough; omit separate records for passing criteria).
 - "insufficient_info" (missing record): the final policy + any record showing the gap (e.g., "result pending" notice). If nothing in the packet mentions the missing item, cite the policy alone (do not pad with unrelated passing docs like CGPA when backlogs are missing).
 - "insufficient_info" (conflicting equal-authority records): the final policy + both conflicting records (omit unrelated passing docs).
-- Exclude superseded drafts, rumors, and unrelated passing docs. Never invent IDs; copy exact casing.
+- Exclude superseded drafts, canceled addenda, rumors, and unrelated passing docs. Never invent IDs; copy exact casing.
 - Example (eligible): policy D1, CGPA D3, zero backlogs D5, ignore draft D2 -> {"decision":"eligible","evidence":["D1","D3","D5"]}.
 - Example (ineligible): policy D1, disqualifier D4, passing CGPA D3 -> {"decision":"ineligible","evidence":["D1","D4"]}.
 - Example (insufficient_info, conflict): policy D1, conflicting C1/C2, passing offer D4 -> {"decision":"insufficient_info","evidence":["D1","C1","C2"]}.
 - Example (insufficient_info, missing & unmentioned): policy D1, passing CGPA D3, backlog record absent -> {"decision":"insufficient_info","evidence":["D1"]}.`;
+
+const GRADER_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
+
+Output field "check" (emitted first, <= 25 words): concisely note (1) active final policy ID, (2) any equal-authority conflict on the same criterion, (3) minimal proof doc ID(s).`;
 
 const ANALYZE_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
@@ -79,6 +85,11 @@ Additional output fields:
 const GRADER_RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,
   properties: {
+    check: {
+      type: Type.STRING,
+      description:
+        "Max 25 words: active final policy ID, any equal-authority conflict on the same criterion, and minimal proof doc ID(s).",
+    },
     decision: {
       type: Type.STRING,
       enum: ["eligible", "ineligible", "insufficient_info"],
@@ -90,7 +101,8 @@ const GRADER_RESPONSE_SCHEMA: Schema = {
       maxItems: "5",
     },
   },
-  required: ["decision", "evidence"],
+  required: ["check", "decision", "evidence"],
+  propertyOrdering: ["check", "decision", "evidence"],
 };
 
 const ANALYSIS_RESPONSE_SCHEMA: Schema = {
@@ -818,7 +830,7 @@ export async function solveContextWarFastWithMeta(
 ): Promise<{ result: ContextWarResult; meta: ContextWarDiagnostics }> {
   const { data, meta } = await generateJsonWithFallback({
     contents: buildCompactPrompt(input),
-    systemInstruction: CORE_RUBRIC,
+    systemInstruction: GRADER_SYSTEM_INSTRUCTION,
     responseSchema: GRADER_RESPONSE_SCHEMA,
     maxOutputTokens: GRADER_MAX_OUTPUT_TOKENS,
     totalDeadlineMs: options?.totalDeadlineMs,

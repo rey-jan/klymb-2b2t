@@ -1587,6 +1587,137 @@ const cases = [
       ]),
     },
   },
+  {
+    name: "19-official-nexa-demo",
+    category: "official_demo",
+    notes:
+      "Official demo-style case: draft D2 says CGPA >= 8.00, final policy D1 says CGPA >= 7.50, transcript D3 has 7.82, backlog audit D5 has 0, offer ledger D6 has 0. Ignore draft D2.",
+    expected: {
+      decision: "eligible",
+      evidence: ["D1", "D3", "D5", "D6"],
+    },
+    payload: {
+      case_id: "CW-STRESS-19",
+      question:
+        "Is Aarav Patel (STU-2023-0101) eligible for the Nexa Tech Campus Drive 2027?",
+      documents: insertAt(makeCampusNoise("NXD", 21, 1), [
+        {
+          index: 2,
+          doc: {
+            id: "D2",
+            title: "Nexa Tech Campus Drive 2027 — Draft Eligibility",
+            category: "Draft",
+            source: "Internal Draft",
+            date: "2026-11-02",
+            status: "DRAFT — NOT APPROVED",
+            text: "DRAFT ONLY: Nexa Tech 2027 preliminary discussion suggested CGPA >= 8.00. Superseded before release; do not use.",
+          },
+        },
+        {
+          index: 6,
+          doc: {
+            id: "D1",
+            title: "Nexa Tech Campus Drive 2027 — Final Approved Policy",
+            category: "Official Policy",
+            source: "Training & Placement Office",
+            date: "2026-11-18",
+            status: "FINAL APPROVED",
+            supersedes: "D2",
+            text: "Official final policy for Nexa Tech Campus Drive 2027: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; 0 prior accepted full-time offers.",
+          },
+        },
+        {
+          index: 12,
+          doc: {
+            id: "D3",
+            title: "Verified Transcript — Aarav Patel (STU-2023-0101)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-11-29",
+            status: "official_verified",
+            text: "Aarav Patel (STU-2023-0101): B.Tech CSE, graduating cohort 2027, CGPA 7.82/10.00.",
+          },
+        },
+        {
+          index: 17,
+          doc: {
+            id: "D5",
+            title: "CoE Backlog Verification — Aarav Patel (STU-2023-0101)",
+            category: "Student Record",
+            source: "Controller of Examinations",
+            date: "2026-12-01",
+            status: "official_verified",
+            text: "Official backlog check for Aarav Patel (STU-2023-0101): 0 active backlogs.",
+          },
+        },
+        {
+          index: 22,
+          doc: {
+            id: "D6",
+            title: "Offer Ledger — Aarav Patel (STU-2023-0101)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-02",
+            status: "official_verified",
+            text: "Offer ledger for Aarav Patel (STU-2023-0101): 0 prior accepted full-time offers.",
+          },
+        },
+      ]),
+    },
+  },
+  {
+    name: "20-missing-record-no-mention",
+    category: "missing_record",
+    notes:
+      "Policy requires 0 active backlogs, CGPA and offer records pass, and NO document in the packet mentions backlog status at all. Per official rubric, cite the policy alone.",
+    expected: {
+      decision: "insufficient_info",
+      evidence: ["POL-CYB-01"],
+    },
+    payload: {
+      case_id: "CW-STRESS-20",
+      question:
+        "Is Tara Verma (STU-2023-0942) eligible for the CyberCore Security 2027 placement drive?",
+      documents: insertAt(makeCampusNoise("CB", 23, 14), [
+        {
+          index: 3,
+          doc: {
+            id: "POL-CYB-01",
+            title: "CyberCore Security 2027 — Final Placement Policy",
+            category: "Official Policy",
+            source: "Training & Placement Office",
+            date: "2026-11-21",
+            status: "FINAL APPROVED",
+            text: "Official final eligibility for CyberCore Security 2027: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; 0 prior accepted full-time offers.",
+          },
+        },
+        {
+          index: 12,
+          doc: {
+            id: "CGP-TAR-11",
+            title: "Grade Point Certificate — Tara Verma (STU-2023-0942)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-11-30",
+            status: "official_verified",
+            text: "Tara Verma (STU-2023-0942): B.Tech CSE, graduating cohort 2027, CGPA 8.40/10.00.",
+          },
+        },
+        {
+          index: 20,
+          doc: {
+            id: "OFF-TAR-19",
+            title: "Offer Ledger — Tara Verma (STU-2023-0942)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-01",
+            status: "official_verified",
+            text: "Tara Verma (STU-2023-0942): 0 prior accepted full-time offers.",
+          },
+        },
+      ]),
+    },
+  },
 ];
 
 // Self-validate before writing
