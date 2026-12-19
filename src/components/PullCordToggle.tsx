@@ -12,10 +12,12 @@ type Theme = "light" | "dark";
 
 const STORAGE_KEY = "cw-theme";
 const PULL_THRESHOLD_PX = 18;
-const MAX_PULL_PX = 72;
+const MAX_PULL_PX = 68;
 const CLICK_MOVE_TOLERANCE = 6;
 const DESKTOP_REST_LEN = 82;
 const MOBILE_REST_LEN = 66;
+const MIN_HANDLE_Y = 26;
+const MAX_SWING_X = 54;
 const SVG_WIDTH = 120;
 const SVG_HEIGHT = 200;
 const SVG_CENTER_X = SVG_WIDTH / 2;
@@ -77,20 +79,26 @@ function applyThemeAttribute(theme: Theme) {
   }
 }
 
-function resistancePull(rawDy: number): number {
-  if (rawDy <= 0) {
-    // Allow pushing gently upward so the cord forms a loose, natural slack curve
-    return -28 * (1 - Math.exp(rawDy / 36));
-  }
-  // Soft, near 1:1 downward response through the toggle zone so pulling feels effortless
-  const softLinearEnd = 28;
-  if (rawDy <= softLinearEnd) {
-    return rawDy * 0.96;
-  }
-  const extra = rawDy - softLinearEnd;
-  const base = softLinearEnd * 0.96;
-  const maxExtra = MAX_PULL_PX - base;
-  return base + maxExtra * (1 - Math.exp(-extra / 58));
+/** Smooth C∞ softplus floor so the cord never hits a hard clamp or inverts above the mount */
+function softFloor(val: number, floor: number, softness = 18): number {
+  const t = (val - floor) / softness;
+  const sp = t > 20 ? t : t < -20 ? Math.exp(t) : Math.log1p(Math.exp(t));
+  return floor + sp * softness;
+}
+
+/** Smooth target vertical coordinate relative to anchor during pointer drag */
+function computeDragTargetY(restLen: number, rawDy: number): number {
+  const desired = restLen + rawDy * 0.94;
+  const floored = softFloor(desired, MIN_HANDLE_Y, 16);
+  const maxLen = restLen + MAX_PULL_PX;
+  return -softFloor(-floored, -maxLen, 22);
+}
+
+/** C¹-continuous positive slack: 0 when taut or stretched, smooth growth when shorter than restLen */
+function computeSmoothSlack(restLen: number, dist: number): number {
+  const raw = restLen - dist;
+  if (raw <= 0) return 0;
+  return (raw * raw) / (raw + 10);
 }
 
 export function PullCordToggle() {
@@ -113,23 +121,30 @@ export function PullCordToggle() {
 
   const prefersReducedMotionRef = useRef(false);
 
-  // Mutable physics state (zero React re-renders per frame)
+  // Continuous 2D damped-spring state for both handle (hx, hy) and Bezier midpoint (cx, cy).
+  // Zero Math.sign or centerline branch flips — zero React re-renders per frame.
   const physRef = useRef({
     restLen: DESKTOP_REST_LEN,
     anchorX: 0,
     anchorY: 0,
-    pull: 0,
-    pullVel: 0,
-    targetPull: 0,
-    angle: 0,
-    angleVel: 0,
-    targetAngle: 0,
+    // Handle position & velocity relative to anchor (0, 0)
+    hx: 0,
+    hy: DESKTOP_REST_LEN,
+    hvx: 0,
+    hvy: 0,
+    targetHx: 0,
+    targetHy: DESKTOP_REST_LEN,
+    // Curve midpoint control point & velocity relative to anchor (0, 0)
+    cx: 0,
+    cy: DESKTOP_REST_LEN * 0.5,
+    cvx: 0,
+    cvy: 0,
+    // Magnetic hover lean
     magActive: false,
-    magTargetAngle: 0,
-    magTargetPull: 0,
+    magTargetX: 0,
+    magTargetY: 0, // delta relative to restLen
     magStrength: 1,
-    flexLag: 0,
-    slackSign: 1,
+    // Gesture flags
     isDragging: false,
     isHoveringKnob: false,
     didCrossThreshold: false,
@@ -142,7 +157,7 @@ export function PullCordToggle() {
     movedDist: 0,
     tensionFlash: 0,
     thresholdPop: 0,
-    // Keyboard-only tug state
+    // Keyboard tug
     keyTugActive: false,
     keyTugElapsed: 0,
     keyTugFlipped: false,
@@ -154,7 +169,6 @@ export function PullCordToggle() {
   const releaseRaf2Ref = useRef<number>(0);
   const finePointerRef = useRef<boolean>(true);
 
-  // Re-apply persisted theme after React Strict Mode dev remount (per Next.js guide)
   useLayoutEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -166,7 +180,6 @@ export function PullCordToggle() {
     }
   }, []);
 
-  // Instant inner swap (no per-node color/border/shadow transition storms) + lightweight GPU opacity scrim
   const triggerThemeSwitch = useCallback(() => {
     const prev = getThemeSnapshot();
     const next: Theme = prev === "dark" ? "light" : "dark";
@@ -178,8 +191,10 @@ export function PullCordToggle() {
     root.classList.add("cw-no-transitions");
 
     const releaseTransitions = () => {
-      if (releaseRaf1Ref.current) window.cancelAnimationFrame(releaseRaf1Ref.current);
-      if (releaseRaf2Ref.current) window.cancelAnimationFrame(releaseRaf2Ref.current);
+      if (releaseRaf1Ref.current)
+        window.cancelAnimationFrame(releaseRaf1Ref.current);
+      if (releaseRaf2Ref.current)
+        window.cancelAnimationFrame(releaseRaf2Ref.current);
       releaseRaf1Ref.current = window.requestAnimationFrame(() => {
         releaseRaf1Ref.current = 0;
         releaseRaf2Ref.current = window.requestAnimationFrame(() => {
@@ -253,86 +268,68 @@ export function PullCordToggle() {
       finePointerRef.current = e.matches;
       if (!e.matches && physRef.current.magActive) {
         physRef.current.magActive = false;
-        physRef.current.magTargetAngle = 0;
-        physRef.current.magTargetPull = 0;
+        physRef.current.magTargetX = 0;
+        physRef.current.magTargetY = 0;
         ensureLoopRef.current();
       }
     };
     fineMq.addEventListener("change", onFineMqChange);
 
     const updateLayoutMetrics = () => {
-      physRef.current.restLen =
+      const p = physRef.current;
+      const prevRest = p.restLen;
+      const nextRest =
         window.innerWidth < 640 ? MOBILE_REST_LEN : DESKTOP_REST_LEN;
+      p.restLen = nextRest;
+      if (!p.isDragging && Math.abs(p.hy - prevRest) < 1) {
+        p.hy = nextRest;
+        p.targetHy = nextRest;
+        p.cy = nextRest * 0.5;
+      }
       const rect = wrapperRef.current?.getBoundingClientRect();
       if (rect) {
-        physRef.current.anchorX = rect.left + rect.width / 2;
-        physRef.current.anchorY = rect.top + 17;
+        p.anchorX = rect.left + rect.width / 2;
+        p.anchorY = rect.top + 17;
       }
       renderCordRef.current();
     };
 
     const renderCord = () => {
       const p = physRef.current;
-      const len = Math.max(38, p.restLen + p.pull);
-      const knobX = Math.sin(p.angle) * len;
-      const knobY = Math.cos(p.angle) * len;
+      const endX = SVG_CENTER_X + p.hx;
+      const endY = p.hy;
+      const ctrlX = SVG_CENTER_X + p.cx;
+      const ctrlY = p.cy;
 
-      const tensionRatio = p.isDragging
-        ? Math.max(
-            0,
-            Math.min(1, Math.max(p.pull, p.rawDragDy) / PULL_THRESHOLD_PX)
-          )
-        : Math.max(0, Math.min(1, p.pull / PULL_THRESHOLD_PX));
-      // Separate rope straightening from the shorter toggle threshold so the cord
-      // stays visually soft and curved in any direction even past the switch point.
-      const straightenRatio = Math.max(0, Math.min(1, p.pull / 58));
-      const popCurve =
-        p.thresholdPop > 0 ? Math.sin(p.thresholdPop * Math.PI) : 0;
-      // Engage slack bow only past hover's -4px pull so hover is untouched and release un-bows seamlessly
-      const slackRatio = p.pull < -4 ? Math.min(1, (-p.pull - 4) / 20) : 0;
-
-      // Remember which side the cord leans so straight-up pushes bow smoothly without flipping
-      if (Math.abs(p.angle) > 0.02) {
-        p.slackSign = p.angle >= 0 ? 1 : -1;
-      }
-
-      // Soft rope bend: whip lags behind fast motion, slack bows outward when pushed up,
-      // and downward pulls straighten only gently over full cord travel.
-      const whipScale = 15 * (1 - straightenRatio * 0.48);
-      const slackCurveX = slackRatio * 20 * p.slackSign;
-      const slackCurveY = slackRatio * 12;
-      const dragCurveBow =
-        p.pull >= 0
-          ? Math.sin(p.angle * 2.2) *
-            (1 - straightenRatio * 0.5) *
-            (p.isDragging ? 7.5 : 3.2)
-          : 0;
-
-      const midX =
-        SVG_CENTER_X +
-        knobX * 0.46 -
-        p.flexLag * whipScale +
-        slackCurveX +
-        dragCurveBow;
-      const midY = knobY * (0.52 + slackRatio * 0.14) + slackCurveY;
-      const endX = SVG_CENTER_X + knobX;
-      const endY = knobY;
-
-      const d = `M ${SVG_CENTER_X} 0 Q ${midX.toFixed(2)} ${midY.toFixed(
+      const d = `M ${SVG_CENTER_X} 0 Q ${ctrlX.toFixed(2)} ${ctrlY.toFixed(
         2
       )} ${endX.toFixed(2)} ${endY.toFixed(2)}`;
 
       if (pathRef.current) pathRef.current.setAttribute("d", d);
       if (shadowPathRef.current) shadowPathRef.current.setAttribute("d", d);
 
+      const pullDelta = Math.max(0, p.hy - p.restLen);
+      const tensionRatio = p.isDragging
+        ? Math.max(
+            0,
+            Math.min(1, Math.max(pullDelta, p.rawDragDy) / PULL_THRESHOLD_PX)
+          )
+        : Math.max(0, Math.min(1, pullDelta / PULL_THRESHOLD_PX));
+      const straightenRatio = Math.max(0, Math.min(1, pullDelta / 58));
+      const popCurve =
+        p.thresholdPop > 0 ? Math.sin(p.thresholdPop * Math.PI) : 0;
+
+      // Tangent angle from the Bezier control point to the knob — perfectly continuous!
+      const tangentAngle = Math.atan2(p.hx - p.cx, Math.max(12, p.hy - p.cy));
+      const tiltDeg = (-tangentAngle * 180) / Math.PI;
+
       if (knobGroupRef.current) {
-        const tiltDeg = (-p.angle * 180) / Math.PI;
         const scaleY = 1 + straightenRatio * 0.07;
         const scaleX = 1 - straightenRatio * 0.035;
-        knobGroupRef.current.style.transform = `translate3d(${knobX.toFixed(
+        knobGroupRef.current.style.transform = `translate3d(${p.hx.toFixed(
           2
         )}px, ${endY.toFixed(2)}px, 0) translate(-50%, -2px) rotate(${(
-          tiltDeg * 0.85
+          tiltDeg * 0.72
         ).toFixed(2)}deg) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
       }
 
@@ -388,7 +385,7 @@ export function PullCordToggle() {
         p.thresholdPop = Math.max(0, p.thresholdPop - dt * 4.2);
       }
 
-      // Smoothly ramp magnetic hover attraction back on after release so it never kills the bounce
+      // Smoothly ramp magnetic hover back on after release
       if (!p.isDragging && !p.keyTugActive && p.magStrength < 1) {
         p.magStrength = Math.min(1, p.magStrength + dt * 2.1);
       }
@@ -397,90 +394,98 @@ export function PullCordToggle() {
           ? p.magStrength * p.magStrength * (3 - 2 * p.magStrength)
           : 0;
 
-      // Keyboard Enter/Space tug animation (accessible alternative to pointer drag)
+      // Keyboard Enter/Space tug animation
       if (p.keyTugActive) {
         p.keyTugElapsed += dt;
         const tugDownDur = 0.14;
         if (p.keyTugElapsed < tugDownDur) {
           const t = p.keyTugElapsed / tugDownDur;
           const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-          p.pull = eased * (PULL_THRESHOLD_PX + 10);
-          p.pullVel = 0;
-          p.angleVel += Math.sin(t * Math.PI) * 0.12;
+          p.hy = p.restLen + eased * (PULL_THRESHOLD_PX + 10);
+          p.hvy = 0;
+          p.hvx += Math.sin(t * Math.PI) * 14;
         } else {
           if (!p.keyTugFlipped) {
             p.keyTugFlipped = true;
             p.tensionFlash = 1;
             p.thresholdPop = 1;
-            p.pullVel = -320;
-            p.angleVel += 1.45;
+            p.hvy = -300;
+            p.hvx += 110;
             triggerThemeSwitch();
           }
           p.keyTugActive = false;
         }
       }
 
-      // Vertical spring-damper: softer effortless follow while dragging, crisp snap-back after release
+      // Compute handle equilibrium target
+      const hoverDeltaY = p.isHoveringKnob ? 2.5 : 0;
+      const goalHx = p.isDragging
+        ? p.targetHx
+        : p.magTargetX * effectiveMag;
+      const goalHy = p.isDragging
+        ? p.targetHy
+        : p.restLen +
+          hoverDeltaY * (1 - effectiveMag) +
+          p.magTargetY * effectiveMag;
+
+      // Handle damped spring
       if (p.isDragging) {
-        const pullingDown = p.targetPull >= 0;
-        const dragStiffY = pullingDown ? 215 : 170;
-        const dragDampY = pullingDown ? 20 : 15;
-        const forceY = (p.targetPull - p.pull) * dragStiffY;
-        p.pullVel += forceY * dt;
-        p.pullVel *= Math.exp(-dragDampY * dt);
-        p.pull += p.pullVel * dt;
+        const kx = 185;
+        const dxDamp = 16.5;
+        const ky = p.targetHy >= p.restLen ? 240 : 195;
+        const dyDamp = p.targetHy >= p.restLen ? 20 : 16;
+
+        p.hvx += (goalHx - p.hx) * kx * dt;
+        p.hvx *= Math.exp(-dxDamp * dt);
+        p.hx += p.hvx * dt;
+
+        p.hvy += (goalHy - p.hy) * ky * dt;
+        p.hvy *= Math.exp(-dyDamp * dt);
+        p.hy += p.hvy * dt;
       } else if (!p.keyTugActive) {
-        const hoverTargetPull = p.isHoveringKnob ? 2.5 : 0;
-        const targetPull =
-          hoverTargetPull * (1 - effectiveMag) + p.magTargetPull * effectiveMag;
-        const stiffness = 285 * (1 - effectiveMag) + 190 * effectiveMag;
-        const damping = 12 * (1 - effectiveMag) + 15 * effectiveMag;
-        const forceY = (targetPull - p.pull) * stiffness;
-        p.pullVel += forceY * dt;
-        p.pullVel *= Math.exp(-damping * dt);
-        p.pull += p.pullVel * dt;
+        const kx = 48 * (1 - effectiveMag) + 64 * effectiveMag;
+        const dxDamp = 2.9 * (1 - effectiveMag) + 6.5 * effectiveMag;
+        const ky = 265 * (1 - effectiveMag) + 195 * effectiveMag;
+        const dyDamp = 11.5 * (1 - effectiveMag) + 15 * effectiveMag;
 
-        if (p.pull < -28) {
-          p.pull = -28;
-          p.pullVel = Math.max(0, -p.pullVel * 0.35);
-        }
+        p.hvx += (goalHx - p.hx) * kx * dt;
+        p.hvx *= Math.exp(-dxDamp * dt);
+        p.hx += p.hvx * dt;
+
+        p.hvy += (goalHy - p.hy) * ky * dt;
+        p.hvy *= Math.exp(-dyDamp * dt);
+        p.hy += p.hvy * dt;
       }
 
-      // Horizontal pendulum spring-damper: soft rope follow while dragging, free pendulum after release
-      if (p.isDragging) {
-        const dStiffness = 56;
-        const dDamping = 6.6;
-        const torque = (p.targetAngle - p.angle) * dStiffness;
-        p.angleVel += torque * dt;
-        p.angleVel *= Math.exp(-dDamping * dt);
-        p.angle += p.angleVel * dt;
-        p.angle = Math.max(-0.52, Math.min(0.52, p.angle));
-      } else {
-        const hTarget = p.magTargetAngle * effectiveMag;
-        const hStiffness = 32 * (1 - effectiveMag) + 46 * effectiveMag;
-        const hDamping = 2.3 * (1 - effectiveMag) + 6.2 * effectiveMag;
-        const torque = (hTarget - p.angle) * hStiffness;
-        p.angleVel += torque * dt;
-        p.angleVel *= Math.exp(-hDamping * dt);
-        p.angle += p.angleVel * dt;
-        const maxAngle = effectiveMag > 0.5 ? 0.46 : 0.52;
-        p.angle = Math.max(-maxAngle, Math.min(maxAngle, p.angle));
+      // Soft vertical safety bound (never lets handle invert above the mount)
+      if (p.hy < 18) {
+        p.hy = 18;
+        p.hvy = Math.max(0, -p.hvy * 0.25);
       }
 
-      const flexClamp = p.isDragging ? 2.2 : 1.6;
-      const flexGain = p.isDragging ? 0.72 : 0.55;
-      const targetFlex = Math.max(
-        -flexClamp,
-        Math.min(flexClamp, p.angleVel * flexGain)
-      );
-      p.flexLag += (targetFlex - p.flexLag) * (1 - Math.exp(-12 * dt));
+      // Continuous slack-based Bezier midpoint target — strictly smooth through 0 via tanh!
+      const dist = Math.hypot(p.hx, p.hy);
+      const effSlack = computeSmoothSlack(p.restLen, dist);
+      // dirBlend passes smoothly through 0 as handle crosses centerline (zero jump!)
+      const dirBlend = Math.tanh(p.hx * 0.055 + p.hvx * 0.0022);
+      const whipX = Math.tanh(p.hvx * 0.0042) * 11;
+
+      const targetCx = p.hx * 0.5 + dirBlend * effSlack * 0.85 - whipX;
+      const targetCy =
+        p.hy * 0.5 + effSlack * (0.28 + dirBlend * dirBlend * 0.18);
+
+      // Control point damped spring for fluid rope follow-through
+      const ck = 210;
+      const cd = 18;
+      p.cvx += (targetCx - p.cx) * ck * dt;
+      p.cvx *= Math.exp(-cd * dt);
+      p.cx += p.cvx * dt;
+
+      p.cvy += (targetCy - p.cy) * ck * dt;
+      p.cvy *= Math.exp(-cd * dt);
+      p.cy += p.cvy * dt;
 
       renderCord();
-
-      const restPullTarget =
-        (p.isHoveringKnob ? 2.5 : 0) * (1 - effectiveMag) +
-        p.magTargetPull * effectiveMag;
-      const restAngleTarget = p.magTargetAngle * effectiveMag;
 
       const isMoving =
         p.isDragging ||
@@ -488,20 +493,26 @@ export function PullCordToggle() {
         p.tensionFlash > 0.005 ||
         p.thresholdPop > 0.005 ||
         (p.magActive && p.magStrength < 0.999) ||
-        Math.abs(p.pull - restPullTarget) > 0.08 ||
-        Math.abs(p.pullVel) > 0.25 ||
-        Math.abs(p.angle - restAngleTarget) > 0.0012 ||
-        Math.abs(p.angleVel) > 0.003 ||
-        Math.abs(p.flexLag) > 0.003;
+        Math.abs(p.hx - goalHx) > 0.08 ||
+        Math.abs(p.hvx) > 0.25 ||
+        Math.abs(p.hy - goalHy) > 0.08 ||
+        Math.abs(p.hvy) > 0.25 ||
+        Math.abs(p.cx - targetCx) > 0.08 ||
+        Math.abs(p.cvx) > 0.25 ||
+        Math.abs(p.cy - targetCy) > 0.08 ||
+        Math.abs(p.cvy) > 0.25;
 
       if (isMoving) {
         rafRef.current = window.requestAnimationFrame(step);
       } else {
-        p.pull = restPullTarget;
-        p.pullVel = 0;
-        p.angle = restAngleTarget;
-        p.angleVel = 0;
-        p.flexLag = 0;
+        p.hx = goalHx;
+        p.hy = goalHy;
+        p.hvx = 0;
+        p.hvy = 0;
+        p.cx = targetCx;
+        p.cy = targetCy;
+        p.cvx = 0;
+        p.cvy = 0;
         p.thresholdPop = 0;
         if (!p.magActive) p.magStrength = 1;
         renderCord();
@@ -518,7 +529,7 @@ export function PullCordToggle() {
     };
     ensureLoopRef.current = ensureLoop;
 
-    // Smooth magnetic hover attraction (uses cached anchor coords — zero layout reads per mousemove)
+    // Smooth magnetic hover attraction
     const onWindowMouseMove = (e: MouseEvent) => {
       if (prefersReducedMotionRef.current || !finePointerRef.current) return;
       const p = physRef.current;
@@ -534,25 +545,16 @@ export function PullCordToggle() {
 
       if (dist < MAGNET_RADIUS) {
         const t = 1 - dist / MAGNET_RADIUS;
-        const falloff = t * t * (3 - 2 * t); // smoothstep falloff
+        const falloff = t * t * (3 - 2 * t);
 
-        // Lean smoothly toward the cursor (left, right, or below)
-        const angleToCursor = Math.atan2(
-          dx * 0.62,
-          Math.max(48, p.restLen + dy * 0.35)
-        );
         p.magActive = true;
-        p.magTargetAngle = Math.max(
-          -0.38,
-          Math.min(0.38, angleToCursor * falloff * 1.15)
-        );
-        p.magTargetPull = Math.max(-4, Math.min(11, dy * 0.16 * falloff));
+        p.magTargetX = 32 * Math.tanh(dx / 72) * falloff;
+        p.magTargetY = 12 * Math.tanh(dy / 58) * falloff;
         ensureLoop();
       } else if (p.magActive) {
-        // Mouse exited magnetic field — gently release and swing back to center
         p.magActive = false;
-        p.magTargetAngle = 0;
-        p.magTargetPull = 0;
+        p.magTargetX = 0;
+        p.magTargetY = 0;
         ensureLoop();
       }
     };
@@ -561,8 +563,8 @@ export function PullCordToggle() {
       const p = physRef.current;
       if (p.magActive) {
         p.magActive = false;
-        p.magTargetAngle = 0;
-        p.magTargetPull = 0;
+        p.magTargetX = 0;
+        p.magTargetY = 0;
         ensureLoop();
       }
     };
@@ -574,10 +576,11 @@ export function PullCordToggle() {
       p.pointerId = -1;
       p.didCrossThreshold = false;
       p.rawDragDy = 0;
-      p.targetPull = 0;
+      p.targetHx = 0;
+      p.targetHy = p.restLen;
       p.magActive = false;
-      p.magTargetAngle = 0;
-      p.magTargetPull = 0;
+      p.magTargetX = 0;
+      p.magTargetY = 0;
       p.magStrength = 0;
       document.body.classList.remove("cw-dragging-cord");
       window.dispatchEvent(
@@ -586,9 +589,10 @@ export function PullCordToggle() {
         })
       );
       if (prefersReducedMotionRef.current) {
-        p.pull = 0;
-        p.angle = 0;
-        p.flexLag = 0;
+        p.hx = 0;
+        p.hy = p.restLen;
+        p.cx = 0;
+        p.cy = p.restLen * 0.5;
         p.thresholdPop = 0;
         p.magStrength = 1;
         renderCord();
@@ -620,8 +624,8 @@ export function PullCordToggle() {
     document.addEventListener("mouseleave", onMouseLeaveWindow);
 
     if (!prefersReducedMotionRef.current) {
-      physRef.current.angle = 0.06;
-      physRef.current.angleVel = -0.2;
+      physRef.current.hx = 5;
+      physRef.current.hvx = -18;
       ensureLoop();
     }
 
@@ -669,7 +673,6 @@ export function PullCordToggle() {
     const p = physRef.current;
     if (p.keyTugActive) return;
 
-    // Refresh anchor metrics on grab so high-DPI/zoom changes never skew the drag angle
     const rect = wrapperRef.current?.getBoundingClientRect();
     if (rect) {
       p.anchorX = rect.left + rect.width / 2;
@@ -679,12 +682,12 @@ export function PullCordToggle() {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // ignore unsupported/synthetic pointer capture errors
+      // ignore synthetic capture errors
     }
     p.isDragging = true;
     p.magActive = false;
-    p.magTargetAngle = 0;
-    p.magTargetPull = 0;
+    p.magTargetX = 0;
+    p.magTargetY = 0;
     p.magStrength = 0;
     p.pointerId = e.pointerId;
     p.startX = e.clientX;
@@ -694,8 +697,8 @@ export function PullCordToggle() {
     p.lastMoveX = 0;
     p.movedDist = 0;
     p.didCrossThreshold = false;
-    p.targetAngle = p.angle;
-    p.targetPull = p.pull;
+    p.targetHx = p.hx;
+    p.targetHy = p.hy;
 
     document.body.classList.add("cw-dragging-cord");
     setCordDraggingCursor(true);
@@ -713,7 +716,6 @@ export function PullCordToggle() {
     p.lastPointerX = e.clientX;
     p.movedDist = Math.max(p.movedDist, Math.hypot(dx, dy));
 
-    // Check actual downward pointer drag distance so fast tugs never miss the threshold
     if (dy >= PULL_THRESHOLD_PX && !p.didCrossThreshold) {
       triggerThresholdToggle();
     }
@@ -722,14 +724,10 @@ export function PullCordToggle() {
       return;
     }
 
-    const offsetX = e.clientX - p.anchorX;
-    const effectiveLen = Math.max(52, p.restLen + p.pull);
-    p.targetAngle = Math.max(
-      -0.48,
-      Math.min(0.48, Math.atan2(offsetX * 0.68, effectiveLen))
-    );
-
-    p.targetPull = resistancePull(dy);
+    const offsetFromAnchorX = e.clientX - p.anchorX;
+    // Pure tanh horizontal mapping — zero snap or branch flips at centerline
+    p.targetHx = MAX_SWING_X * Math.tanh(offsetFromAnchorX / 66);
+    p.targetHy = computeDragTargetY(p.restLen, dy);
 
     ensureLoopRef.current();
   };
@@ -752,11 +750,12 @@ export function PullCordToggle() {
     const finalDx = e.clientX - p.startX;
     const finalDy = e.clientY - p.startY;
     p.movedDist = Math.max(p.movedDist, Math.hypot(finalDx, finalDy));
-    if (!cancelled && finalDy >= PULL_THRESHOLD_PX && !p.didCrossThreshold) {
+
+    const wasClick = !cancelled && p.movedDist < CLICK_MOVE_TOLERANCE;
+    if (!cancelled && !p.didCrossThreshold && (wasClick || finalDy >= PULL_THRESHOLD_PX)) {
       triggerThresholdToggle();
     }
 
-    const wasClick = !cancelled && p.movedDist < CLICK_MOVE_TOLERANCE;
     const crossed = p.didCrossThreshold;
 
     p.isDragging = false;
@@ -764,30 +763,31 @@ export function PullCordToggle() {
     p.didCrossThreshold = false;
     p.rawDragDy = 0;
     p.magActive = false;
-    p.magTargetAngle = 0;
-    p.magTargetPull = 0;
+    p.magTargetX = 0;
+    p.magTargetY = 0;
     p.magStrength = 0;
+    p.targetHx = 0;
+    p.targetHy = p.restLen;
     document.body.classList.remove("cw-dragging-cord");
     setCordDraggingCursor(false);
 
     if (!prefersReducedMotionRef.current) {
       if (wasClick) {
-        p.pullVel = Math.max(p.pullVel, 120);
-        p.angleVel += 0.45;
+        p.hvy = Math.max(p.hvy, 175);
+        p.hvx += 34;
       } else {
-        // Carry real dragging momentum straight into the crisp snap-back bounce & pendulum swing
         if (crossed) {
-          p.pullVel = Math.min(p.pullVel - 165, -240);
-          p.angleVel += p.angle >= 0 ? -0.95 : 0.95;
+          p.hvy = Math.min(p.hvy - 160, -220);
+          p.hvx += -Math.tanh(p.hx * 0.08) * 65;
         }
-        p.angleVel += p.lastMoveX * 0.03;
+        p.hvx += Math.max(-240, Math.min(240, p.lastMoveX * 6));
       }
-      p.targetPull = 0;
       ensureLoopRef.current();
     } else {
-      p.pull = 0;
-      p.targetPull = 0;
-      p.angle = 0;
+      p.hx = 0;
+      p.hy = p.restLen;
+      p.cx = 0;
+      p.cy = p.restLen * 0.5;
       p.thresholdPop = 0;
       p.magStrength = 1;
       renderCordRef.current();
@@ -813,7 +813,7 @@ export function PullCordToggle() {
   const handleKnobMouseEnter = () => {
     physRef.current.isHoveringKnob = true;
     if (!prefersReducedMotionRef.current && !physRef.current.isDragging) {
-      physRef.current.pullVel += 40;
+      physRef.current.hvy += 38;
       ensureLoopRef.current();
     }
   };
@@ -829,20 +829,17 @@ export function PullCordToggle() {
 
   return (
     <>
-      {/* Single GPU-composited scrim for ultra-smooth 60+ FPS theme crossfade */}
       <div ref={scrimRef} aria-hidden="true" className="cw-theme-scrim" />
 
-      {/* Fully visible fixture positioned cleanly below top edge and well inward from scrollbar */}
       <div
         ref={wrapperRef}
         className="pointer-events-none fixed top-[10px] right-8 z-[60] h-[196px] w-[48px] select-none sm:right-12 lg:right-16"
       >
-        {/* Complete ceiling/wall mount fixture */}
+        {/* Ceiling mount fixture */}
         <div
           aria-hidden="true"
           className="absolute top-0 left-1/2 flex -translate-x-1/2 flex-col items-center"
         >
-          {/* Rounded mounting canopy plate */}
           <div
             className="relative flex h-[10px] w-[26px] items-center justify-center rounded-full border shadow-[0_3px_8px_-2px_rgba(0,0,0,0.2)] transition-colors duration-200"
             style={{
@@ -850,10 +847,8 @@ export function PullCordToggle() {
               borderColor: "var(--cord-mount-ring)",
             }}
           >
-            {/* Tiny recessed highlight dot */}
             <span className="h-[2px] w-[10px] rounded-full bg-white/25" />
           </div>
-          {/* Stem collar + eyelet */}
           <div
             className="h-[5px] w-[8px] rounded-b-[3px] border-x border-b transition-colors duration-200"
             style={{
@@ -867,7 +862,7 @@ export function PullCordToggle() {
           />
         </div>
 
-        {/* Flexible SVG pull cord (overflow-visible so sway never clips) */}
+        {/* Flexible SVG pull cord */}
         <svg
           aria-hidden="true"
           width={SVG_WIDTH}
@@ -896,7 +891,7 @@ export function PullCordToggle() {
           />
         </svg>
 
-        {/* Weighted turned lamp-switch knob */}
+        {/* Weighted lamp-switch knob (touch-none strictly on the handle) */}
         <div
           ref={knobGroupRef}
           className="pointer-events-none absolute top-[17px] left-1/2 origin-top will-change-transform"
@@ -910,13 +905,13 @@ export function PullCordToggle() {
             aria-pressed={isDark}
             aria-label={
               isDark
-                ? "Drag pull cord down to switch to light theme"
-                : "Drag pull cord down to switch to dark theme"
+                ? "Click or pull cord down to switch to light theme"
+                : "Click or pull cord down to switch to dark theme"
             }
             title={
               isDark
-                ? "Pull down to switch to light mode"
-                : "Pull down to switch to dark mode"
+                ? "Click or pull down to switch to light mode"
+                : "Click or pull down to switch to dark mode"
             }
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -928,13 +923,11 @@ export function PullCordToggle() {
             onMouseLeave={handleKnobMouseLeave}
             className="pointer-events-auto group relative flex h-[40px] w-[36px] touch-none items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] cursor-grab active:cursor-grabbing"
           >
-            {/* Invisible expanded grab comfort zone: follows knob & lower cord sway/lean */}
             <span
               aria-hidden="true"
               className="pointer-events-auto absolute -top-[30px] -bottom-[10px] left-1/2 w-[56px] -translate-x-1/2 rounded-full"
             />
 
-            {/* Subtle tension glow ring */}
             <span
               ref={glowRingRef}
               aria-hidden="true"
@@ -942,7 +935,6 @@ export function PullCordToggle() {
               style={{ opacity: 0, transform: "scale(0.92)" }}
             />
 
-            {/* Finial silhouette: collar + weighted capsule */}
             <span
               ref={knobVisualRef}
               aria-hidden="true"

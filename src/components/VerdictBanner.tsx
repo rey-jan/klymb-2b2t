@@ -87,7 +87,7 @@ export function VerdictBanner({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border px-5 py-4 transition-all duration-200 sm:px-6 sm:py-5 ${
+      className={`cw-glow relative overflow-hidden rounded-2xl border px-5 py-4 transition-all duration-200 sm:px-6 sm:py-5 ${
         isStale
           ? "border-[var(--border-hairline)] bg-[var(--surface)]/80 opacity-80"
           : cfg.containerClass

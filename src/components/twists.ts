@@ -30,26 +30,26 @@ export interface TwistMeta {
 export const TWIST_OPTIONS: TwistMeta[] = [
   {
     key: "lateCorrection",
-    label: "Late correction",
-    hint: "+1 newer email",
+    label: "Late fix",
+    hint: "+1 update",
     description: "Adds a newer official update that overrides an earlier mistake",
   },
   {
     key: "conflictingUpdate",
-    label: "Conflicting update",
-    hint: "+1 conflicting email",
+    label: "Conflicting doc",
+    hint: "+1 conflict",
     description: "Drops in a second official message that disagrees",
   },
   {
     key: "missingRecord",
-    label: "Missing record",
-    hint: "−1 key email",
+    label: "Missing doc",
+    hint: "−1 proof",
     description: "Removes a key proof record so it asks instead of guessing",
   },
   {
     key: "extraClutter",
-    label: "Extra clutter",
-    hint: "+4 unrelated notices",
+    label: "Extra noise",
+    hint: "+4 notices",
     description: "Adds 4 unrelated campus notices to show them getting set aside",
   },
 ];

@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { getDocChipLabel } from "./docGrouping";
 import { MagneticButton } from "./MagneticButton";
 import { RecordCard } from "./RecordCard";
 import { VerdictBanner } from "./VerdictBanner";
@@ -35,13 +36,14 @@ interface ResultsPanelProps {
   onViewModeChange: (mode: ResultsViewMode) => void;
   hoveredDocId: string | null;
   onHoverDoc: (id: string | null) => void;
+  onSelectDoc?: (id: string) => void;
   inputSnapshot?: ResultsInputSnapshot;
 }
 
 const ANALYSIS_STEPS = [
-  "Reading emails & rules…",
-  "Setting aside clutter & old drafts…",
-  "Picking what proves the answer…",
+  "Reading your docs…",
+  "Skipping noise & old drafts…",
+  "Picking the exact proof…",
 ] as const;
 
 function AnalysisProgressCard() {
@@ -57,7 +59,7 @@ function AnalysisProgressCard() {
   return (
     <section
       aria-live="polite"
-      className="flex flex-col gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface)] p-5"
+      className="cw-glow flex flex-col gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface)] p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
@@ -185,6 +187,7 @@ export function ResultsPanel({
   onViewModeChange,
   hoveredDocId,
   onHoverDoc,
+  onSelectDoc,
   inputSnapshot,
 }: ResultsPanelProps) {
   const [copied, setCopied] = useState(false);
@@ -302,66 +305,36 @@ export function ResultsPanel({
   }
 
   if (!result) {
-    const hasEdits = Boolean(inputSnapshot?.hasPendingChanges);
+    const isEmpty = !inputSnapshot || inputSnapshot.docCount === 0;
     return (
       <section
         aria-live="polite"
-        className={`relative flex min-h-[250px] flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-dashed bg-[var(--background)]/55 p-6 transition-colors duration-200 ${
-          hasEdits ? "border-[#FF4D2D]/50" : "border-[var(--border-strong)]"
+        className={`cw-glow relative flex min-h-[210px] flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-dashed bg-[var(--background)]/55 p-6 transition-colors duration-200 ${
+          !isEmpty && inputSnapshot?.hasPendingChanges
+            ? "border-[#FF4D2D]/50"
+            : "border-[var(--border-strong)]"
         }`}
       >
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 text-[11.5px] font-medium ${
-                hasEdits
-                  ? "text-[var(--accent-text)]"
-                  : "text-[var(--ink-muted)]"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${
-                  hasEdits
-                    ? "cw-animate-pulse-dot bg-[#FF4D2D]"
-                    : "bg-[var(--ink-muted)]"
-                }`}
-              />
-              {hasEdits ? "Ready to re-check" : "Ready to check"}
-            </span>
-
-            {inputSnapshot && (
-              <span className="text-[11.5px] tabular-nums text-[var(--ink-muted)]">
-                {inputSnapshot.docCount}{" "}
-                {inputSnapshot.docCount === 1 ? "item" : "items"} in file
-              </span>
-            )}
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--foreground)]">
+            <ShieldCheck aria-hidden="true" className="h-4.5 w-4.5" />
           </div>
-
-          <div className="flex items-start gap-3.5 pt-1">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--foreground)]">
-              <ShieldCheck aria-hidden="true" className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--foreground)]">
-                Ready for your answer
-              </h3>
-              <p className="mt-1 max-w-[48ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
-                Flip a twist above to throw a curveball into the file, then
-                click{" "}
-                <span className="font-semibold text-[var(--foreground)]">
-                  Check Answer
-                </span>{" "}
-                to see what gets trusted and what gets set aside.
-              </p>
-            </div>
+          <div>
+            <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--foreground)]">
+              {isEmpty ? "Drop docs to start" : "All set"}
+            </h3>
+            <p className="mt-1 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+              {isEmpty
+                ? "Add a student file and a company rule, or pick a sample case."
+                : "Hit Check Answer — we'll catch conflicts, ignore noise, and cite the exact proof."}
+            </p>
           </div>
+        </div>
 
-          {inputSnapshot && inputSnapshot.activeTwistLabels.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[11px] text-[var(--ink-muted)]">
-                Active twists:
-              </span>
+        {!isEmpty &&
+          inputSnapshot &&
+          inputSnapshot.activeTwistLabels.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pl-[54px]">
               {inputSnapshot.activeTwistLabels.map((label) => (
                 <span
                   key={label}
@@ -372,16 +345,6 @@ export function ResultsPanel({
               ))}
             </div>
           )}
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="grid grid-cols-3 gap-2 border-t border-[var(--border-soft)] pt-4 text-[11px] text-[var(--ink-muted)]"
-        >
-          <span>1. Clear answer</span>
-          <span>2. What proved it</span>
-          <span>3. Set aside</span>
-        </div>
       </section>
     );
   }
@@ -391,7 +354,7 @@ export function ResultsPanel({
 
   return (
     <section data-hover-zone="results" className="flex flex-col gap-3">
-      {/* Clean header with Answer & Proof label and low-key corner API JSON link */}
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
         {viewMode === "json" ? (
           <button
@@ -400,10 +363,10 @@ export function ResultsPanel({
               onHoverDoc(null);
               onViewModeChange("visual");
             }}
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] rounded-md px-1 py-0.5 cursor-pointer"
+            className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[12px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] cursor-pointer"
           >
             <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-            <span>Back to Answer &amp; Proof</span>
+            <span>Back to Answer</span>
           </button>
         ) : (
           <h3 className="text-[12.5px] font-semibold text-[var(--foreground)]">
@@ -419,7 +382,7 @@ export function ResultsPanel({
             onHoverDoc(null);
             onViewModeChange(viewMode === "visual" ? "json" : "visual");
           }}
-          className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] cursor-pointer ${
+          className={`cw-glow cw-glow-sm inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] cursor-pointer ${
             viewMode === "json"
               ? "bg-[var(--background)] text-[var(--foreground)]"
               : "text-[var(--ink-muted)] hover:bg-[var(--background)] hover:text-[var(--foreground)]"
@@ -445,7 +408,7 @@ export function ResultsPanel({
       {viewMode === "json" ? (
         <div
           key={`json-${resultKey}`}
-          className="cw-panel-reveal overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface)]"
+          className="cw-glow cw-panel-reveal overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] px-4 py-2.5">
             <div className="flex items-center gap-2">
@@ -462,7 +425,7 @@ export function ResultsPanel({
               strength={0.22}
               dataCursor="COPY"
               onClick={handleCopy}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-subtle)] cursor-pointer ${
+              className={`cw-glow cw-glow-inverse inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-subtle)] cursor-pointer ${
                 copied
                   ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300"
                   : copyError
@@ -500,8 +463,8 @@ export function ResultsPanel({
           </pre>
         </div>
       ) : (
-        <div key={`${viewMode}-${resultKey}`} className="flex flex-col gap-4">
-          {/* Animated Verdict Banner */}
+        <div key={`${viewMode}-${resultKey}`} className="flex flex-col gap-3.5">
+          {/* Verdict Banner */}
           <div className="cw-panel-reveal" style={{ animationDelay: "0ms" }}>
             <VerdictBanner
               result={result}
@@ -510,56 +473,135 @@ export function ResultsPanel({
             />
           </div>
 
-          {/* Cited Proof Cards (collapsed by default) */}
+          {/* Quick Trace Chips: Cited Proof & Ignored / Overruled */}
           <div
-            className={`flex flex-col gap-2 transition-opacity duration-200 ${
+            className={`cw-panel-reveal flex flex-col gap-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3.5 transition-opacity duration-200 ${
+              isStale ? "opacity-65" : "opacity-100"
+            }`}
+            style={{ animationDelay: "50ms" }}
+          >
+            {/* Cited Proof chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--foreground)]">
+                <FileCheck2 aria-hidden="true" className="h-3.5 w-3.5 text-[#FF4D2D]" />
+                Cited proof:
+              </span>
+              {result.citedProofs.length === 0 ? (
+                <span className="text-[11.5px] text-[var(--ink-muted)]">
+                  None cited
+                </span>
+              ) : (
+                result.citedProofs.map((proof) => {
+                  const isHighlighted = hoveredDocId === proof.record.id;
+                  return (
+                    <button
+                      key={`chip-cited-${proof.record.id}`}
+                      type="button"
+                      data-doc-id={proof.record.id}
+                      onMouseEnter={() => onHoverDoc(proof.record.id)}
+                      onMouseLeave={() => onHoverDoc(null)}
+                      onClick={() => onSelectDoc?.(proof.record.id)}
+                      title={`Highlight "${proof.record.title}" in workspace`}
+                      className={`cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
+                        isHighlighted
+                          ? "border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--foreground)]"
+                          : "border-emerald-300/80 bg-emerald-50/80 text-emerald-950 hover:border-emerald-500 dark:border-emerald-500/35 dark:bg-emerald-950/45 dark:text-emerald-100"
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                      <span className="max-w-[180px] truncate">
+                        {getDocChipLabel(proof.record)}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Ignored / Overruled chips */}
+            {result.filteredRecords.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--border-soft)] pt-2.5">
+                <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-muted)]">
+                  <Layers aria-hidden="true" className="h-3.5 w-3.5" />
+                  Ignored / Overruled:
+                </span>
+                {result.filteredRecords.slice(0, 8).map((rec) => {
+                  const isSup = supersededSet.has(rec.id);
+                  const isHighlighted = hoveredDocId === rec.id;
+                  return (
+                    <button
+                      key={`chip-ign-${rec.id}`}
+                      type="button"
+                      data-doc-id={rec.id}
+                      onMouseEnter={() => onHoverDoc(rec.id)}
+                      onMouseLeave={() => onHoverDoc(null)}
+                      onClick={() => onSelectDoc?.(rec.id)}
+                      title={`${isSup ? "Overruled: " : "Ignored: "}${rec.title}`}
+                      className={`cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] transition-colors cursor-pointer ${
+                        isHighlighted
+                          ? "border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--foreground)]"
+                          : isSup
+                          ? "border-rose-300/70 bg-rose-50/70 text-rose-900 line-through decoration-rose-500/70 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-200"
+                          : "border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <span className="max-w-[155px] truncate">
+                        {getDocChipLabel(rec)}
+                      </span>
+                    </button>
+                  );
+                })}
+                {result.filteredRecords.length > 8 && (
+                  <button
+                    type="button"
+                    onClick={() => setFilteredOpen(true)}
+                    className="rounded-full px-2 py-0.5 text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--foreground)] cursor-pointer"
+                  >
+                    +{result.filteredRecords.length - 8} more
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Expandable Cited Proof Cards */}
+          <div
+            className={`flex flex-col gap-1.5 transition-opacity duration-200 ${
               isStale ? "opacity-65" : "opacity-100"
             }`}
           >
-            <div
-              className="cw-panel-reveal flex items-center gap-1.5 px-0.5"
-              style={{ animationDelay: "60ms" }}
-            >
-              <FileCheck2 aria-hidden="true" className="h-3.5 w-3.5 text-[#FF4D2D]" />
-              <h3 className="text-[12px] font-semibold text-[var(--foreground)]">
-                What proved it ({result.citedProofs.length})
-              </h3>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              {result.citedProofs.map((proof, index) => (
-                <div
-                  key={proof.record.id}
-                  className="cw-panel-reveal"
-                  style={{ animationDelay: `${100 + index * 45}ms` }}
-                >
-                  <RecordCard
-                    record={proof.record}
-                    allDocuments={allDocuments}
-                    variant="cited"
-                    rank={index + 1}
-                    verdict={result.verdict}
-                    reason={proof.reason}
-                    matchedFields={proof.matchedFields}
-                    role={proof.role}
-                    isHighlighted={hoveredDocId === proof.record.id}
-                    onHoverChange={onHoverDoc}
-                  />
-                </div>
-              ))}
-            </div>
+            {result.citedProofs.map((proof, index) => (
+              <div
+                key={proof.record.id}
+                className="cw-panel-reveal"
+                style={{ animationDelay: `${90 + index * 40}ms` }}
+              >
+                <RecordCard
+                  record={proof.record}
+                  allDocuments={allDocuments}
+                  variant="cited"
+                  rank={index + 1}
+                  verdict={result.verdict}
+                  reason={proof.reason}
+                  matchedFields={proof.matchedFields}
+                  role={proof.role}
+                  isHighlighted={hoveredDocId === proof.record.id}
+                  onHoverChange={onHoverDoc}
+                />
+              </div>
+            ))}
           </div>
 
-          {/* Collapsible Set Aside Section */}
+          {/* Collapsible Ignored / Overruled details */}
           {result.filteredRecords.length > 0 && (
             <div
-              className={`cw-panel-reveal overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--surface-soft)]/60 transition-opacity duration-200 ${
+              className={`cw-glow cw-panel-reveal overflow-hidden rounded-xl border border-[var(--border-soft)] bg-[var(--surface-soft)]/60 transition-opacity duration-200 ${
                 isStale ? "opacity-65" : "opacity-100"
               }`}
               style={{
                 animationDelay: `${Math.min(
-                  130 + result.citedProofs.length * 45,
-                  360
+                  120 + result.citedProofs.length * 40,
+                  320
                 )}ms`,
               }}
             >
@@ -573,11 +615,11 @@ export function ResultsPanel({
                 <span className="flex flex-wrap items-center gap-2">
                   <Layers aria-hidden="true" className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
                   <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
-                    Set aside
+                    Details on ignored docs
                   </span>
                   <span className="text-[11.5px] tabular-nums text-[var(--ink-muted)]">
                     {result.filteredRecords.length}
-                    {supersededCount > 0 ? ` (${supersededCount} replaced)` : ""}
+                    {supersededCount > 0 ? ` (${supersededCount} overruled)` : ""}
                   </span>
                 </span>
 

@@ -122,7 +122,7 @@ export function HeroSection() {
               href="#workbench"
               onClick={handleScrollTo("workbench")}
               dataCursor="OPEN"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--inverse-bg)] px-6 py-3.5 text-sm font-semibold text-[var(--inverse-fg)] shadow-[var(--btn-shadow)] transition-colors duration-200 hover:bg-[var(--accent-hover)] hover:text-white dark:hover:text-[#141210] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
+              className="cw-glow cw-glow-inverse group inline-flex items-center gap-2.5 rounded-full bg-[var(--inverse-bg)] px-6 py-3.5 text-sm font-semibold text-[var(--inverse-fg)] shadow-[var(--btn-shadow)] transition-colors duration-200 hover:bg-[var(--accent-hover)] hover:text-white dark:hover:text-[#141210] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
             >
               <span>Check Eligibility</span>
               <ArrowDownRight
@@ -135,7 +135,7 @@ export function HeroSection() {
               href="#how-it-works"
               onClick={handleScrollTo("how-it-works")}
               strength={0.18}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-dashed)] bg-[var(--surface)]/80 px-5 py-3.5 text-sm font-medium text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--foreground)] hover:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
+              className="cw-glow inline-flex items-center gap-1.5 rounded-full border border-[var(--border-dashed)] bg-[var(--surface)]/80 px-5 py-3.5 text-sm font-medium text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--foreground)] hover:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
             >
               <span>How It Works</span>
               <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />

@@ -111,7 +111,7 @@ export function HowToUseSection() {
               aria-expanded={tipsOpen}
               aria-controls="workbench-tips-panel"
               onClick={() => setTipsOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] cursor-pointer"
+              className="cw-glow cw-glow-sm inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] cursor-pointer"
             >
               <Keyboard aria-hidden="true" className="h-3.5 w-3.5" />
               <span>Optional tips &amp; shortcuts</span>
