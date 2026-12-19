@@ -13,15 +13,13 @@ export function CustomCursor() {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     );
-    if (!finePointer.matches || reducedMotion.matches) return;
 
     const dot = dotRef.current;
     const ring = ringRef.current;
     const label = labelRef.current;
     if (!dot || !ring || !label) return;
 
-    document.body.classList.add("cw-custom-cursor");
-
+    let enabled = finePointer.matches && !reducedMotion.matches;
     let targetX = -100;
     let targetY = -100;
     let ringX = -100;
@@ -33,6 +31,10 @@ export function CustomCursor() {
     let currentLabel = "";
     let lastStateKey = "";
     let rafId = 0;
+
+    if (enabled) {
+      document.body.classList.add("cw-custom-cursor");
+    }
 
     const updateLabel = (text: string) => {
       if (text === currentLabel) return;
@@ -119,6 +121,7 @@ export function CustomCursor() {
     };
 
     const onMouseMove = (e: MouseEvent) => {
+      if (!enabled) return;
       targetX = e.clientX;
       targetY = e.clientY;
       if (!visible) {
@@ -143,9 +146,13 @@ export function CustomCursor() {
 
       const target = e.target as HTMLElement | null;
       const interactive = target?.closest<HTMLElement>(
-        "a, button, [role='tab'], [data-cursor]"
+        "a, button, [role='tab'], [data-cursor], input[type='range'], input[type='checkbox']"
       );
-      const isTextField = Boolean(target?.closest("input, textarea"));
+      const isTextField = Boolean(
+        target?.closest(
+          "input:not([type='range']):not([type='checkbox']), textarea"
+        )
+      );
 
       if (isTextField && !interactive) {
         hovering = false;
@@ -173,6 +180,7 @@ export function CustomCursor() {
     };
 
     const onCordCursor = (e: Event) => {
+      if (!enabled) return;
       const detail = (e as CustomEvent<{ dragging?: boolean }>).detail;
       if (!detail) return;
       cordDragging = Boolean(detail.dragging);
@@ -184,7 +192,7 @@ export function CustomCursor() {
       } else if (visible) {
         const el = document.elementFromPoint(targetX, targetY) as HTMLElement | null;
         const interactive = el?.closest<HTMLElement>(
-          "a, button, [role='tab'], [data-cursor]"
+          "a, button, [role='tab'], [data-cursor], input[type='range'], input[type='checkbox']"
         );
         if (interactive) {
           hovering = true;
@@ -224,19 +232,54 @@ export function CustomCursor() {
       scheduleTick();
     };
 
+    const resetCursorState = () => {
+      visible = false;
+      hovering = false;
+      pressed = false;
+      cordDragging = false;
+      updateLabel("");
+      dot.style.opacity = "0";
+      ring.style.opacity = "0";
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastStateKey = "";
+    };
+
+    const syncEnabled = () => {
+      enabled = finePointer.matches && !reducedMotion.matches;
+      if (enabled) {
+        document.body.classList.add("cw-custom-cursor");
+      } else {
+        document.body.classList.remove("cw-custom-cursor");
+        resetCursorState();
+      }
+    };
+
+    const onWindowBlur = () => {
+      resetCursorState();
+    };
+
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("mouseup", onMouseUp, { passive: true });
+    window.addEventListener("blur", onWindowBlur);
     window.addEventListener("cw-cord-cursor", onCordCursor);
     document.addEventListener("mouseleave", onMouseLeave);
+    finePointer.addEventListener("change", syncEnabled);
+    reducedMotion.addEventListener("change", syncEnabled);
 
     return () => {
       document.body.classList.remove("cw-custom-cursor");
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("blur", onWindowBlur);
       window.removeEventListener("cw-cord-cursor", onCordCursor);
       document.removeEventListener("mouseleave", onMouseLeave);
+      finePointer.removeEventListener("change", syncEnabled);
+      reducedMotion.removeEventListener("change", syncEnabled);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);

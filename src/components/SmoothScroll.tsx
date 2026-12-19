@@ -8,8 +8,13 @@ interface SmoothScrollContainerOptions {
   yieldToUser?: boolean;
 }
 
+interface SmoothScrollWindowOptions {
+  damping?: number;
+  durationMs?: number;
+}
+
 interface SmoothScrollController {
-  scrollWindowTo: (targetY: number) => void;
+  scrollWindowTo: (targetY: number, options?: SmoothScrollWindowOptions) => void;
   scrollContainerTo: (
     el: HTMLElement,
     targetTop: number,
@@ -65,7 +70,15 @@ function isReducedMotion(): boolean {
   );
 }
 
-export function smoothScrollTo(target: ScrollTarget, offset = 0) {
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+export function smoothScrollTo(
+  target: ScrollTarget,
+  offset = 0,
+  options?: SmoothScrollWindowOptions
+) {
   if (typeof window === "undefined") return;
 
   const resolveY = (): number => {
@@ -85,7 +98,7 @@ export function smoothScrollTo(target: ScrollTarget, offset = 0) {
   const y = Math.max(0, Math.min(maxScroll, resolveY()));
 
   if (activeController && !isReducedMotion()) {
-    activeController.scrollWindowTo(y);
+    activeController.scrollWindowTo(y, options);
   } else {
     window.scrollTo({ top: y, behavior: "instant" });
   }
@@ -211,6 +224,10 @@ export function SmoothScroll() {
       lastWheelTime: 0,
       lastWheelDir: 0,
       wheelStreak: 0,
+      glideActive: false,
+      glideStartY: 0,
+      glideElapsed: 0,
+      glideDuration: 0,
     };
 
     const containerStates = new Map<HTMLElement, ContainerScrollState>();
@@ -334,16 +351,38 @@ export function SmoothScroll() {
       // Compute window next position (no per-frame scrollHeight reads!)
       let writeWin: number | null = null;
       if (winState.isAnimating) {
-        const diff = winState.target - winState.current;
-        if (Math.abs(diff) < SNAP_THRESHOLD) {
-          winState.current = winState.target;
-          winState.isAnimating = false;
+        if (winState.glideActive && winState.glideDuration > 0) {
+          winState.glideElapsed += dt;
+          const progress = Math.min(
+            1,
+            winState.glideElapsed / winState.glideDuration
+          );
+          const eased = easeInOutCubic(progress);
+          const clampedTarget = clamp(winState.target, winMaxScroll);
+          winState.current =
+            winState.glideStartY + (clampedTarget - winState.glideStartY) * eased;
           writeWin = winState.current;
+          if (progress >= 1) {
+            winState.current = clampedTarget;
+            winState.target = clampedTarget;
+            winState.glideActive = false;
+            winState.isAnimating = false;
+            writeWin = winState.current;
+          } else {
+            anyActive = true;
+          }
         } else {
-          const alpha = 1 - Math.exp(-winState.damping * dt);
-          winState.current += diff * alpha;
-          writeWin = winState.current;
-          anyActive = true;
+          const diff = winState.target - winState.current;
+          if (Math.abs(diff) < SNAP_THRESHOLD) {
+            winState.current = winState.target;
+            winState.isAnimating = false;
+            writeWin = winState.current;
+          } else {
+            const alpha = 1 - Math.exp(-winState.damping * dt);
+            winState.current += diff * alpha;
+            writeWin = winState.current;
+            anyActive = true;
+          }
         }
       }
 
@@ -403,6 +442,8 @@ export function SmoothScroll() {
 
     const stopWindowAnimation = () => {
       winState.isAnimating = false;
+      winState.glideActive = false;
+      winState.glideElapsed = 0;
       const actual = window.scrollY;
       winState.current = actual;
       winState.target = actual;
@@ -424,7 +465,7 @@ export function SmoothScroll() {
     };
 
     const controller: SmoothScrollController = {
-      scrollWindowTo: (destY) => {
+      scrollWindowTo: (destY, options) => {
         refreshWindowMetrics();
         const clamped = clamp(destY, winMaxScroll);
 
@@ -434,16 +475,27 @@ export function SmoothScroll() {
           winState.lastWritten = actual;
         }
         winState.wheelStreak = 0;
-        winState.damping = JUMP_DAMPING;
         winState.target = clamped;
 
         if (Math.abs(winState.target - winState.current) < SNAP_THRESHOLD) {
+          winState.glideActive = false;
           winState.current = clamped;
           winState.target = clamped;
           winState.lastWritten = clamped;
           window.scrollTo({ top: clamped, behavior: "instant" });
           return;
         }
+
+        if (options?.durationMs && options.durationMs > 0) {
+          winState.glideActive = true;
+          winState.glideStartY = winState.current;
+          winState.glideElapsed = 0;
+          winState.glideDuration = options.durationMs / 1000;
+        } else {
+          winState.glideActive = false;
+          winState.damping = options?.damping ?? JUMP_DAMPING;
+        }
+
         winState.isAnimating = true;
         ensureDriver();
       },
@@ -533,7 +585,8 @@ export function SmoothScroll() {
 
     const onWheel = (e: WheelEvent) => {
       if (reducedMotionQuery.matches) return;
-      if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (Math.abs(e.deltaY) < 0.1) return;
 
       const now = performance.now();
@@ -579,6 +632,10 @@ export function SmoothScroll() {
         winState.current = y;
         winState.target = y;
         winState.lastWritten = y;
+      } else if (winState.glideActive) {
+        // Immediately hand control back from an auto-scroll glide to wheel input
+        winState.glideActive = false;
+        winState.target = winState.current;
       }
 
       const step = computeFlickDelta(
@@ -710,6 +767,12 @@ export function SmoothScroll() {
       }
     };
 
+    const onTouchStart = () => {
+      if (winState.isAnimating && winState.glideActive) {
+        stopWindowAnimation();
+      }
+    };
+
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("scroll", onWindowScroll, { passive: true });
     document.addEventListener("scroll", onDocumentScrollCapture, {
@@ -717,6 +780,7 @@ export function SmoothScroll() {
       capture: true,
     });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("keydown", onKeyDown, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     reducedMotionQuery.addEventListener("change", onReducedMotionChange);
@@ -731,6 +795,7 @@ export function SmoothScroll() {
         capture: true,
       });
       window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", onResize);
       reducedMotionQuery.removeEventListener("change", onReducedMotionChange);
