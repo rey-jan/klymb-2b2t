@@ -9,9 +9,12 @@ interface SpotlightCardProps {
   style?: React.CSSProperties;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
+  onMouseEnter?: (e: React.MouseEvent<HTMLElement>) => void;
+  onMouseLeave?: (e: React.MouseEvent<HTMLElement>) => void;
   role?: string;
   tabIndex?: number;
   ariaExpanded?: boolean;
+  dataDocId?: string;
 }
 
 export function SpotlightCard({
@@ -21,13 +24,23 @@ export function SpotlightCard({
   style,
   onClick,
   onKeyDown,
+  onMouseEnter,
+  onMouseLeave,
   role,
   tabIndex,
   ariaExpanded,
+  dataDocId,
 }: SpotlightCardProps) {
   const ref = useRef<HTMLElement | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (
+      typeof window !== "undefined" &&
+      (!window.matchMedia("(pointer: fine)").matches ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      return;
+    }
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -42,11 +55,14 @@ export function SpotlightCard({
           ref.current = node;
         }}
         onMouseMove={handleMouseMove}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
         onClick={onClick}
         onKeyDown={onKeyDown}
         role={role}
         tabIndex={tabIndex}
         aria-expanded={ariaExpanded}
+        data-doc-id={dataDocId}
         style={style}
         className={`cw-spotlight ${className}`}
       >
@@ -61,11 +77,14 @@ export function SpotlightCard({
         ref.current = node;
       }}
       onMouseMove={handleMouseMove}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       onClick={onClick}
       onKeyDown={onKeyDown}
       role={role}
       tabIndex={tabIndex}
       aria-expanded={ariaExpanded}
+      data-doc-id={dataDocId}
       style={style}
       className={`cw-spotlight ${className}`}
     >

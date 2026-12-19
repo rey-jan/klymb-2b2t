@@ -15,14 +15,19 @@ import type {
 } from "./types";
 
 const DEFAULT_MODELS = [
-  "gemini-helium",
-  "gemini-4-hydrogen",
-  "gemini-3.8-flash",
-  "gemini-3.6-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
+  "gemini-helium",
 ];
-const REQUEST_TIMEOUT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 10_000;
+const TOTAL_DEADLINE_MS = 25_000;
+const MIN_ATTEMPT_REMAINING_MS = 3_000;
+const MIN_API_DEADLINE_MS = 10_000;
+const MODEL_NOT_FOUND_COOLDOWN_MS = 60 * 60_000;
+const MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS = 6 * 60 * 60_000;
+const MODEL_TRANSIENT_COOLDOWN_MS = 60_000;
 const GRADER_MAX_OUTPUT_TOKENS = 160;
 const ANALYZE_MAX_OUTPUT_TOKENS = 1536;
 const MAX_EVIDENCE_IDS = 5;
@@ -56,7 +61,10 @@ Decision rules (pick exactly one):
 Minimal evidence set (F1-scored: 120 * matches / (submitted + expected)):
 - Cite the smallest set of 1 to 5 distinct doc IDs from docs that strictly proves the decision.
 - Extra unrelated, superseded, or redundant IDs hurt the score, and missing a required proof ID hurts it too.
-- Example: policy D1, CGPA D3, zero backlogs D5, ignore draft D2 -> {"decision":"eligible","evidence":["D1","D3","D5"]}.`;
+- For "insufficient_info", cite only the policy doc plus the missing/partial or conflicting docs blocking the verdict.
+- Do not include separate records for criteria that already pass (e.g., an offer ledger when CGPA conflicts or backlog data is missing).
+- Example (eligible): policy D1, CGPA D3, zero backlogs D5, ignore draft D2 -> {"decision":"eligible","evidence":["D1","D3","D5"]}.
+- Example (insufficient_info): policy D1, conflicting C1/C2, passing offer D4 -> {"decision":"insufficient_info","evidence":["D1","C1","C2"]}.`;
 
 const ANALYZE_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
@@ -135,6 +143,21 @@ const ANALYSIS_RESPONSE_SCHEMA: Schema = {
 
 let cachedClient: GoogleGenAI | null = null;
 let cachedApiKey: string | null = null;
+const noThinkingModels = new Set<string>();
+const modelCooldownUntil = new Map<string, number>();
+
+export interface ContextWarDiagnostics {
+  model?: string;
+  ms: number;
+  attempts: number;
+}
+
+interface AttemptTrace {
+  model: string;
+  ms: number;
+  status: string;
+  reason?: string;
+}
 
 function getGenAIClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -264,17 +287,128 @@ function isFatalApiKeyError(error: unknown): boolean {
   return false;
 }
 
-function describeError(error: unknown): string {
+export function isSolverTimeoutError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  if (error.name === "AbortError" || error.name === "TimeoutError") {
+    return true;
+  }
+  return /\b(timed?\s*out|timeout|deadline exceeded|aborted)\b/i.test(
+    error.message
+  );
+}
+
+function isModelNotFoundError(error: unknown): boolean {
+  const status = getErrorStatus(error);
+  if (status === 404) {
+    return true;
+  }
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "object" && error !== null
+        ? String((error as { message?: unknown }).message ?? "")
+        : "";
+  return /\b(not[_ ]found|model .* not found|is not found for api version)\b/i.test(
+    message
+  );
+}
+
+function getErrorMessageText(error: unknown): string {
+  const parts: string[] = [];
+  const seen = new Set<unknown>();
+  let current: unknown = error;
+
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    if (current instanceof Error) {
+      if (current.message) {
+        parts.push(current.message);
+      }
+      current = (current as { cause?: unknown }).cause;
+    } else if (typeof current === "object") {
+      const record = current as Record<string, unknown>;
+      if (typeof record.message === "string" && record.message) {
+        parts.push(record.message);
+      }
+      current = record.cause;
+    } else {
+      break;
+    }
+  }
+
+  return parts.join(" ");
+}
+
+function extractRetryDelayMs(message: string): number | undefined {
+  const match =
+    message.match(/["']?retryDelay["']?\s*[:=]\s*["']?(\d+(?:\.\d+)?)s["']?/i) ??
+    message.match(/retry in\s+(\d+(?:\.\d+)?)s/i);
+  if (!match) {
+    return undefined;
+  }
+  const seconds = Number(match[1]);
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return undefined;
+  }
+  return Math.ceil(seconds * 1_000);
+}
+
+function recordModelFailure(model: string, error: unknown, now: number): void {
+  if (isModelNotFoundError(error)) {
+    modelCooldownUntil.set(model, now + MODEL_NOT_FOUND_COOLDOWN_MS);
+    return;
+  }
+  const status = getErrorStatus(error);
+  if (status === 429) {
+    const message = getErrorMessageText(error);
+    const retryDelayMs = extractRetryDelayMs(message);
+    const isDailyQuota =
+      /PerDay/i.test(message) ||
+      (/RESOURCE_EXHAUSTED/i.test(message) && retryDelayMs !== undefined);
+    if (isDailyQuota) {
+      const cooldownMs =
+        retryDelayMs !== undefined
+          ? Math.min(
+              MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS,
+              Math.max(MODEL_TRANSIENT_COOLDOWN_MS, retryDelayMs)
+            )
+          : MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS;
+      modelCooldownUntil.set(model, now + cooldownMs);
+      return;
+    }
+    modelCooldownUntil.set(model, now + MODEL_TRANSIENT_COOLDOWN_MS);
+    return;
+  }
+  if (
+    isSolverTimeoutError(error) ||
+    (status !== undefined && status >= 500 && status <= 599)
+  ) {
+    modelCooldownUntil.set(model, now + MODEL_TRANSIENT_COOLDOWN_MS);
+  }
+}
+
+function createTimeoutError(message: string): Error {
+  const err = new Error(message);
+  err.name = "TimeoutError";
+  return err;
+}
+
+function describeError(error: unknown, timeoutMs = REQUEST_TIMEOUT_MS): string {
   const status = getErrorStatus(error);
   if (error instanceof Error) {
     if (error.name === "AbortError" || error.name === "TimeoutError") {
-      return `Timeout after ${REQUEST_TIMEOUT_MS}ms`;
+      return `Timeout after ${timeoutMs}ms`;
     }
-    return status !== undefined
-      ? `HTTP ${status}: ${error.message}`
-      : error.message || error.name;
+    const raw =
+      status !== undefined
+        ? `HTTP ${status}: ${error.message}`
+        : error.message || error.name;
+    return raw.length > 160 ? `${raw.slice(0, 157)}...` : raw;
   }
-  return status !== undefined ? `HTTP ${status}` : String(error);
+  const raw = status !== undefined ? `HTTP ${status}` : String(error);
+  return raw.length > 160 ? `${raw.slice(0, 157)}...` : raw;
 }
 
 async function callModelOnce(
@@ -286,10 +420,15 @@ async function callModelOnce(
     responseSchema: Schema;
     maxOutputTokens: number;
   },
-  useThinkingConfig: boolean
+  useThinkingConfig: boolean,
+  timeoutMs: number
 ): Promise<unknown> {
+  const effectiveTimeoutMs = Math.max(1_000, Math.floor(timeoutMs));
+  // Gemini API rejects X-Server-Timeout < 10s with HTTP 400; enforce shorter
+  // remaining budgets strictly via the client-side AbortController.
+  const serverDeadlineMs = Math.max(MIN_API_DEADLINE_MS, effectiveTimeoutMs);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), effectiveTimeoutMs);
 
   try {
     const response = await ai.models.generateContent({
@@ -306,7 +445,7 @@ async function callModelOnce(
           : {}),
         abortSignal: controller.signal,
         httpOptions: {
-          timeout: REQUEST_TIMEOUT_MS,
+          timeout: serverDeadlineMs,
           retryOptions: { attempts: 1 },
         },
       },
@@ -332,49 +471,155 @@ async function generateJsonWithFallback(params: {
   systemInstruction: string;
   responseSchema: Schema;
   maxOutputTokens: number;
-}): Promise<{ data: unknown; model: string }> {
+}): Promise<{ data: unknown; model: string; meta: ContextWarDiagnostics }> {
   const ai = getGenAIClient();
-  const models = getModelChain();
-  const failures: string[] = [];
+  const allModels = getModelChain();
+  const startedAt = Date.now();
+  const deadline = startedAt + TOTAL_DEADLINE_MS;
+  const readyModels = allModels.filter(
+    (model) => (modelCooldownUntil.get(model) ?? 0) <= startedAt
+  );
+  const cooldownBypassed = readyModels.length === 0;
+  const candidateModels = cooldownBypassed ? allModels : readyModels;
+  const attempts: AttemptTrace[] = [];
+  let lastError: unknown;
+  let stoppedForBudget = false;
 
-  for (let i = 0; i < models.length; i++) {
-    const model = models[i];
-    const hasNext = i < models.length - 1;
+  for (let i = 0; i < candidateModels.length; i++) {
+    const model = candidateModels[i];
+    const remaining = deadline - Date.now();
+    if (remaining < MIN_ATTEMPT_REMAINING_MS) {
+      stoppedForBudget = true;
+      break;
+    }
+
+    let attemptTimeoutMs = Math.min(REQUEST_TIMEOUT_MS, remaining);
+    const useThinkingConfig = !noThinkingModels.has(model);
+    let attemptStart = Date.now();
 
     try {
-      const data = await callModelOnce(ai, model, params, true);
-      return { data, model };
+      const data = await callModelOnce(
+        ai,
+        model,
+        params,
+        useThinkingConfig,
+        attemptTimeoutMs
+      );
+      modelCooldownUntil.delete(model);
+      const totalMs = Date.now() - startedAt;
+      attempts.push({
+        model,
+        ms: Date.now() - attemptStart,
+        status: "ok",
+      });
+      console.info("[context-war] trace", {
+        winner: model,
+        totalMs,
+        cooldownBypassed,
+        attempts,
+      });
+      return {
+        data,
+        model,
+        meta: { model, ms: totalMs, attempts: attempts.length },
+      };
     } catch (error) {
-      if (isThinkingConfigError(error)) {
+      if (useThinkingConfig && isThinkingConfigError(error)) {
+        noThinkingModels.add(model);
+        attempts.push({
+          model,
+          ms: Date.now() - attemptStart,
+          status: "400",
+          reason: "thinking_config_unsupported_cached",
+        });
+
+        const retryRemaining = deadline - Date.now();
+        if (retryRemaining < MIN_ATTEMPT_REMAINING_MS) {
+          stoppedForBudget = true;
+          lastError = error;
+          break;
+        }
+
+        attemptTimeoutMs = Math.min(REQUEST_TIMEOUT_MS, retryRemaining);
+        attemptStart = Date.now();
         try {
-          const data = await callModelOnce(ai, model, params, false);
-          return { data, model };
+          const data = await callModelOnce(
+            ai,
+            model,
+            params,
+            false,
+            attemptTimeoutMs
+          );
+          modelCooldownUntil.delete(model);
+          const totalMs = Date.now() - startedAt;
+          attempts.push({
+            model,
+            ms: Date.now() - attemptStart,
+            status: "ok",
+          });
+          console.info("[context-war] trace", {
+            winner: model,
+            totalMs,
+            cooldownBypassed,
+            attempts,
+          });
+          return {
+            data,
+            model,
+            meta: { model, ms: totalMs, attempts: attempts.length },
+          };
         } catch (retryError) {
           error = retryError;
         }
       }
 
       const status = getErrorStatus(error);
-      const statusLabel = status !== undefined ? `status=${status}` : "status=n/a";
-      const reason = describeError(error);
-      failures.push(`${model} (${statusLabel}): ${reason}`);
+      const statusLabel = status !== undefined ? String(status) : "err";
+      const reason = describeError(error, attemptTimeoutMs);
+      recordModelFailure(model, error, Date.now());
+      attempts.push({
+        model,
+        ms: Date.now() - attemptStart,
+        status: statusLabel,
+        reason,
+      });
+      lastError = error;
 
-      if (!hasNext || isFatalApiKeyError(error)) {
-        console.warn(
-          `[context-war] model "${model}" failed (${statusLabel}: ${reason}); ${hasNext ? "fatal API key error, stopping failover" : "no fallback models left"}.`
-        );
+      if (isFatalApiKeyError(error)) {
+        console.info("[context-war] trace", {
+          winner: null,
+          totalMs: Date.now() - startedAt,
+          cooldownBypassed,
+          error: "fatal_api_key",
+          attempts,
+        });
         throw error;
       }
-
-      console.warn(
-        `[context-war] model "${model}" failed (${statusLabel}: ${reason}); failing over to "${models[i + 1]}".`
-      );
     }
   }
 
-  throw new Error(
-    `All Gemini models failed (${failures.join(" | ") || "no models configured"}).`
-  );
+  const totalMs = Date.now() - startedAt;
+  const timedOut =
+    stoppedForBudget || (lastError !== undefined && isSolverTimeoutError(lastError));
+  console.info("[context-war] trace", {
+    winner: null,
+    totalMs,
+    cooldownBypassed,
+    error: timedOut ? "deadline_exceeded" : "all_models_failed",
+    attempts,
+  });
+
+  if (timedOut) {
+    throw createTimeoutError(
+      `Adjudication timed out after ${totalMs}ms (budget ${TOTAL_DEADLINE_MS}ms).`
+    );
+  }
+
+  if (lastError !== undefined) {
+    throw lastError;
+  }
+
+  throw new Error("All Gemini models failed (no models configured).");
 }
 
 function normalizeDecision(value: unknown): Decision {
@@ -539,17 +784,24 @@ function postValidateAnalysis(
   };
 }
 
-export async function solveContextWarFast(
+export async function solveContextWarFastWithMeta(
   input: ContextWarInput
-): Promise<ContextWarResult> {
-  const { data } = await generateJsonWithFallback({
+): Promise<{ result: ContextWarResult; meta: ContextWarDiagnostics }> {
+  const { data, meta } = await generateJsonWithFallback({
     contents: buildCompactPrompt(input),
     systemInstruction: CORE_RUBRIC,
     responseSchema: GRADER_RESPONSE_SCHEMA,
     maxOutputTokens: GRADER_MAX_OUTPUT_TOKENS,
   });
 
-  return postValidateGrader(data, input);
+  return { result: postValidateGrader(data, input), meta };
+}
+
+export async function solveContextWarFast(
+  input: ContextWarInput
+): Promise<ContextWarResult> {
+  const { result } = await solveContextWarFastWithMeta(input);
+  return result;
 }
 
 export async function solveContextWar(

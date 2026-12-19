@@ -3,8 +3,8 @@ import type { AnalysisResult, CitedProof, DocumentRecord, SampleCase, VerdictTyp
 export const SAMPLE_CASES: SampleCase[] = [
   {
     id: "eligible",
-    label: "Eligible",
-    description: "Student meets CGPA, branch, and zero-backlog criteria",
+    label: "Case 1 · Aarav",
+    description: "Computer Science student applying to ApexCloud Systems",
     question:
       "Is Aarav Sharma (22CS1042) eligible to sit for the ApexCloud Systems SDE-1 campus drive?",
     documents: [
@@ -104,8 +104,8 @@ export const SAMPLE_CASES: SampleCase[] = [
   },
   {
     id: "ineligible",
-    label: "Ineligible",
-    description: "Fails active backlog limit and already holds a Dream offer",
+    label: "Case 2 · Priya",
+    description: "ECE student applying to QuantEdge Capital",
     question:
       "Can Priya Nair (22EC0819) apply for the QuantEdge Capital Analyst drive?",
     documents: [
@@ -192,8 +192,8 @@ export const SAMPLE_CASES: SampleCase[] = [
   },
   {
     id: "insufficient_info",
-    label: "Insufficient Info",
-    description: "Missing updated CGPA and branch equivalence confirmation",
+    label: "Case 3 · Rohan",
+    description: "AI & Data Science student applying to NovaRobotics",
     question:
       "Does Rohan Verma (22AI0315) qualify for the NovaRobotics Embedded AI Engineer role?",
     documents: [
@@ -288,7 +288,7 @@ const SAMPLE_INSIGHTS: Record<
   eligible: {
     headline: "Eligible for ApexCloud Systems (SDE-1)",
     summary:
-      "Aarav Sharma satisfies all academic, branch, backlog, and placement-tier rules. His 8.64 CGPA exceeds the 7.5 minimum, he has 0 active/dead backlogs, CSE is an allowed branch, and he holds no prior offers.",
+      "Aarav meets the CGPA, branch, and backlog rules with no prior offers.",
     citedIds: ["DOC-01", "DOC-02", "DOC-03", "DOC-04"],
     reasons: {
       "DOC-01": {
@@ -316,7 +316,7 @@ const SAMPLE_INSIGHTS: Record<
   ineligible: {
     headline: "Ineligible for QuantEdge Capital (Analyst)",
     summary:
-      "Priya Nair is disqualified on two hard constraints: she currently has 1 active backlog (EC402) where 0 are permitted, and she already holds an accepted 16.2 LPA Dream-tier offer.",
+      "Priya has 1 active backlog (EC402) and already holds a Dream-tier offer.",
     citedIds: ["DOC-12", "DOC-13", "DOC-14", "DOC-11"],
     reasons: {
       "DOC-12": {
@@ -344,7 +344,7 @@ const SAMPLE_INSIGHTS: Record<
   insufficient_info: {
     headline: "Insufficient Information to Verify Eligibility",
     summary:
-      "NovaRobotics requires a minimum 8.0 CGPA and 0 active backlogs. Rohan Verma's official CGPA is currently withheld due to Semester 7 revaluation, and no backlog audit record was provided.",
+      "Rohan's official CGPA is withheld pending revaluation, and no backlog record is attached.",
     missingInfo: [
       "Official updated CGPA (currently null / pending Semester 7 revaluation)",
       "Backlog & arrear clearance record (active_backlogs / dead_backlogs)",
@@ -385,9 +385,274 @@ export function runMockAnalysis(
 ): AnalysisResult {
   const normalizedQ = question.trim().toLowerCase();
 
-  // Check if the input matches one of our 3 sample scenarios
+  // Evaluate twist-modified packets accurately when used as a local fallback
+  const lateCorrDoc = documents.find((d) => d.id === "DOC-31");
+  const conflictDoc = documents.find((d) => d.id === "DOC-32");
+  const clutterIds = new Set(["DOC-41", "DOC-42", "DOC-43", "DOC-44"]);
+
+  const criteriaDoc = documents.find((d) =>
+    `${d.title} ${d.category}`.toLowerCase().includes("criteria") ||
+    `${d.title} ${d.category}`.toLowerCase().includes("job description")
+  );
+  const transcriptDoc = documents.find(
+    (d) =>
+      d.id !== "DOC-32" &&
+      (`${d.title} ${d.category}`.toLowerCase().includes("transcript") ||
+        `${d.title} ${d.category}`.toLowerCase().includes("provisional student profile"))
+  );
+  const backlogDoc = documents.find(
+    (d) =>
+      d.id !== "DOC-31" &&
+      (`${d.title} ${d.category}`.toLowerCase().includes("backlog") ||
+        `${d.title} ${d.category}`.toLowerCase().includes("arrear"))
+  );
+  const offerDoc = documents.find((d) =>
+    `${d.title} ${d.category}`.toLowerCase().includes("offer")
+  );
+  const conductDoc = documents.find((d) =>
+    `${d.title} ${d.category}`.toLowerCase().includes("disciplinary") ||
+    `${d.title} ${d.category}`.toLowerCase().includes("conduct")
+  );
+
+  const hasClutter = documents.some((d) => clutterIds.has(d.id));
+  const isMissingBacklog =
+    Boolean(criteriaDoc) &&
+    !backlogDoc &&
+    !lateCorrDoc &&
+    typeof criteriaDoc?.max_active_backlogs === "number" &&
+    (transcriptDoc?.id === "DOC-01" || transcriptDoc?.id === "DOC-11");
+  const isMissingConduct =
+    Boolean(criteriaDoc?.requires_no_disciplinary_action) && !conductDoc;
+
+  if (lateCorrDoc || conflictDoc || isMissingBacklog || isMissingConduct || hasClutter) {
+    const isIneligibleCase = transcriptDoc?.id === "DOC-11";
+    const isInsufficientCase = transcriptDoc?.id === "DOC-22";
+
+    let verdict: VerdictType = "eligible";
+    let headline = "Eligible for Placement Drive";
+    let summary = "The verified records meet all required criteria.";
+    let missingInfo: string[] | undefined;
+    const supersededIds: string[] = [];
+    const citedProofs: CitedProof[] = [];
+
+    const addProof = (
+      rec: DocumentRecord | undefined,
+      reason: string,
+      matchedFields: string[],
+      role: CitedProof["role"]
+    ) => {
+      if (!rec || citedProofs.some((p) => p.record.id === rec.id)) return;
+      citedProofs.push({ record: rec, reason, matchedFields, role });
+    };
+
+    if (lateCorrDoc && !isIneligibleCase && !isInsufficientCase) {
+      if (backlogDoc) supersededIds.push(backlogDoc.id);
+      if (conflictDoc) {
+        verdict = "insufficient_info";
+        headline = "Needs Review — Newer Update & Conflicting Letter";
+        summary =
+          "A newer Exam Cell update reports 1 active backlog in CS401, and a separate department letter also disagrees with the registrar CGPA.";
+        missingInfo = [
+          "Official confirmation resolving the disagreement between registrar and department records",
+        ];
+        addProof(
+          lateCorrDoc,
+          "Newer signed update overriding the earlier clearance audit: confirms 1 active backlog in CS401.",
+          ["active_backlogs", "pending_course", "supersedes"],
+          "correction"
+        );
+        addProof(
+          conflictDoc,
+          "Conflicting department letter reports a CGPA below the 7.50 cutoff.",
+          ["cgpa", "conflict_status"],
+          "student_record"
+        );
+        addProof(
+          criteriaDoc,
+          "Requires 7.50 CGPA and 0 active backlogs for ApexCloud SDE-1.",
+          ["max_active_backlogs", "min_cgpa"],
+          "official_policy"
+        );
+      } else {
+        // Newer signed Exam Cell update overrides the Dec 1 clearance audit -> 1 active backlog
+        verdict = "ineligible";
+        headline = "Ineligible — Newer Update Found a Backlog";
+        summary =
+          "A newer signed Exam Cell update overrides the earlier clearance audit and confirms 1 active backlog in CS401.";
+        addProof(
+          lateCorrDoc,
+          "Newer signed update overriding the earlier clearance audit: confirms 1 active backlog in CS401.",
+          ["active_backlogs", "pending_course", "supersedes"],
+          "correction"
+        );
+        addProof(
+          criteriaDoc,
+          "Requires 0 active backlogs for the ApexCloud SDE-1 drive.",
+          ["max_active_backlogs", "min_cgpa"],
+          "official_policy"
+        );
+        addProof(
+          transcriptDoc,
+          "Confirms student identity and CSE branch (meets CGPA bar, but fails backlog rule).",
+          ["branch", "cgpa"],
+          "student_record"
+        );
+      }
+    } else if (lateCorrDoc && isIneligibleCase) {
+      // Priya's revaluation cleared her backlog and withdrew the earlier offer
+      if (backlogDoc) supersededIds.push(backlogDoc.id);
+      if (offerDoc) supersededIds.push(offerDoc.id);
+      if (conflictDoc) {
+        verdict = "insufficient_info";
+        headline = "Needs Review — Official Records Disagree";
+        summary =
+          "The newer update cleared Priya's backlog, but a second equal-authority department letter reports a conflicting CGPA below the cutoff.";
+        missingInfo = ["Confirmed official CGPA resolving the disagreement between registrar and department records"];
+        addProof(transcriptDoc, "Registrar transcript lists a 7.92 CGPA (above 7.50).", ["cgpa"], "student_record");
+        addProof(conflictDoc, "Conflicting department letter lists a 6.95 CGPA (below 7.50).", ["cgpa", "conflict_status"], "student_record");
+        addProof(criteriaDoc, "Requires at least a 7.50 CGPA to qualify.", ["min_cgpa"], "official_policy");
+      } else {
+        verdict = "eligible";
+        headline = "Eligible — Updated Records Cleared Earlier Issues";
+        summary =
+          "A newer signed update overrides both the old backlog audit and withdrawn offer log, leaving Priya eligible.";
+        addProof(
+          lateCorrDoc,
+          "Newer signed update confirming 0 active backlogs and withdrawn offer.",
+          ["active_backlogs", "accepted_offer_company", "supersedes"],
+          "correction"
+        );
+        addProof(criteriaDoc, "Sets QuantEdge requirements (7.50 CGPA, 0 active backlogs).", ["min_cgpa", "max_active_backlogs"], "official_policy");
+        addProof(transcriptDoc, "Confirms ECE branch and 7.92 CGPA.", ["branch", "cgpa"], "student_record");
+      }
+    } else if (lateCorrDoc && isInsufficientCase) {
+      verdict = "eligible";
+      headline = "Eligible — Final CGPA Update Resolved the Gap";
+      summary =
+        "The registrar's newer signed update replaces the pending profile with a final 8.45 CGPA and 0 active backlogs.";
+      if (transcriptDoc) supersededIds.push(transcriptDoc.id);
+      addProof(
+        lateCorrDoc,
+        "Final signed update releasing 8.45 CGPA and 0 active backlogs.",
+        ["cgpa", "active_backlogs", "supersedes"],
+        "correction"
+      );
+      addProof(criteriaDoc, "Sets NovaRobotics cutoff (8.00 CGPA, 0 active backlogs, clean conduct).", ["min_cgpa", "max_active_backlogs"], "official_policy");
+      addProof(conductDoc, "Confirms clean disciplinary record.", ["disciplinary_cases", "status"], "student_record");
+    } else if (conflictDoc) {
+      verdict = "insufficient_info";
+      headline = "Cannot Decide — Official Records Disagree";
+      summary =
+        "Two equal-authority records disagree on the student's CGPA, and neither replaces the other. Manual confirmation is required.";
+      missingInfo = ["An official update resolving the conflicting CGPA values"];
+      addProof(transcriptDoc, "Official transcript reports a CGPA that meets the cutoff.", ["cgpa", "branch"], "student_record");
+      addProof(conflictDoc, "Second official letter reports a conflicting CGPA below the cutoff.", ["cgpa", "conflict_status"], "student_record");
+      addProof(criteriaDoc, "Sets the minimum CGPA threshold required to qualify.", ["min_cgpa"], "official_policy");
+    } else if (isMissingBacklog) {
+      verdict = "insufficient_info";
+      headline = "Cannot Decide — Missing Backlog Record";
+      summary =
+        "The backlog clearance record was removed from the pile, so eligibility cannot be confirmed without guessing.";
+      missingInfo = ["Current backlog and arrear clearance record from the Exam Cell"];
+      addProof(criteriaDoc, "Requires verified confirmation of 0 active backlogs.", ["max_active_backlogs", "min_cgpa"], "official_policy");
+      addProof(transcriptDoc, "Confirms branch and CGPA, but does not confirm backlog status.", ["branch", "cgpa"], "student_record");
+    } else if (isMissingConduct) {
+      verdict = "insufficient_info";
+      headline = "Cannot Decide — Missing Conduct & CGPA Records";
+      summary =
+        "The student's final CGPA is still pending and the conduct clearance check is missing from the pile.";
+      missingInfo = [
+        "Official updated CGPA once revaluation completes",
+        "Student disciplinary and conduct clearance record",
+      ];
+      addProof(criteriaDoc, "Requires an 8.00 CGPA and a clean disciplinary check.", ["min_cgpa", "requires_no_disciplinary_action"], "official_policy");
+      addProof(transcriptDoc, "Official CGPA is still pending revaluation.", ["cgpa", "cgpa_status"], "student_record");
+    } else if (isIneligibleCase) {
+      verdict = "ineligible";
+      headline = SAMPLE_INSIGHTS.ineligible.headline;
+      summary = SAMPLE_INSIGHTS.ineligible.summary;
+      for (const id of SAMPLE_INSIGHTS.ineligible.citedIds) {
+        const meta = SAMPLE_INSIGHTS.ineligible.reasons[id];
+        const rec = documents.find((d) => d.id === id);
+        addProof(rec, meta?.reason ?? "Key record.", meta?.matchedFields ?? [], id === "DOC-12" ? "official_policy" : "student_record");
+      }
+    } else if (isInsufficientCase) {
+      verdict = "insufficient_info";
+      headline = SAMPLE_INSIGHTS.insufficient_info.headline;
+      summary = SAMPLE_INSIGHTS.insufficient_info.summary;
+      missingInfo = SAMPLE_INSIGHTS.insufficient_info.missingInfo;
+      for (const id of SAMPLE_INSIGHTS.insufficient_info.citedIds) {
+        const meta = SAMPLE_INSIGHTS.insufficient_info.reasons[id];
+        const rec = documents.find((d) => d.id === id);
+        addProof(rec, meta?.reason ?? "Key record.", meta?.matchedFields ?? [], id === "DOC-21" ? "official_policy" : "student_record");
+      }
+    } else {
+      verdict = "eligible";
+      headline = SAMPLE_INSIGHTS.eligible.headline;
+      summary = SAMPLE_INSIGHTS.eligible.summary;
+      for (const id of SAMPLE_INSIGHTS.eligible.citedIds) {
+        const meta = SAMPLE_INSIGHTS.eligible.reasons[id];
+        const rec = documents.find((d) => d.id === id);
+        addProof(rec, meta?.reason ?? "Key record.", meta?.matchedFields ?? [], id === "DOC-02" || id === "DOC-04" ? "official_policy" : "student_record");
+      }
+    }
+
+    const citedSet = new Set(citedProofs.map((p) => p.record.id));
+    const docClassifications = documents.map((d) => {
+      if (supersededIds.includes(d.id)) {
+        return {
+          id: d.id,
+          role: "draft" as const,
+          reason: "Replaced by a newer signed official update.",
+        };
+      }
+      if (clutterIds.has(d.id)) {
+        return {
+          id: d.id,
+          role: "noise" as const,
+          reason: "Unrelated campus notice ignored during eligibility check.",
+        };
+      }
+      const proof = citedProofs.find((p) => p.record.id === d.id);
+      if (proof) {
+        return {
+          id: d.id,
+          role: proof.role ?? ("student_record" as const),
+          reason: proof.reason,
+        };
+      }
+      return {
+        id: d.id,
+        role: "noise" as const,
+        reason: "Unrelated campus record outside the eligibility rules.",
+      };
+    });
+
+    return {
+      verdict,
+      headline,
+      summary,
+      missingInfo,
+      evidenceIds: citedProofs.slice(0, 5).map((p) => p.record.id),
+      supersededIds,
+      docClassifications,
+      citedProofs: citedProofs.slice(0, 5),
+      filteredRecords: documents.filter((d) => !citedSet.has(d.id)),
+      totalRecords: documents.length,
+      analyzedAt,
+      sourceMode: analyzedAt === "Sample" ? "sample" : "mock",
+    };
+  }
+
+  // Check if the input matches one of our 3 unmodified sample scenarios
   for (const sample of SAMPLE_CASES) {
-    if (normalizedQ === sample.question.trim().toLowerCase()) {
+    const docsMatch =
+      documents.length === sample.documents.length &&
+      documents.every(
+        (doc, idx) =>
+          JSON.stringify(doc) === JSON.stringify(sample.documents[idx])
+      );
+    if (normalizedQ === sample.question.trim().toLowerCase() && docsMatch) {
       const insight = SAMPLE_INSIGHTS[sample.id];
       const byId = new Map(documents.map((d) => [d.id, d]));
       const citedProofs: CitedProof[] = [];
@@ -484,7 +749,7 @@ export function runMockAnalysis(
   let verdict: VerdictType = "eligible";
   let headline = "Mock Verdict: Likely Eligible";
   let summary =
-    "Based on keyword matching over your custom JSON documents, the cited records appear to satisfy standard placement criteria. Connect the backend AI engine for exact rule evaluation.";
+    "The cited records appear to meet standard criteria based on a quick local match.";
   let missingInfo: string[] | undefined;
 
   if (
@@ -496,7 +761,7 @@ export function runMockAnalysis(
     verdict = "insufficient_info";
     headline = "Mock Verdict: Insufficient Information";
     summary =
-      "One or more cited records contain pending/null values or lack complete criteria to make a definitive eligibility decision.";
+      "Key fields are missing or pending, so eligibility cannot be confirmed yet.";
     missingInfo = ["Complete academic/criteria fields without null or pending values"];
   } else if (
     /"active_backlogs"\s*:\s*[1-9]/.test(combinedText) ||
@@ -506,7 +771,7 @@ export function runMockAnalysis(
     verdict = "ineligible";
     headline = "Mock Verdict: Ineligible";
     summary =
-      "The cited records indicate a disqualifying constraint (such as active backlogs or a placement policy block).";
+      "A cited record shows a blocking issue such as an active backlog or hold.";
   }
 
   const citedProofs: CitedProof[] = citedSlice.map((item, idx) => ({

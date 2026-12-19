@@ -55,7 +55,7 @@ export function ScrollReveal({
     return (
       <div ref={ref} className={`overflow-hidden ${className}`}>
         <div
-          className="will-change-transform"
+          className="cw-scroll-reveal will-change-transform"
           style={{
             opacity: visible ? 1 : 0,
             transform: visible
@@ -78,7 +78,7 @@ export function ScrollReveal({
   return (
     <div
       ref={ref}
-      className={`will-change-transform ${className}`}
+      className={`cw-scroll-reveal will-change-transform ${className}`}
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translate3d(0, 0, 0) scale(1)" : hiddenTransform,
