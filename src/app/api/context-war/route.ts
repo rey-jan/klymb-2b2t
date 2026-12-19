@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { solveContextWarFast } from "@/lib/solver";
+import {
+  isSolverTimeoutError,
+  solveContextWarFastWithMeta,
+} from "@/lib/solver";
 import { validateContextWarInput } from "@/lib/validate";
 
 export const maxDuration = 60;
@@ -21,17 +24,32 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await solveContextWarFast(validation.data);
+    const { result, meta } = await solveContextWarFastWithMeta(validation.data);
+    const headers: Record<string, string> = {
+      "x-cw-ms": String(meta.ms),
+      "x-cw-attempts": String(meta.attempts),
+    };
+    if (meta.model) {
+      headers["x-cw-model"] = meta.model;
+    }
     return NextResponse.json(
       {
         decision: result.decision,
         evidence: result.evidence,
       },
-      { status: 200 }
+      { status: 200, headers }
     );
   } catch (err) {
+    const timedOut = isSolverTimeoutError(err);
     const message =
-      err instanceof Error ? err.message : "Internal server error.";
-    return NextResponse.json({ error: message }, { status: 500 });
+      err instanceof Error
+        ? err.message
+        : timedOut
+          ? "Request timed out while adjudicating."
+          : "Internal server error.";
+    return NextResponse.json(
+      { error: message },
+      { status: timedOut ? 504 : 500 }
+    );
   }
 }

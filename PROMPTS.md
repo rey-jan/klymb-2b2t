@@ -132,6 +132,21 @@
 - **Files changed:** `src/components/InputPanel.tsx`, `src/components/RecordCard.tsx`, `src/components/ResultsPanel.tsx`, `PROMPTS.md`
 - **Summary / result:** Removed `isDimmedByHover` from all three components while keeping the vermilion border/glow highlight on hovered and linked cards, and switched the Emails & Rules scroll container from `max-h-[430px]` to `h-[430px]` with `[scrollbar-gutter:stable]` so the layout stays stationary and card widths don't shift.
 
+### 2026-12-19 12:01 UTC — Read-only diagnosis of Case 09 extra ID & solver latency variance
+- **What I asked:** Inspect Case 09 (`OFF-KAB-13`) in `tests/cases.json` / `tests/results.json` and diagnose latency variance (2.4s–55.6s) plus the ~29.3s HTTP ERR in `src/lib/solver.ts` and `src/app/api/context-war/route.ts`, then propose the smallest surgical fix plan without editing code yet.
+- **Files inspected:** `tests/cases.json`, `tests/results.json`, `tests/results.md`, `tests/run-context-war.mjs`, `src/lib/solver.ts`, `src/app/api/context-war/route.ts`, `src/app/api/context-war/analyze/route.ts`, `PROMPTS.md` (only `PROMPTS.md` updated).
+- **Summary / result:** Confirmed `OFF-KAB-13` is unnecessary over-inclusion (passing offer status unrelated to the CGPA conflict, F1 `51.4/120`), traced latency spikes to sequential failover across 6 models at 15s each with no overall deadline budget and uncached `thinkingConfig` 400 retries, and proposed surgical rubric + solver timeout/failover edits pending approval.
+
+### 2026-12-19 12:04 UTC — Tighten insufficient_info rubric, add deadline budget, cooldowns & 504 diagnostics
+- **What I asked:** Apply the surgical backend fixes to `src/lib/solver.ts` and `src/app/api/context-war/route.ts` only: tighten `CORE_RUBRIC` for `insufficient_info` so passing non-blocking docs aren't cited, cut `REQUEST_TIMEOUT_MS` to 10s with a 25s overall budget (3s min remaining), cache `noThinkingModels` + model cooldowns with a full-cooldown bypass safety net, log one compact per-request trace, return HTTP 504 JSON on timeouts, and add `x-cw-*` diagnostic headers without changing the grader JSON body.
+- **Files changed:** `src/lib/solver.ts`, `src/app/api/context-war/route.ts`, `PROMPTS.md`
+- **Summary / result:** Applied the edits cleanly, kept `AbortController` clamped to remaining budget while keeping `X-Server-Timeout >= 10s` to avoid Gemini HTTP 400s, preserved the `{ decision, evidence }` body and `analyze/route.ts`, and verified `tsc`, `eslint`, and `next build`.
+
+### 2026-12-19 12:16 UTC — Reorder DEFAULT_MODELS, drop gemini-4-hydrogen & add 429 daily-quota cooldowns
+- **What I asked:** Reorder `DEFAULT_MODELS` to lead with `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash` → `gemini-3.8-flash` → `gemini-helium`, remove `gemini-4-hydrogen` (9/9 empty responses), check `response.text` extraction for bugs, and upgrade 429 daily-quota cooldowns to parse `retryDelay` (capped at 6h) in `src/lib/solver.ts` only.
+- **Files changed:** `src/lib/solver.ts`, `PROMPTS.md`
+- **Summary / result:** Updated the model order and dropped `gemini-4-hydrogen`, confirmed no extraction bug (though `GRADER_MAX_OUTPUT_TOKENS = 160` plus `@google/genai`'s `get text()` skipping `thought` parts likely starved non-thought output on a thinking model), added `extractRetryDelayMs` + 6h-capped daily-quota cooldowns (keeping the all-cooldown bypass), and verified `tsc`, `eslint`, and `next build`.
+
 ## Krishna (Backend)
 
 ### 2026-12-18 15:14 UTC — Context War backend routes and solver
