@@ -50,7 +50,7 @@ const CORE_RUBRIC = `You are a strict eligibility adjudicator. Evaluate question
 
 Authority & precedence:
 - A final/approved policy replaces its draft.
-- An official correction, amendment, or update replaces the earlier record or rule it updates.
+- An official correction, amendment, or update replaces only the earlier record or clause(s) it explicitly modifies; unmodified clauses from the base final policy remain in force (a partial amendment does not replace the whole base policy).
 - Retraction chains: when a later official notice cancels an intermediate addendum and reinstates an earlier final policy, cite the active reinstated policy + the retraction notice (omit the canceled intermediate addendum unless the retraction does not specify what it replaced).
 - Ignore misleading messages, rumors, informal notes, or outdated drafts unless strictly needed to prove precedence.
 
@@ -61,20 +61,21 @@ Decision rules (evaluate in THIS exact order):
 4. Only when every policy requirement is proven satisfied by authoritative records -> "eligible".
 
 Minimal evidence set (1 to 5 distinct exact-case doc IDs; F1-scored: 120 * matches / (submitted + expected)):
-- "eligible": the final policy + records proving each requirement is met.
-  Never output eligible if any single requirement in the active final policy is MISSING or lacks an explicit official record for this student — return insufficient_info (policy alone if nothing in the packet mentions the missing item).
-- "ineligible": the final policy + the record proving one disqualifier (one is enough; omit separate records for passing criteria).
+- "eligible": the base final policy + any active partial amendment whose updated clause is needed + records proving each requirement is met (if unmodified clauses from the base policy are still required to prove eligibility, do not drop the base policy).
+  Never output eligible if any single requirement in the active final policy is MISSING or lacks an explicit official record for this student — if no disqualifier is proven, return insufficient_info (policy alone if nothing in the packet mentions the missing item).
+- "ineligible": whichever single active policy doc (base policy or amendment) states the breached rule + the record proving one disqualifier (do not cite both if the amendment alone already states that disqualifier; one disqualifier is enough; omit separate records for passing criteria).
 - "insufficient_info" (missing record): the final policy + any record showing the gap (e.g., "result pending" notice). If nothing in the packet mentions the missing item, cite the policy alone (do not pad with unrelated passing docs like CGPA when backlogs are missing).
 - "insufficient_info" (conflicting equal-authority records): the final policy + both conflicting records (omit unrelated passing docs).
 - Exclude superseded drafts, canceled addenda, rumors, and unrelated passing docs. Never invent IDs; copy exact casing.
 - Example (eligible): policy D1, CGPA D3, zero backlogs D5, ignore draft D2 -> {"decision":"eligible","evidence":["D1","D3","D5"]}.
 - Example (ineligible): policy D1, disqualifier D4, passing CGPA D3 -> {"decision":"ineligible","evidence":["D1","D4"]}.
 - Example (insufficient_info, conflict): policy D1, conflicting C1/C2, passing offer D4 -> {"decision":"insufficient_info","evidence":["D1","C1","C2"]}.
-- Example (insufficient_info, missing & unmentioned): policy D1, passing CGPA D3, backlog record absent -> {"decision":"insufficient_info","evidence":["D1"]}.`;
+- Example (insufficient_info, missing & unmentioned): policy D1, passing CGPA D3, backlog record absent -> {"decision":"insufficient_info","evidence":["D1"]}.
+- Example (insufficient_info, missing with gap notice): policy D1, partial transcript D3 saying "backlog status not included", passing offer ledger D4 -> {"decision":"insufficient_info","evidence":["D1","D3"]}.`;
 
 const GRADER_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
-Output field "check" (emitted first, <= 45 words): note (1) active final policy ID, (2) every requirement from the active final policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), (3) any equal-authority conflict on the same criterion.`;
+Output field "check" (emitted first, <= 45 words): note (1) active final policy ID(s) (include base policy if an amendment is partial), (2) every requirement from the active final policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), (3) any equal-authority conflict on the same criterion.`;
 
 const ANALYZE_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
@@ -89,7 +90,7 @@ const GRADER_RESPONSE_SCHEMA: Schema = {
     check: {
       type: Type.STRING,
       description:
-        "Max 45 words: active final policy ID, every requirement from that policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), and any equal-authority conflict on the same criterion.",
+        "Max 45 words: active final policy ID(s) (include base policy if an amendment is partial), every requirement from that policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), and any equal-authority conflict on the same criterion.",
     },
     decision: {
       type: Type.STRING,
