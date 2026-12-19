@@ -1,0 +1,60 @@
+{
+  "endpoint": "https://klymb-2b2t.vercel.app/api/context-war",
+  "timestamp": "2026-12-19T11:53:04.877Z",
+  "summary": {
+    "total": 1,
+    "exactPass": 0,
+    "decisionPass": 1,
+    "idsPass": 1,
+    "avgLatencyMs": 8937,
+    "avgF1OutOf120": 51.4
+  },
+  "results": [
+    {
+      "name": "09-equal-authority-conflict-cgpa",
+      "category": "authority_conflict",
+      "notes": "Same-date, equal-authority Registrar vs CoE verified CGPA notices directly contradict (7.68 vs 7.39) across 7.50 cutoff.",
+      "docCount": 26,
+      "latencyMs": 8937,
+      "expectedDecision": "insufficient_info",
+      "expectedIds": [
+        "POL-STR-01",
+        "REG-KAB-08",
+        "COE-KAB-19"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "insufficient_info",
+      "returnedIds": [
+        "POL-STR-01",
+        "REG-KAB-08",
+        "COE-KAB-19",
+        "OFF-KAB-13"
+      ],
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [
+        "OFF-KAB-13"
+      ],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score120": 51.4,
+      "decisionOk": true,
+      "passed": false,
+      "error": null,
+      "rawBody": {
+        "decision": "insufficient_info",
+        "evidence": [
+          "POL-STR-01",
+          "REG-KAB-08",
+          "COE-KAB-19",
+          "OFF-KAB-13"
+        ]
+      }
+    }
+  ]
+}
