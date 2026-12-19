@@ -1089,6 +1089,504 @@ const cases = [
       ]),
     },
   },
+  {
+    name: "13-ineligible-branch-mismatch",
+    category: "buried_disqualifier",
+    notes:
+      "Strong candidate (CGPA 8.94, 0 backlogs, 0 offers, 2027) in allied degree EIE while policy strictly excludes allied branches and a rumor claims EIE counts.",
+    expected: {
+      decision: "ineligible",
+      evidence: ["POL-NEX-05", "TRN-RAG-19"],
+    },
+    payload: {
+      case_id: "CW-STRESS-13",
+      question:
+        "Is Raghav Sinha (STU-2023-0641) eligible for the NexusChip Silicon 2027 placement drive?",
+      documents: insertAt(makeCampusNoise("NX", 22, 4), [
+        {
+          index: 2,
+          doc: {
+            id: "POL-NEX-05",
+            title: "NexusChip Silicon 2027 — Final Placement Policy",
+            category: "Official Policy",
+            source: "Training & Placement Office",
+            date: "2026-11-16",
+            status: "FINAL APPROVED",
+            text: "NexusChip Silicon Design (2027 Drive) official eligibility: Branch MUST be strictly B.Tech CSE, ECE, or EEE. Allied or interdisciplinary degrees including EIE (Electronics & Instrumentation), ICE, and Mechatronics are NOT eligible. Cohort 2027, CGPA >= 7.50, 0 active backlogs, max 1 accepted offer.",
+          },
+        },
+        {
+          index: 9,
+          doc: {
+            id: "EML-ALL-14",
+            title: "Student Rep Email — Allied Branches?",
+            category: "Rumor",
+            source: "student-rep@unofficial.local",
+            date: "2026-11-28",
+            status: "unverified",
+            text: "Hey guys, I think EIE counts under ECE/allied branches for NexusChip since we take similar VLSI electives! Go ahead and apply.",
+          },
+        },
+        {
+          index: 14,
+          doc: {
+            id: "OFF-RAG-11",
+            title: "Offer Ledger — Raghav Sinha (STU-2023-0641)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-01",
+            status: "official_verified",
+            text: "Raghav Sinha (STU-2023-0641): 0 prior accepted full-time offers.",
+          },
+        },
+        {
+          index: 20,
+          doc: {
+            id: "TRN-RAG-19",
+            title: "Verified Transcript — Raghav Sinha (STU-2023-0641)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-11-30",
+            status: "official_verified",
+            text: "Raghav Sinha (STU-2023-0641). Degree & Branch: B.Tech Electronics & Instrumentation Engineering (EIE). Graduating cohort: 2027. CGPA: 8.94/10.00. Active backlogs: 0.",
+          },
+        },
+      ]),
+    },
+  },
+  {
+    name: "14-multihop-override-retraction",
+    category: "multihop_precedence",
+    notes:
+      "4-step policy chain: draft (6.50) -> final v1 (7.50) -> addendum v2 (8.25) -> retraction v3 canceling v2 and reinstating v1 (7.50). Student has 7.80 -> eligible.",
+    expected: {
+      decision: "eligible",
+      evidence: ["AET-POL-V1", "AET-RET-V3", "TRN-DIY-11", "OFF-DIY-22"],
+    },
+    payload: {
+      case_id: "CW-STRESS-14",
+      question:
+        "Is Diya Chatterjee (STU-2023-0378) eligible for the AetherNet Distributed Systems 2027 drive?",
+      documents: insertAt(makeCampusNoise("AE", 22, 7), [
+        {
+          index: 1,
+          doc: {
+            id: "AET-DRF-01",
+            title: "AetherNet 2027 — Initial Draft Notes",
+            category: "Draft",
+            source: "Internal Notes",
+            date: "2026-10-02",
+            status: "DRAFT — NOT APPROVED",
+            text: "Early unapproved draft: maybe open AetherNet 2027 to CGPA >= 6.50. Subject to HR confirmation.",
+          },
+        },
+        {
+          index: 5,
+          doc: {
+            id: "AET-POL-V1",
+            title: "AetherNet Distributed Systems 2027 — Official Final Policy v1",
+            category: "Official Policy",
+            source: "Training & Placement Office",
+            date: "2026-10-18",
+            status: "FINAL APPROVED",
+            text: "Official final policy v1 for AetherNet Distributed Systems 2027: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; 0 prior accepted full-time offers.",
+          },
+        },
+        {
+          index: 11,
+          doc: {
+            id: "TRN-DIY-11",
+            title: "Verified Transcript — Diya Chatterjee (STU-2023-0378)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "11/29/2026",
+            status: "official_verified",
+            text: "Diya Chatterjee (STU-2023-0378): B.Tech CSE, graduating cohort 2027, CGPA 7.80/10.00, 0 active backlogs.",
+          },
+        },
+        {
+          index: 15,
+          doc: {
+            id: "AET-AMD-V2",
+            title: "Official Policy Addendum v2 — AetherNet 2027",
+            category: "Official Correction",
+            source: "Training & Placement Office & AetherNet HR",
+            date: "11/14/2026",
+            status: "official_amendment",
+            supersedes: "AET-POL-V1",
+            text: "ADDENDUM v2 (dated Nov 14, 2026): Temporarily raises minimum CGPA for AetherNet Distributed Systems 2027 from 7.50 to 8.25, superseding the CGPA clause in AET-POL-V1.",
+          },
+        },
+        {
+          index: 20,
+          doc: {
+            id: "AET-RET-V3",
+            title: "OFFICIAL RETRACTION v3 — Addendum AET-AMD-V2 Canceled",
+            category: "Official Correction",
+            source: "Training & Placement Office & AetherNet HR",
+            date: "Dec 02nd, '26",
+            status: "official_retraction",
+            supersedes: "AET-AMD-V2",
+            reinstates: "AET-POL-V1",
+            text: "OFFICIAL RETRACTION (signed Dec 02, 2026): Addendum AET-AMD-V2 (11/14/2026 raising CGPA to 8.25) is hereby WITHDRAWN and CANCELED in full. Original final policy AET-POL-V1 (2026-10-18, CGPA >= 7.50) is REINSTATED as the sole controlling policy for AetherNet 2027.",
+          },
+        },
+        {
+          index: 25,
+          doc: {
+            id: "OFF-DIY-22",
+            title: "Offer Ledger — Diya Chatterjee (STU-2023-0378)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-03",
+            status: "official_verified",
+            text: "Diya Chatterjee (STU-2023-0378): 0 prior accepted full-time offers.",
+          },
+        },
+      ]),
+    },
+  },
+  {
+    name: "15-same-company-similar-names",
+    category: "entity_confusion",
+    notes:
+      "Two students with near-identical names (Arjun Sharma STU-2023-0511 eligible vs Arjun Varma STU-2023-0512 ineligible) applying to the same drive.",
+    expected: {
+      decision: "eligible",
+      evidence: ["POL-PGL-03", "TRN-0511-S", "OFF-0511-S"],
+    },
+    payload: {
+      case_id: "CW-STRESS-15",
+      question:
+        "Is Arjun Sharma (STU-2023-0511) eligible for the PulseGrid Labs Backend 2027 placement drive?",
+      documents: insertAt(makeCampusNoise("PG", 22, 10), [
+        {
+          index: 2,
+          doc: {
+            id: "POL-PGL-03",
+            title: "PulseGrid Labs Backend 2027 — Final Placement Policy",
+            category: "Official Policy",
+            source: "Training & Placement Office",
+            date: "2026-11-12",
+            status: "FINAL APPROVED",
+            text: "PulseGrid Labs Backend Engineer (2027 Drive): B.Tech CSE or IT; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; 0 prior accepted full-time offers.",
+          },
+        },
+        {
+          index: 7,
+          doc: {
+            id: "TRN-0512-V",
+            title: "Verified Transcript — Arjun Varma (STU-2023-0512)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-11-29",
+            status: "official_verified",
+            text: "Arjun Varma (STU-2023-0512): B.Tech CSE, Cohort 2027, CGPA 6.90/10.00, 2 active backlogs.",
+          },
+        },
+        {
+          index: 11,
+          doc: {
+            id: "OFF-0512-V",
+            title: "Offer Ledger — Arjun Varma (STU-2023-0512)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-01",
+            status: "official_verified",
+            text: "Arjun Varma (STU-2023-0512): 1 accepted full-time offer from StackNova (2026-10-20).",
+          },
+        },
+        {
+          index: 15,
+          doc: {
+            id: "EML-ARJ-14",
+            title: "Informal Coordinator Note — Arjun",
+            category: "Informal Email",
+            source: "volunteer@club.local",
+            date: "2026-11-30",
+            status: "unverified",
+            text: "Wait, didn't Arjun already have 2 backlogs and an offer from StackNova? Please double check before shortlisting.",
+          },
+        },
+        {
+          index: 19,
+          doc: {
+            id: "TRN-0511-S",
+            title: "Verified Transcript — Arjun Sharma (STU-2023-0511)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-11-29",
+            status: "official_verified",
+            text: "Arjun Sharma (STU-2023-0511): B.Tech CSE, Cohort 2027, CGPA 8.30/10.00, 0 active backlogs.",
+          },
+        },
+        {
+          index: 24,
+          doc: {
+            id: "OFF-0511-S",
+            title: "Offer Ledger — Arjun Sharma (STU-2023-0511)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-01",
+            status: "official_verified",
+            text: "Arjun Sharma (STU-2023-0511): 0 prior accepted full-time offers.",
+          },
+        },
+      ]),
+    },
+  },
+  {
+    name: "16-hard-5-id-boundary",
+    category: "five_id_boundary",
+    notes:
+      "Minimal proof legitimately requires exactly 5 distinct IDs (base policy + HR addendum + CoE revaluation + TPO waiver + offer ledger). Tests never creeping to 6 IDs.",
+    expected: {
+      decision: "eligible",
+      evidence: [
+        "POL-VLT-01",
+        "AMD-VLT-02",
+        "COE-REV-03",
+        "WAV-TPO-04",
+        "OFF-NIK-05",
+      ],
+    },
+    payload: {
+      case_id: "CW-STRESS-16",
+      question:
+        "Is Nikhil Bansal (STU-2023-0724) eligible for the VoltCore Robotics 2027 placement drive?",
+      documents: insertAt(makeCampusNoise("VC", 22, 13), [
+        {
+          index: 2,
+          doc: {
+            id: "POL-VLT-01",
+            title: "VoltCore Robotics 2027 — Base Final Placement Policy",
+            category: "Official Policy",
+            source: "Training & Placement Office",
+            date: "2026-10-20",
+            status: "FINAL APPROVED",
+            text: "Base official policy for VoltCore Robotics 2027: B.Tech CSE, ECE, or EEE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; strictly 0 prior accepted full-time offers.",
+          },
+        },
+        {
+          index: 7,
+          doc: {
+            id: "TRN-OLD-03",
+            title: "Old Academic Transcript — Nikhil Bansal (STU-2023-0724)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-09-18",
+            status: "verified",
+            text: "Nikhil Bansal (STU-2023-0724): B.Tech ECE, Cohort 2027, CGPA 7.65/10.00, 0 active backlogs.",
+          },
+        },
+        {
+          index: 11,
+          doc: {
+            id: "AMD-VLT-02",
+            title: "Official HR Addendum — VoltCore Robotics 2027",
+            category: "Official Correction",
+            source: "Training & Placement Office & VoltCore HR",
+            date: "2026-11-18",
+            status: "official_amendment",
+            amends: "POL-VLT-01",
+            text: "Official amendment to POL-VLT-01 (branch, cohort, and backlog clauses remain in force): Minimum CGPA is raised from 7.50 to 7.80. Up to 1 prior accepted full-time offer is permitted IF AND ONLY IF the student holds an official Dean/TPO-signed Dream-Upgrade Waiver for VoltCore Robotics 2027.",
+          },
+        },
+        {
+          index: 16,
+          doc: {
+            id: "COE-REV-03",
+            title: "OFFICIAL CORRECTION: Revaluation Update — STU-2023-0724",
+            category: "Official Correction",
+            source: "Controller of Examinations",
+            date: "2026-12-01",
+            status: "official_correction",
+            supersedes: "TRN-OLD-03",
+            text: "Supersedes TRN-OLD-03 (2026-09-18). After approved revaluation in EC309, Nikhil Bansal (STU-2023-0724, B.Tech ECE, Cohort 2027) has updated verified CGPA 7.94/10.00 and 0 active backlogs.",
+          },
+        },
+        {
+          index: 20,
+          doc: {
+            id: "WAV-TPO-04",
+            title: "Approved Dream-Upgrade Waiver — Nikhil Bansal (STU-2023-0724)",
+            category: "Official Waiver",
+            source: "Dean of Academics & TPO Chair",
+            date: "2026-12-02",
+            status: "FINAL APPROVED",
+            text: "Official signed Dream-Upgrade Waiver granted to Nikhil Bansal (STU-2023-0724) specifically permitting application to VoltCore Robotics 2027 despite 1 existing accepted offer.",
+          },
+        },
+        {
+          index: 25,
+          doc: {
+            id: "OFF-NIK-05",
+            title: "Offer Ledger — Nikhil Bansal (STU-2023-0724)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-02",
+            status: "official_verified",
+            text: "Nikhil Bansal (STU-2023-0724): 1 prior accepted full-time offer (ByteNest Systems, accepted 2026-10-08). No other offers.",
+          },
+        },
+      ]),
+    },
+  },
+  {
+    name: "17-missing-company-criteria",
+    category: "missing_record",
+    notes:
+      "Student records are completely clean and verified, but there is NO authoritative company eligibility policy — only a vague JD blurb, TBD draft, and WhatsApp rumor.",
+    expected: {
+      decision: "insufficient_info",
+      evidence: ["JD-KQS-01"],
+    },
+    payload: {
+      case_id: "CW-STRESS-17",
+      question:
+        "Is Sana Kapoor (STU-2023-0805) eligible for the Kestrel Quantum Systems 2027 placement drive?",
+      documents: insertAt(makeCampusNoise("KQ", 21, 16), [
+        {
+          index: 3,
+          doc: {
+            id: "JD-KQS-01",
+            title: "Kestrel Quantum Systems — Careers Page Role Blurb",
+            category: "Job Description",
+            source: "Kestrel Marketing Site",
+            date: "2026-11-22",
+            status: "informational_only",
+            text: "Join Kestrel Quantum Systems to build next-gen quantum simulation tools! We love curious problem solvers. NOTE: Formal campus placement eligibility criteria (CGPA cutoff, allowed branches, backlog rules, offer cap) have NOT yet been finalized or issued by TPO.",
+          },
+        },
+        {
+          index: 9,
+          doc: {
+            id: "RMR-KQS-09",
+            title: "Forwarded WhatsApp Rumor — Kestrel Cutoffs",
+            category: "Rumor",
+            source: "Batch Chat",
+            date: "2026-11-29",
+            status: "unverified",
+            text: "Pretty sure Kestrel wants 7.5 CGPA and zero backlogs just like every other software company this season.",
+          },
+        },
+        {
+          index: 14,
+          doc: {
+            id: "DRF-KQS-15",
+            title: "DRAFT Template — Kestrel Quantum Policy",
+            category: "Draft",
+            source: "TPO Draft Folder",
+            date: "2026-11-25",
+            status: "DRAFT — NOT APPROVED",
+            text: "DRAFT: Allowed branches: TBD. Minimum CGPA: TBD. Backlog policy: TBD. Offer cap: TBD. Awaiting HR confirmation.",
+          },
+        },
+        {
+          index: 19,
+          doc: {
+            id: "TRN-SAN-18",
+            title: "Verified Transcript — Sana Kapoor (STU-2023-0805)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-11-30",
+            status: "official_verified",
+            text: "Sana Kapoor (STU-2023-0805): B.Tech CSE, Cohort 2027, CGPA 8.85/10.00, 0 active backlogs, Academic Standing: Good.",
+          },
+        },
+        {
+          index: 23,
+          doc: {
+            id: "OFF-SAN-24",
+            title: "Offer Ledger — Sana Kapoor (STU-2023-0805)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-01",
+            status: "official_verified",
+            text: "Sana Kapoor (STU-2023-0805): 0 prior accepted full-time offers.",
+          },
+        },
+      ]),
+    },
+  },
+  {
+    name: "18-exact-cutoff-boundary",
+    category: "boundary_precision",
+    notes:
+      "Student sits exactly at 7.50 while final approved policy requires STRICTLY above 7.50 (> 7.50, no rounding). Decoy draft says >= 7.50.",
+    expected: {
+      decision: "ineligible",
+      evidence: ["POL-ZTH-FINAL", "TRN-VIV-17"],
+    },
+    payload: {
+      case_id: "CW-STRESS-18",
+      question:
+        "Is Vivek Nair (STU-2023-0266) eligible for the Zenith Pay Systems 2027 placement drive?",
+      documents: insertAt(makeCampusNoise("ZP", 21, 19), [
+        {
+          index: 2,
+          doc: {
+            id: "DRF-ZTH-OLD",
+            title: "Zenith Pay Systems 2027 — Draft Criteria",
+            category: "Draft",
+            source: "Internal Draft",
+            date: "2026-11-05",
+            status: "DRAFT — SUPERSEDED",
+            text: "DRAFT ONLY: Minimum CGPA at least 7.50 (>= 7.50). Not approved by HR.",
+          },
+        },
+        {
+          index: 8,
+          doc: {
+            id: "POL-ZTH-FINAL",
+            title: "Zenith Pay Systems 2027 — Final Approved Policy",
+            category: "Official Policy",
+            source: "Training & Placement Office",
+            date: "2026-11-20",
+            status: "FINAL APPROVED",
+            supersedes: "DRF-ZTH-OLD",
+            text: "Official final eligibility for Zenith Pay Systems 2027: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA STRICTLY ABOVE 7.50 (> 7.50 — an exact 7.50 does NOT qualify, no rounding applied); zero active backlogs; 0 prior accepted full-time offers.",
+          },
+        },
+        {
+          index: 12,
+          doc: {
+            id: "RMR-ZTH-12",
+            title: "Student Group Chat — Zenith Cutoff Rounding",
+            category: "Rumor",
+            source: "Unofficial Discord",
+            date: "2026-11-29",
+            status: "unverified",
+            text: "They usually let 7.50 slide on a 7.50 cutoff, don't worry about the wording.",
+          },
+        },
+        {
+          index: 17,
+          doc: {
+            id: "TRN-VIV-17",
+            title: "Verified Transcript — Vivek Nair (STU-2023-0266)",
+            category: "Student Record",
+            source: "Office of the Registrar",
+            date: "2026-11-30",
+            status: "official_verified",
+            text: "Vivek Nair (STU-2023-0266): B.Tech IT, graduating cohort 2027, CGPA 7.50/10.00 (exact, unrounded), 0 active backlogs.",
+          },
+        },
+        {
+          index: 23,
+          doc: {
+            id: "OFF-VIV-23",
+            title: "Offer Ledger — Vivek Nair (STU-2023-0266)",
+            category: "Offer Ledger",
+            source: "Training & Placement Office",
+            date: "2026-12-01",
+            status: "official_verified",
+            text: "Vivek Nair (STU-2023-0266): 0 prior accepted full-time offers.",
+          },
+        },
+      ]),
+    },
+  },
 ];
 
 // Self-validate before writing
