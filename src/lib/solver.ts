@@ -58,13 +58,16 @@ Decision rules (pick exactly one):
 - "insufficient_info": Otherwise, if any required fact is missing, only in a draft/rumor, or two records of equal authority conflict.
 - "eligible": Only when every policy requirement is proven satisfied by authoritative records.
 
-Minimal evidence set (F1-scored: 120 * matches / (submitted + expected)):
-- Cite the smallest set of 1 to 5 distinct doc IDs from docs that strictly proves the decision.
-- Extra unrelated, superseded, or redundant IDs hurt the score, and missing a required proof ID hurts it too.
-- For "insufficient_info", cite only the policy doc plus the missing/partial or conflicting docs blocking the verdict.
-- Do not include separate records for criteria that already pass (e.g., an offer ledger when CGPA conflicts or backlog data is missing).
+Minimal evidence set (1 to 5 distinct exact-case doc IDs; F1-scored: 120 * matches / (submitted + expected)):
+- "eligible": the final policy + records proving each requirement is met.
+- "ineligible": the final policy + the record proving one disqualifier (one is enough; omit separate records for passing criteria).
+- "insufficient_info" (missing record): the final policy + any record showing the gap (e.g., "result pending" notice). If nothing in the packet mentions the missing item, cite the policy alone (do not pad with unrelated passing docs like CGPA when backlogs are missing).
+- "insufficient_info" (conflicting equal-authority records): the final policy + both conflicting records (omit unrelated passing docs).
+- Exclude superseded drafts, rumors, and unrelated passing docs. Never invent IDs; copy exact casing.
 - Example (eligible): policy D1, CGPA D3, zero backlogs D5, ignore draft D2 -> {"decision":"eligible","evidence":["D1","D3","D5"]}.
-- Example (insufficient_info): policy D1, conflicting C1/C2, passing offer D4 -> {"decision":"insufficient_info","evidence":["D1","C1","C2"]}.`;
+- Example (ineligible): policy D1, disqualifier D4, passing CGPA D3 -> {"decision":"ineligible","evidence":["D1","D4"]}.
+- Example (insufficient_info, conflict): policy D1, conflicting C1/C2, passing offer D4 -> {"decision":"insufficient_info","evidence":["D1","C1","C2"]}.
+- Example (insufficient_info, missing & unmentioned): policy D1, passing CGPA D3, backlog record absent -> {"decision":"insufficient_info","evidence":["D1"]}.`;
 
 const ANALYZE_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
@@ -355,18 +358,23 @@ function extractRetryDelayMs(message: string): number | undefined {
   return Math.ceil(seconds * 1_000);
 }
 
-function recordModelFailure(model: string, error: unknown, now: number): void {
+function recordModelFailure(model: string, error: unknown, now: number): string | undefined {
   if (isModelNotFoundError(error)) {
     modelCooldownUntil.set(model, now + MODEL_NOT_FOUND_COOLDOWN_MS);
-    return;
+    return "cooldown_404_60m";
   }
   const status = getErrorStatus(error);
   if (status === 429) {
     const message = getErrorMessageText(error);
     const retryDelayMs = extractRetryDelayMs(message);
+    const isPerMinuteQuota = /PerMinute|per\s+minute|\bRPM\b|\bTPM\b/i.test(
+      message
+    );
     const isDailyQuota =
-      /PerDay/i.test(message) ||
-      (/RESOURCE_EXHAUSTED/i.test(message) && retryDelayMs !== undefined);
+      !isPerMinuteQuota &&
+      (/PerDay|per\s+day|\bRPD\b/i.test(message) ||
+        (retryDelayMs !== undefined && retryDelayMs > 120_000));
+
     if (isDailyQuota) {
       const cooldownMs =
         retryDelayMs !== undefined
@@ -376,17 +384,24 @@ function recordModelFailure(model: string, error: unknown, now: number): void {
             )
           : MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS;
       modelCooldownUntil.set(model, now + cooldownMs);
-      return;
+      return `cooldown_429_per_day_${Math.round(cooldownMs / 1000)}s`;
     }
-    modelCooldownUntil.set(model, now + MODEL_TRANSIENT_COOLDOWN_MS);
-    return;
+
+    const perMinuteCooldownMs =
+      retryDelayMs !== undefined
+        ? Math.min(120_000, Math.max(15_000, retryDelayMs))
+        : MODEL_TRANSIENT_COOLDOWN_MS;
+    modelCooldownUntil.set(model, now + perMinuteCooldownMs);
+    return `cooldown_429_per_min_${Math.round(perMinuteCooldownMs / 1000)}s`;
   }
   if (
     isSolverTimeoutError(error) ||
     (status !== undefined && status >= 500 && status <= 599)
   ) {
     modelCooldownUntil.set(model, now + MODEL_TRANSIENT_COOLDOWN_MS);
+    return "cooldown_transient_60s";
   }
+  return undefined;
 }
 
 function createTimeoutError(message: string): Error {
@@ -471,11 +486,16 @@ async function generateJsonWithFallback(params: {
   systemInstruction: string;
   responseSchema: Schema;
   maxOutputTokens: number;
+  totalDeadlineMs?: number;
 }): Promise<{ data: unknown; model: string; meta: ContextWarDiagnostics }> {
   const ai = getGenAIClient();
   const allModels = getModelChain();
   const startedAt = Date.now();
-  const deadline = startedAt + TOTAL_DEADLINE_MS;
+  const effectiveBudgetMs =
+    params.totalDeadlineMs !== undefined && Number.isFinite(params.totalDeadlineMs)
+      ? Math.max(MIN_ATTEMPT_REMAINING_MS, Math.floor(params.totalDeadlineMs))
+      : TOTAL_DEADLINE_MS;
+  const deadline = startedAt + effectiveBudgetMs;
   const readyModels = allModels.filter(
     (model) => (modelCooldownUntil.get(model) ?? 0) <= startedAt
   );
@@ -576,12 +596,12 @@ async function generateJsonWithFallback(params: {
       const status = getErrorStatus(error);
       const statusLabel = status !== undefined ? String(status) : "err";
       const reason = describeError(error, attemptTimeoutMs);
-      recordModelFailure(model, error, Date.now());
+      const cooldownTag = recordModelFailure(model, error, Date.now());
       attempts.push({
         model,
         ms: Date.now() - attemptStart,
         status: statusLabel,
-        reason,
+        reason: cooldownTag ? `${reason} [${cooldownTag}]` : reason,
       });
       lastError = error;
 
@@ -611,7 +631,7 @@ async function generateJsonWithFallback(params: {
 
   if (timedOut) {
     throw createTimeoutError(
-      `Adjudication timed out after ${totalMs}ms (budget ${TOTAL_DEADLINE_MS}ms).`
+      `Adjudication timed out after ${totalMs}ms (budget ${effectiveBudgetMs}ms).`
     );
   }
 
@@ -709,6 +729,14 @@ function normalizeClassifications(
   return result;
 }
 
+function findFallbackEvidenceId(input: ContextWarInput): string {
+  const policyDoc = input.documents.find((doc) => {
+    const label = `${String(doc.title ?? "")} ${String(doc.category ?? "")} ${String(doc.status ?? "")}`;
+    return /\b(policy|criteria|eligibility|final)\b/i.test(label);
+  });
+  return policyDoc?.id ?? input.documents[0].id;
+}
+
 function postValidateGrader(
   raw: unknown,
   input: ContextWarInput
@@ -726,7 +754,7 @@ function postValidateGrader(
     MAX_EVIDENCE_IDS
   );
   if (evidence.length === 0) {
-    evidence = [input.documents[0].id];
+    evidence = [findFallbackEvidenceId(input)];
   }
 
   return { decision, evidence };
@@ -785,13 +813,15 @@ function postValidateAnalysis(
 }
 
 export async function solveContextWarFastWithMeta(
-  input: ContextWarInput
+  input: ContextWarInput,
+  options?: { totalDeadlineMs?: number }
 ): Promise<{ result: ContextWarResult; meta: ContextWarDiagnostics }> {
   const { data, meta } = await generateJsonWithFallback({
     contents: buildCompactPrompt(input),
     systemInstruction: CORE_RUBRIC,
     responseSchema: GRADER_RESPONSE_SCHEMA,
     maxOutputTokens: GRADER_MAX_OUTPUT_TOKENS,
+    totalDeadlineMs: options?.totalDeadlineMs,
   });
 
   return { result: postValidateGrader(data, input), meta };
