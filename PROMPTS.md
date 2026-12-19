@@ -147,6 +147,11 @@
 - **Files changed:** `src/lib/solver.ts`, `PROMPTS.md`
 - **Summary / result:** Updated the model order and dropped `gemini-4-hydrogen`, confirmed no extraction bug (though `GRADER_MAX_OUTPUT_TOKENS = 160` plus `@google/genai`'s `get text()` skipping `thought` parts likely starved non-thought output on a thinking model), added `extractRetryDelayMs` + 6h-capped daily-quota cooldowns (keeping the all-cooldown bypass), and verified `tsc`, `eslint`, and `next build`.
 
+### 2026-12-19 22:15 UTC — Frontend polish: Upload modal append, Workspace Tray, cursor glow & pull-cord physics
+- **What I asked:** Ship 7 frontend-only UI/UX upgrades without touching `src/lib/solver.ts`, API routes, `tests/`, or `package.json`: compact multi-file append Upload modal (with role selector & paste tab), empty default state with `Sample cases:` + `Reset`, Students / Companies & Rules / collapsible Other Workspace Tray with client-side auto-tagging and smart question fill, red-orange cursor glow on every interactive surface (not `body`), concise plain-English copy, Cited Proof / Ignored chips on results, and continuous damped-spring pull-cord physics.
+- **Files changed:** `src/app/globals.css`, `src/components/CursorGlowTracker.tsx` (new), `src/components/docGrouping.ts` (new), `src/components/UploadModal.tsx` (new), `src/components/ContextWarWorkspace.tsx`, `src/components/InputPanel.tsx`, `src/components/ResultsPanel.tsx`, `src/components/VerdictBanner.tsx`, `src/components/PullCordToggle.tsx`, `src/components/twists.ts`, `src/components/HeroSection.tsx`, `src/components/HowToUseSection.tsx`, `PROMPTS.md`
+- **Summary / result:** Replaced direct OS file jump with a compact `.txt`/`.md`/`.json`/`.csv` multi-file modal that appends with deduplicated IDs, defaulted to empty with `Sample cases:` + `Reset` and softly disabled sample-only `Add a twist:` toggles, grouped docs client-side into Students / Companies & Rules / collapsible Other chips (peek, tag-flip, remove, smart fill), added Cited Proof + Ignored/Overruled result chips, rolled out delegated CSS-variable red-orange glows across cards/buttons/inputs/modals, and rewrote pull-cord Bézier math with continuous `Math.tanh` + softplus damped springs (click + pull toggle).
+
 ## Krishna (Backend)
 
 ### 2026-12-18 15:14 UTC — Context War backend routes and solver

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   FileMinus2,
   FilePlus2,
   Loader2,
@@ -9,8 +10,8 @@ import {
   RotateCcw,
   Sparkles,
   Upload,
-  AlertTriangle,
 } from "lucide-react";
+import { CursorGlowTracker } from "./CursorGlowTracker";
 import { CustomCursor } from "./CustomCursor";
 import { HeroSection } from "./HeroSection";
 import { HowItWorksSection } from "./HowItWorksSection";
@@ -22,6 +23,11 @@ import { ResultsPanel, type ResultsViewMode } from "./ResultsPanel";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { ScrollReveal } from "./ScrollReveal";
 import { SmoothScroll, smoothScrollTo } from "./SmoothScroll";
+import { UploadModal } from "./UploadModal";
+import {
+  allocateUniqueIds,
+  type DocGroupTag,
+} from "./docGrouping";
 import { SAMPLE_CASES, runMockAnalysis } from "./mockData";
 import {
   DEFAULT_TWIST_STATE,
@@ -263,21 +269,18 @@ function mapApiResponseToResult(
 }
 
 export function ContextWarWorkspace() {
-  const defaultSample = SAMPLE_CASES[0];
-
-  const [activeSampleId, setActiveSampleId] = useState<VerdictType | null>(
-    defaultSample.id
-  );
-  const [baseDocuments, setBaseDocuments] = useState<DocumentRecord[]>(
-    defaultSample.documents
-  );
+  // Start clean and empty on initial load
+  const [activeSampleId, setActiveSampleId] = useState<VerdictType | null>(null);
+  const [baseDocuments, setBaseDocuments] = useState<DocumentRecord[]>([]);
   const [twists, setTwists] = useState<TwistState>(DEFAULT_TWIST_STATE);
-  const [question, setQuestion] = useState<string>(defaultSample.question);
-  const [jsonText, setJsonText] = useState<string>(() =>
-    JSON.stringify(defaultSample.documents, null, 2)
-  );
+  const [question, setQuestion] = useState<string>("");
+  const [jsonText, setJsonText] = useState<string>("[]");
   const [isCustomJson, setIsCustomJson] = useState<boolean>(false);
+  const [manualGroupTags, setManualGroupTags] = useState<
+    Record<string, DocGroupTag>
+  >({});
 
+  const [uploadModalOpen, setUploadModalOpen] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [hasPendingChanges, setHasPendingChanges] = useState<boolean>(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -291,17 +294,18 @@ export function ContextWarWorkspace() {
     docId: string;
     source: "pool" | "results";
   } | null>(null);
+  const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ResultsViewMode>("visual");
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const updateTokenRef = useRef<number>(1);
   const requestIdRef = useRef<number>(0);
   const abortControllerRef = useRef<AbortController | null>(null);
   const isAnalyzingRef = useRef<boolean>(false);
   const twistsRef = useRef<TwistState>(DEFAULT_TWIST_STATE);
-  const baseDocsRef = useRef<DocumentRecord[]>(defaultSample.documents);
-  const activeSampleIdRef = useRef<VerdictType | null>(defaultSample.id);
+  const baseDocsRef = useRef<DocumentRecord[]>([]);
+  const activeSampleIdRef = useRef<VerdictType | null>(null);
 
   const hoverStateRef = useRef<{
     docId: string;
@@ -326,8 +330,6 @@ export function ContextWarWorkspace() {
   );
 
   const hoveredDocId = hoverState?.docId ?? null;
-  const autoScrollDocId =
-    hoverState?.source === "results" ? hoverState.docId : null;
 
   const handleHoverFromPool = useCallback(
     (docId: string | null) => {
@@ -391,26 +393,12 @@ export function ContextWarWorkspace() {
       applyHoverState(null);
     };
 
-    const onDocumentScrollCapture = (e: Event) => {
-      const target = e.target;
-      if (
-        target instanceof HTMLElement &&
-        target.dataset.hoverZone === "pool"
-      ) {
-        scheduleSync();
-      }
-    };
-
     window.addEventListener("pointermove", onPointerMove, {
       passive: true,
       capture: true,
     });
     document.addEventListener("mouseleave", onMouseLeave);
     window.addEventListener("scroll", scheduleSync, { passive: true });
-    document.addEventListener("scroll", onDocumentScrollCapture, {
-      passive: true,
-      capture: true,
-    });
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove, {
@@ -418,9 +406,6 @@ export function ContextWarWorkspace() {
       });
       document.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("scroll", scheduleSync);
-      document.removeEventListener("scroll", onDocumentScrollCapture, {
-        capture: true,
-      });
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [applyHoverState]);
@@ -430,22 +415,24 @@ export function ContextWarWorkspace() {
     [jsonText]
   );
 
+  const twistsEnabled = Boolean(activeSampleId && !isCustomJson);
+
   const removedDocs = useMemo(() => {
-    if (isCustomJson) return [];
+    if (!twistsEnabled) return [];
     return applyTwistsToDocuments(baseDocuments, twists, activeSampleId)
       .removedDocs;
-  }, [activeSampleId, baseDocuments, isCustomJson, twists]);
+  }, [activeSampleId, baseDocuments, twists, twistsEnabled]);
 
   const activeTwistDocIds = useMemo(() => {
     const ids = new Set<string>();
-    if (isCustomJson) return ids;
+    if (!twistsEnabled) return ids;
     if (twists.lateCorrection) ids.add(TWIST_DOC_IDS.lateCorrection);
     if (twists.conflictingUpdate) ids.add(TWIST_DOC_IDS.conflictingUpdate);
     if (twists.extraClutter) {
       for (const id of TWIST_DOC_IDS.clutter) ids.add(id);
     }
     return ids;
-  }, [isCustomJson, twists]);
+  }, [twists, twistsEnabled]);
 
   const classificationById = useMemo(() => {
     const map = new Map<string, DocRole>();
@@ -476,6 +463,20 @@ export function ContextWarWorkspace() {
     if (isAnalyzingRef.current) {
       isAnalyzingRef.current = false;
       setIsAnalyzing(false);
+    }
+  }, []);
+
+  const showToast = useCallback((kind: "ok" | "error", message: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setUploadStatus({ kind, message });
+    if (kind === "ok") {
+      toastTimerRef.current = window.setTimeout(() => {
+        setUploadStatus(null);
+        toastTimerRef.current = null;
+      }, 3600);
     }
   }, []);
 
@@ -577,6 +578,9 @@ export function ContextWarWorkspace() {
       if (highlightTimerRef.current !== null) {
         window.clearTimeout(highlightTimerRef.current);
       }
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
   }, []);
 
@@ -606,20 +610,8 @@ export function ContextWarWorkspace() {
 
   const handleToggleTwist = useCallback(
     (key: TwistKey) => {
+      if (!activeSampleIdRef.current || isCustomJson) return;
       cancelInFlightAnalysis();
-      // If the user previously typed/edited raw JSON, adopt those parsed docs as the base first
-      let effectiveBase = baseDocsRef.current;
-      if (isCustomJson) {
-        const parsed = parseDocumentsJson(jsonText);
-        if (!parsed.error && parsed.documents.length > 0) {
-          effectiveBase = parsed.documents;
-          baseDocsRef.current = effectiveBase;
-          setBaseDocuments(effectiveBase);
-          setIsCustomJson(false);
-        } else {
-          return;
-        }
-      }
 
       const nextValue = !twistsRef.current[key];
       const nextTwists: TwistState = { ...twistsRef.current, [key]: nextValue };
@@ -627,12 +619,11 @@ export function ContextWarWorkspace() {
       setTwists(nextTwists);
 
       const applied = applyTwistsToDocuments(
-        effectiveBase,
+        baseDocsRef.current,
         nextTwists,
         activeSampleIdRef.current
       );
       setJsonText(JSON.stringify(applied.documents, null, 2));
-      setUploadStatus(null);
       setHasPendingChanges(true);
       applyHoverState(null);
 
@@ -659,20 +650,8 @@ export function ContextWarWorkspace() {
       clearHighlight,
       flashHighlight,
       isCustomJson,
-      jsonText,
     ]
   );
-
-  const handleResetTwists = useCallback(() => {
-    cancelInFlightAnalysis();
-    twistsRef.current = DEFAULT_TWIST_STATE;
-    setTwists(DEFAULT_TWIST_STATE);
-    setIsCustomJson(false);
-    setJsonText(JSON.stringify(baseDocsRef.current, null, 2));
-    setHasPendingChanges(true);
-    clearHighlight();
-    applyHoverState(null);
-  }, [applyHoverState, cancelInFlightAnalysis, clearHighlight]);
 
   const handleSelectSample = useCallback(
     (sample: SampleCase) => {
@@ -685,10 +664,12 @@ export function ContextWarWorkspace() {
       setBaseDocuments(sample.documents);
       setTwists(DEFAULT_TWIST_STATE);
       setIsCustomJson(false);
+      setManualGroupTags({});
       setQuestion(sample.question);
       setJsonText(JSON.stringify(sample.documents, null, 2));
       setUploadStatus(null);
       setResult(null);
+      setViewMode("visual");
       setHasPendingChanges(true);
       clearHighlight();
       applyHoverState(null);
@@ -696,33 +677,134 @@ export function ContextWarWorkspace() {
     [applyHoverState, cancelInFlightAnalysis, clearHighlight]
   );
 
-  const handleFileLoaded = useCallback(
-    (payload: {
-      question?: string;
-      jsonText: string;
-      docCount: number;
-      fileName: string;
-    }) => {
-      cancelInFlightAnalysis();
-      const parsed = parseDocumentsJson(payload.jsonText);
-      activeSampleIdRef.current = null;
-      baseDocsRef.current = parsed.documents;
-      twistsRef.current = DEFAULT_TWIST_STATE;
+  const handleResetAll = useCallback(() => {
+    cancelInFlightAnalysis();
+    activeSampleIdRef.current = null;
+    baseDocsRef.current = [];
+    twistsRef.current = DEFAULT_TWIST_STATE;
 
-      if (payload.question) {
-        setQuestion(payload.question);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+
+    setActiveSampleId(null);
+    setBaseDocuments([]);
+    setTwists(DEFAULT_TWIST_STATE);
+    setIsCustomJson(false);
+    setManualGroupTags({});
+    setQuestion("");
+    setJsonText("[]");
+    setUploadStatus(null);
+    setResult(null);
+    setViewMode("visual");
+    setHasPendingChanges(false);
+    setFocusedDocId(null);
+    clearHighlight();
+    applyHoverState(null);
+  }, [applyHoverState, cancelInFlightAnalysis, clearHighlight]);
+
+  // True multi-file append with unique deduplicated IDs
+  const handleUploadCommit = useCallback(
+    (payload: {
+      docs: { record: DocumentRecord; groupTag: DocGroupTag }[];
+      suggestedQuestion?: string;
+    }) => {
+      if (payload.docs.length === 0) return;
+      cancelInFlightAnalysis();
+
+      const currentParsed = parseDocumentsJson(jsonText);
+      const existingDocs = currentParsed.error ? [] : currentParsed.documents;
+      const incomingRecords = payload.docs.map((item) => item.record);
+      const dedupedRecords = allocateUniqueIds(existingDocs, incomingRecords);
+
+      const nextDocs = [...existingDocs, ...dedupedRecords];
+      baseDocsRef.current = nextDocs;
+      setBaseDocuments(nextDocs);
+      setJsonText(JSON.stringify(nextDocs, null, 2));
+
+      setManualGroupTags((prev) => {
+        const next = { ...prev };
+        dedupedRecords.forEach((rec, idx) => {
+          next[rec.id] = payload.docs[idx].groupTag;
+        });
+        return next;
+      });
+
+      if (payload.suggestedQuestion && !question.trim()) {
+        setQuestion(payload.suggestedQuestion);
       }
+
+      // Uploaded docs blend cleanly; disable sample-only twists
+      if (hasActiveTwists(twistsRef.current)) {
+        twistsRef.current = DEFAULT_TWIST_STATE;
+        setTwists(DEFAULT_TWIST_STATE);
+      }
+      activeSampleIdRef.current = null;
       setActiveSampleId(null);
-      setBaseDocuments(parsed.documents);
-      setTwists(DEFAULT_TWIST_STATE);
       setIsCustomJson(false);
-      setJsonText(payload.jsonText);
-      setResult(null);
       setHasPendingChanges(true);
-      clearHighlight();
+      applyHoverState(null);
+
+      flashHighlight(
+        dedupedRecords.map((d) => d.id),
+        "added"
+      );
+
+      const count = dedupedRecords.length;
+      showToast("ok", `Added ${count} ${count === 1 ? "doc" : "docs"}`);
+    },
+    [
+      applyHoverState,
+      cancelInFlightAnalysis,
+      flashHighlight,
+      jsonText,
+      question,
+      showToast,
+    ]
+  );
+
+  const handleChangeDocGroup = useCallback(
+    (docId: string, tag: DocGroupTag) => {
+      setManualGroupTags((prev) => ({ ...prev, [docId]: tag }));
+    },
+    []
+  );
+
+  const handleRemoveDoc = useCallback(
+    (docId: string) => {
+      cancelInFlightAnalysis();
+      const currentParsed = parseDocumentsJson(jsonText);
+      if (currentParsed.error) return;
+
+      const nextDocs = currentParsed.documents.filter((d) => d.id !== docId);
+      const nextBase = baseDocsRef.current.filter((d) => d.id !== docId);
+      baseDocsRef.current = nextBase;
+      setBaseDocuments(nextBase);
+      setJsonText(JSON.stringify(nextDocs, null, 2));
+      setManualGroupTags((prev) => {
+        if (!(docId in prev)) return prev;
+        const next = { ...prev };
+        delete next[docId];
+        return next;
+      });
+      setHasPendingChanges(true);
       applyHoverState(null);
     },
-    [applyHoverState, cancelInFlightAnalysis, clearHighlight]
+    [applyHoverState, cancelInFlightAnalysis, jsonText]
+  );
+
+  const handleSmartFillQuestion = useCallback(
+    (suggested: string, force = false) => {
+      setQuestion((prev) => {
+        if (force || !prev.trim()) {
+          return suggested;
+        }
+        return prev;
+      });
+      setHasPendingChanges(true);
+    },
+    []
   );
 
   const handleQuestionChange = (val: string) => {
@@ -799,6 +881,7 @@ export function ContextWarWorkspace() {
   // Lightweight keyboard shortcuts (ignored while typing in inputs/textareas)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (uploadModalOpen) return;
       const target = e.target as HTMLElement | null;
       const isTyping =
         target?.tagName === "INPUT" ||
@@ -834,9 +917,13 @@ export function ContextWarWorkspace() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [applyHoverState, handleAnalyze, handleSelectSample]);
+  }, [applyHoverState, handleAnalyze, handleSelectSample, uploadModalOpen]);
 
-  const anyTwistOn = activeTwistLabels.length > 0;
+  const hasAnythingToReset =
+    documents.length > 0 ||
+    question.trim().length > 0 ||
+    Boolean(result) ||
+    Boolean(uploadStatus);
 
   return (
     <div className="min-h-dvh bg-[var(--background)] text-[var(--foreground)] selection:bg-[#FF4D2D]/25 selection:text-[var(--foreground)]">
@@ -854,24 +941,31 @@ export function ContextWarWorkspace() {
         Skip to Check Eligibility
       </a>
 
+      <CursorGlowTracker />
       <SmoothScroll />
       <ScrollProgressBar />
       <PullCordToggle />
       <CustomCursor />
+
+      <UploadModal
+        open={uploadModalOpen}
+        onClose={() => setUploadModalOpen(false)}
+        onCommit={handleUploadCommit}
+      />
 
       <main>
         <HeroSection />
         <HowItWorksSection />
         <HowToUseSection />
 
-        {/* Compact, calm Live Workbench — Question, twists, Analyze, Records & Verdict together above the fold */}
+        {/* Compact, calm Check Eligibility Workbench */}
         <section
           id="workbench"
           aria-labelledby="workbench-heading"
           className="scroll-mt-4 bg-[var(--surface)]"
         >
           <div className="mx-auto max-w-[1320px] px-5 pt-10 pb-16 sm:px-8 sm:pt-12 sm:pb-20 lg:px-12">
-            {/* Simple heading + plain-English subtitle */}
+            {/* Heading + 1 short line */}
             <div className="border-b border-[var(--border-hairline)] pb-4">
               <ScrollReveal variant="unmask">
                 <h2
@@ -883,21 +977,16 @@ export function ContextWarWorkspace() {
                 </h2>
               </ScrollReveal>
               <p className="mt-1.5 max-w-[68ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
-                A student wants to apply for a campus job, but the emails and
-                rules in their file might conflict or distract. Pick a case,
-                click{" "}
-                <span className="font-medium text-[var(--foreground)]">
-                  Check Answer
-                </span>
-                , and see what proved it.
+                Drop student &amp; company docs, or load a sample case. We&apos;ll
+                sort out conflicts and show what actually counts.
               </p>
             </div>
 
-            {/* Input toolbar: neutral sample cases grouped directly above the question, next to Upload */}
+            {/* Controls row: Sample cases + Reset (left) | Upload (right) */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mr-0.5 text-[12px] font-medium text-[var(--ink-muted)]">
-                  Pick a case:
+                  Sample cases:
                 </span>
                 <div
                   role="group"
@@ -915,9 +1004,9 @@ export function ContextWarWorkspace() {
                         dataCursor="LOAD"
                         title={`${sample.description} (Shortcut: ${idx + 1})`}
                         onClick={() => handleSelectSample(sample)}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer ${
+                        className={`cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer ${
                           isActive
-                            ? "border-[var(--inverse-bg)] bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
+                            ? "cw-glow-inverse border-[var(--inverse-bg)] bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
                             : "border-[var(--border-hairline)] bg-[var(--background)] text-[var(--ink-secondary)] hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)]"
                         }`}
                       >
@@ -931,14 +1020,25 @@ export function ContextWarWorkspace() {
                       </MagneticButton>
                     );
                   })}
+
+                  <button
+                    type="button"
+                    onClick={handleResetAll}
+                    disabled={!hasAnythingToReset}
+                    title="Clear all docs, question, twists, and results"
+                    className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--background)] px-3 py-1 text-[11.5px] font-medium text-[var(--ink-secondary)] transition-colors duration-150 hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                  >
+                    <RotateCcw aria-hidden="true" className="h-3 w-3" />
+                    <span>Reset</span>
+                  </button>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                title="Upload your own .json or .txt file (or drop it on Emails & Rules)"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-dashed)] bg-[var(--background)] px-3 py-1 text-[11.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/40 hover:bg-[var(--surface-tint)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer"
+                onClick={() => setUploadModalOpen(true)}
+                title="Add .txt, .md, .json, or .csv files (or paste text)"
+                className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border border-[var(--border-dashed)] bg-[var(--background)] px-3.5 py-1 text-[11.5px] font-semibold text-[var(--foreground)] transition-colors hover:border-[#FF4D2D]/60 hover:bg-[var(--surface-tint)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer"
               >
                 <Upload aria-hidden="true" className="h-3 w-3" />
                 <span>Upload</span>
@@ -947,7 +1047,7 @@ export function ContextWarWorkspace() {
 
             {/* Main action bar: Question + Check Answer button side-by-side */}
             <div className="mt-2.5 flex flex-col gap-2.5 lg:flex-row lg:items-stretch">
-              <div className="min-w-0 flex-1">
+              <div className="cw-glow min-w-0 flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--background)] transition-colors focus-within:border-[var(--foreground)] focus-within:bg-[var(--surface)] focus-within:ring-2 focus-within:ring-[#FF4D2D]/30">
                 <label htmlFor="eligibility-question" className="sr-only">
                   Question
                 </label>
@@ -956,8 +1056,8 @@ export function ContextWarWorkspace() {
                   rows={2}
                   value={question}
                   onChange={(e) => handleQuestionChange(e.target.value)}
-                  placeholder="Ask whether the student qualifies based on the emails and rules below…"
-                  className="h-full min-h-[54px] w-full resize-none rounded-xl border border-[var(--border-hairline)] bg-[var(--background)] px-3.5 py-2.5 text-[14px] leading-snug text-[var(--foreground)] placeholder:text-[var(--ink-subtle)] transition-colors focus:border-[var(--foreground)] focus:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40"
+                  placeholder="Who's applying where? e.g. Is Priya eligible for Acme SDE?"
+                  className="relative z-10 h-full min-h-[54px] w-full resize-none rounded-xl bg-transparent px-3.5 py-2.5 text-[14px] leading-snug text-[var(--foreground)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
                 />
               </div>
 
@@ -976,7 +1076,7 @@ export function ContextWarWorkspace() {
                   title="Check Answer (Ctrl/Cmd + Enter)"
                   onClick={handleAnalyze}
                   disabled={!canAnalyze}
-                  className={`group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--inverse-bg)] px-5 py-3 text-sm font-semibold text-[var(--inverse-fg)] shadow-[var(--btn-shadow-full)] transition-colors duration-200 hover:bg-[var(--accent-hover)] hover:text-white dark:hover:text-[#141210] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:bg-[var(--border-hairline)] disabled:text-[var(--ink-disabled)] disabled:shadow-none cursor-pointer ${
+                  className={`cw-glow cw-glow-inverse group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--inverse-bg)] px-5 py-3 text-sm font-semibold text-[var(--inverse-fg)] shadow-[var(--btn-shadow-full)] transition-colors duration-200 hover:bg-[var(--accent-hover)] hover:text-white dark:hover:text-[#141210] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:bg-[var(--border-hairline)] disabled:text-[var(--ink-disabled)] disabled:shadow-none cursor-pointer ${
                     hasPendingChanges && !isAnalyzing && canAnalyze
                       ? "ring-2 ring-[#FF4D2D]/45"
                       : ""
@@ -1007,56 +1107,49 @@ export function ContextWarWorkspace() {
               </div>
             </div>
 
-            {/* Single compact row of stackable "Test a twist" toggles with micro-hints */}
+            {/* Twists row: interactive for sample cases, softly disabled with quick hint otherwise */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-4">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-[12px] font-medium text-[var(--ink-muted)]">
-                  Test a twist:
+                  Add a twist:
                 </span>
                 {TWIST_OPTIONS.map((twist) => {
-                  const active = twists[twist.key];
+                  const active = twistsEnabled && twists[twist.key];
                   const Icon = TWIST_ICON[twist.key];
                   return (
                     <button
                       key={twist.key}
                       type="button"
+                      disabled={!twistsEnabled}
                       aria-pressed={active}
-                      title={`${twist.description} (${twist.hint})`}
+                      title={
+                        twistsEnabled
+                          ? `${twist.description} (${twist.hint})`
+                          : "Load a sample case to try twists"
+                      }
                       onClick={() => handleToggleTwist(twist.key)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer ${
-                        active
-                          ? "border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                          : "border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)]"
+                      className={`cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] ${
+                        !twistsEnabled
+                          ? "cursor-not-allowed border-[var(--border-soft)] bg-[var(--surface-subtle)] text-[var(--ink-disabled)] opacity-55"
+                          : active
+                          ? "cursor-pointer border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                          : "cursor-pointer border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)]"
                       }`}
                     >
                       <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
                       <span>{twist.label}</span>
-                      <span
-                        className={`text-[10px] font-normal ${
-                          active
-                            ? "text-[var(--accent-text)]/80"
-                            : "text-[var(--ink-muted)]"
-                        }`}
-                      >
-                        {twist.hint}
-                      </span>
                     </button>
                   );
                 })}
 
-                {anyTwistOn && (
-                  <button
-                    type="button"
-                    onClick={handleResetTwists}
-                    className="ml-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] cursor-pointer"
-                  >
-                    <RotateCcw aria-hidden="true" className="h-3 w-3" />
-                    <span>Reset</span>
-                  </button>
+                {!twistsEnabled && (
+                  <span className="ml-1 text-[11px] text-[var(--ink-muted)]">
+                    (load a sample case to use twists)
+                  </span>
                 )}
               </div>
 
-              {hasPendingChanges && !isAnalyzing && (
+              {hasPendingChanges && !isAnalyzing && canAnalyze && (
                 <p className="text-[11.5px] font-medium text-[var(--accent-text)]">
                   {result
                     ? "Updated — click Check Answer to re-run"
@@ -1065,7 +1158,7 @@ export function ContextWarWorkspace() {
               )}
             </div>
 
-            {/* Clean, unboxed 2-column grid */}
+            {/* Clean 2-column grid */}
             <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-7">
               <div className="lg:col-span-5 lg:sticky lg:top-6">
                 <InputPanel
@@ -1073,18 +1166,21 @@ export function ContextWarWorkspace() {
                   onJsonTextChange={handleJsonTextChange}
                   jsonError={jsonError}
                   documents={documents}
+                  manualGroupTags={manualGroupTags}
+                  onChangeDocGroup={handleChangeDocGroup}
+                  onRemoveDoc={handleRemoveDoc}
+                  onOpenUploadModal={() => setUploadModalOpen(true)}
+                  onSmartFillQuestion={handleSmartFillQuestion}
                   removedDocs={removedDocs}
                   activeTwistDocIds={activeTwistDocIds}
                   classificationById={classificationById}
                   citedIds={citedIds}
                   supersededIds={supersededIds}
-                  onFileLoaded={handleFileLoaded}
-                  fileInputRef={fileInputRef}
                   uploadStatus={uploadStatus}
-                  onUploadStatusChange={setUploadStatus}
                   recentlyHighlighted={recentlyHighlighted}
                   hoveredDocId={hoveredDocId}
-                  autoScrollDocId={autoScrollDocId}
+                  focusedDocId={focusedDocId}
+                  onFocusDocChange={setFocusedDocId}
                   onHoverDoc={handleHoverFromPool}
                 />
               </div>
@@ -1098,6 +1194,7 @@ export function ContextWarWorkspace() {
                   onViewModeChange={setViewMode}
                   hoveredDocId={hoveredDocId}
                   onHoverDoc={handleHoverFromResults}
+                  onSelectDoc={(id) => setFocusedDocId(id)}
                   inputSnapshot={{
                     docCount: documents.length,
                     activeTwistLabels,
