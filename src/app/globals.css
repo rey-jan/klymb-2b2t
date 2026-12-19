@@ -53,6 +53,9 @@
   --cursor-ring-fill: rgba(17, 17, 17, 0.92);
   --cursor-dot: #111111;
   --cursor-label: #f6f5f1;
+  --cursor-upload-bg: rgba(255, 241, 236, 0.92);
+  --cursor-upload-border: rgba(255, 77, 45, 0.85);
+  --cursor-upload-label: #bf2f15;
   --cord-line: #3d3933;
   --cord-mount: #2b2824;
   --cord-mount-ring: rgba(17, 17, 17, 0.14);
@@ -112,6 +115,9 @@
   --cursor-ring-fill: rgba(242, 239, 233, 0.94);
   --cursor-dot: #f2efe9;
   --cursor-label: #141210;
+  --cursor-upload-bg: rgba(43, 26, 21, 0.92);
+  --cursor-upload-border: rgba(255, 106, 79, 0.85);
+  --cursor-upload-label: #ff8c75;
   --cord-line: #c7bfb2;
   --cord-mount: #e4ded3;
   --cord-mount-ring: rgba(242, 239, 233, 0.16);

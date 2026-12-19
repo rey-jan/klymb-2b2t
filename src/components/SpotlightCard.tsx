@@ -14,7 +14,9 @@ interface SpotlightCardProps {
   role?: string;
   tabIndex?: number;
   ariaExpanded?: boolean;
+  ariaLabel?: string;
   dataDocId?: string;
+  dataCursor?: string;
 }
 
 export function SpotlightCard({
@@ -29,7 +31,9 @@ export function SpotlightCard({
   role,
   tabIndex,
   ariaExpanded,
+  ariaLabel,
   dataDocId,
+  dataCursor,
 }: SpotlightCardProps) {
   const ref = useRef<HTMLElement | null>(null);
 
@@ -62,7 +66,9 @@ export function SpotlightCard({
         role={role}
         tabIndex={tabIndex}
         aria-expanded={ariaExpanded}
+        aria-label={ariaLabel}
         data-doc-id={dataDocId}
+        data-cursor={dataCursor}
         style={style}
         className={`cw-spotlight ${className}`}
       >
@@ -84,7 +90,9 @@ export function SpotlightCard({
       role={role}
       tabIndex={tabIndex}
       aria-expanded={ariaExpanded}
+      aria-label={ariaLabel}
       data-doc-id={dataDocId}
+      data-cursor={dataCursor}
       style={style}
       className={`cw-spotlight ${className}`}
     >

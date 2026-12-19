@@ -10,10 +10,17 @@ import {
 import { sanitizeDisplayText } from "./authority";
 import type { AnalysisResult, DocumentRecord, VerdictType } from "./types";
 
+export interface JointCheckInfo {
+  kind: "students" | "companies" | "both";
+  studentCount: number;
+  companyCount: number;
+}
+
 interface VerdictBannerProps {
   result: AnalysisResult;
   allDocuments?: DocumentRecord[];
   isStale?: boolean;
+  jointCheck?: JointCheckInfo | null;
 }
 
 const VERDICT_CONFIG: Record<
@@ -59,6 +66,7 @@ export function VerdictBanner({
   result,
   allDocuments,
   isStale = false,
+  jointCheck = null,
 }: VerdictBannerProps) {
   const cfg = VERDICT_CONFIG[result.verdict] ?? VERDICT_CONFIG.insufficient_info;
   const Icon = cfg.icon;
@@ -100,6 +108,24 @@ export function VerdictBanner({
           isStale ? "bg-[var(--border-strong)]" : cfg.accentTop
         }`}
       />
+
+      {jointCheck && !isStale && (
+        <div
+          role="note"
+          className="mb-3 flex items-start gap-2 rounded-xl border border-amber-300/90 bg-amber-50/90 px-3 py-2 text-[12px] leading-snug text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/55 dark:text-amber-100"
+        >
+          <span className="mt-0.5 shrink-0 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900 dark:bg-amber-400/20 dark:text-amber-200">
+            Joint check
+          </span>
+          <span>
+            {jointCheck.kind === "both"
+              ? `Joint verdict across multiple students (${jointCheck.studentCount}) and companies (${jointCheck.companyCount}) — combined result can hide who passed. Use a quick-switch pill above to check each separately.`
+              : jointCheck.kind === "companies"
+              ? `Joint verdict across multiple companies (${jointCheck.companyCount}) — combined result can hide which role matched. Use a quick-switch pill above to check each separately.`
+              : `Joint verdict across multiple students (${jointCheck.studentCount}) — combined result can hide who passed. Use a quick-switch pill above to check each separately.`}
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2.5">

@@ -41,15 +41,20 @@ export function CustomCursor() {
       currentLabel = text;
       label.textContent = text;
       label.style.opacity = text ? "1" : "0";
-      label.style.transform = text ? "scale(1)" : "scale(0.8)";
+      label.style.transform = text
+        ? pressed && text === "Upload"
+          ? "scale(0.9)"
+          : "scale(1)"
+        : "scale(0.8)";
     };
 
     const syncVisualState = () => {
       const hasLabel = Boolean(currentLabel);
       const isFlipped = currentLabel === "FLIP!";
+      const isUpload = currentLabel === "Upload" && !cordDragging;
       const stateKey = `${pressed ? 1 : 0}-${hovering ? 1 : 0}-${
         hasLabel ? 1 : 0
-      }-${cordDragging ? 1 : 0}-${isFlipped ? 1 : 0}`;
+      }-${cordDragging ? 1 : 0}-${isFlipped ? 1 : 0}-${isUpload ? 1 : 0}`;
       if (stateKey === lastStateKey) return;
       lastStateKey = stateKey;
 
@@ -57,6 +62,10 @@ export function CustomCursor() {
         ? isFlipped
           ? 62
           : 54
+        : isUpload
+        ? pressed
+          ? 66
+          : 76
         : pressed
         ? 30
         : hasLabel
@@ -66,6 +75,32 @@ export function CustomCursor() {
         : 30;
       ring.style.width = `${size}px`;
       ring.style.height = `${size}px`;
+
+      if (isUpload) {
+        ring.style.backgroundColor = "var(--cursor-upload-bg)";
+        ring.style.borderColor = "var(--cursor-upload-border)";
+        ring.style.borderWidth = "1.5px";
+        ring.style.backdropFilter = "blur(4px)";
+        label.style.color = "var(--cursor-upload-label)";
+        label.style.fontFamily =
+          "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif";
+        label.style.fontSize = "11px";
+        label.style.letterSpacing = "0.04em";
+        label.style.textTransform = "none";
+        label.style.transform = pressed ? "scale(0.9)" : "scale(1)";
+        dot.style.opacity = "0";
+        return;
+      }
+
+      ring.style.borderWidth = "1px";
+      ring.style.backdropFilter = "none";
+      label.style.fontFamily = "";
+      label.style.fontSize = "";
+      label.style.letterSpacing = "";
+      label.style.textTransform = "";
+      if (hasLabel) {
+        label.style.transform = "scale(1)";
+      }
 
       if (cordDragging && isFlipped) {
         ring.style.backgroundColor = "#FF4D2D";
@@ -120,8 +155,18 @@ export function CustomCursor() {
       }
     };
 
-    const onMouseMove = (e: MouseEvent) => {
+    const onPointerMove = (e: PointerEvent | MouseEvent) => {
       if (!enabled) return;
+      if ("pointerType" in e && e.pointerType === "touch") return;
+      if (
+        visible &&
+        !cordDragging &&
+        e.clientX === targetX &&
+        e.clientY === targetY &&
+        e.type === "mousemove"
+      ) {
+        return;
+      }
       targetX = e.clientX;
       targetY = e.clientY;
       if (!visible) {
@@ -168,14 +213,21 @@ export function CustomCursor() {
 
       if (interactive) {
         hovering = true;
+        const rawCursor = interactive.getAttribute("data-cursor")?.trim() ?? "";
         const customText =
-          interactive.getAttribute("data-cursor")?.trim().toUpperCase() ?? "";
+          rawCursor.toLowerCase() === "upload"
+            ? "Upload"
+            : rawCursor.toUpperCase();
         updateLabel(customText);
+        if (customText === "Upload") {
+          dot.style.opacity = "0";
+        }
       } else {
         hovering = false;
         updateLabel("");
       }
 
+      syncVisualState();
       scheduleTick();
     };
 
@@ -196,14 +248,33 @@ export function CustomCursor() {
         );
         if (interactive) {
           hovering = true;
-          updateLabel(
-            interactive.getAttribute("data-cursor")?.trim().toUpperCase() ?? ""
-          );
+          const rawCursor = interactive.getAttribute("data-cursor")?.trim() ?? "";
+          const customText =
+            rawCursor.toLowerCase() === "upload"
+              ? "Upload"
+              : rawCursor.toUpperCase();
+          updateLabel(customText);
+          dot.style.opacity = customText === "Upload" ? "0" : "1";
         } else {
           hovering = false;
           updateLabel("");
+          dot.style.opacity = "1";
         }
       }
+      syncVisualState();
+      scheduleTick();
+    };
+
+    const onCursorReset = () => {
+      if (!enabled) return;
+      hovering = false;
+      pressed = false;
+      cordDragging = false;
+      updateLabel("");
+      lastStateKey = "";
+      dot.style.opacity = visible ? "1" : "0";
+      ring.style.opacity = visible ? "1" : "0";
+      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(1)`;
       syncVisualState();
       scheduleTick();
     };
@@ -211,6 +282,10 @@ export function CustomCursor() {
     const onMouseDown = () => {
       pressed = true;
       dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(0.65)`;
+      if (currentLabel === "Upload" && !cordDragging) {
+        dot.style.opacity = "0";
+      }
+      syncVisualState();
       scheduleTick();
     };
 
@@ -219,6 +294,12 @@ export function CustomCursor() {
       dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(${
         hovering ? 0.5 : 1
       })`;
+      if (currentLabel === "Upload" && !cordDragging) {
+        dot.style.opacity = "0";
+      } else if (visible) {
+        dot.style.opacity = "1";
+      }
+      syncVisualState();
       scheduleTick();
     };
 
@@ -261,22 +342,26 @@ export function CustomCursor() {
       resetCursorState();
     };
 
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("mousemove", onPointerMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("mouseup", onMouseUp, { passive: true });
     window.addEventListener("blur", onWindowBlur);
     window.addEventListener("cw-cord-cursor", onCordCursor);
+    window.addEventListener("cw-cursor-reset", onCursorReset);
     document.addEventListener("mouseleave", onMouseLeave);
     finePointer.addEventListener("change", syncEnabled);
     reducedMotion.addEventListener("change", syncEnabled);
 
     return () => {
       document.body.classList.remove("cw-custom-cursor");
-      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("mousemove", onPointerMove);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
       window.removeEventListener("blur", onWindowBlur);
       window.removeEventListener("cw-cord-cursor", onCordCursor);
+      window.removeEventListener("cw-cursor-reset", onCursorReset);
       document.removeEventListener("mouseleave", onMouseLeave);
       finePointer.removeEventListener("change", syncEnabled);
       reducedMotion.removeEventListener("change", syncEnabled);
@@ -287,7 +372,7 @@ export function CustomCursor() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[100] hidden [@media(pointer:fine)]:block"
+      className="pointer-events-none fixed inset-0 z-[9999] hidden [@media(pointer:fine)]:block"
     >
       {/* Delayed trailing outer ring */}
       <div
@@ -297,7 +382,7 @@ export function CustomCursor() {
           borderColor: "var(--cursor-ring-border)",
           opacity: 0,
           transition:
-            "width 0.24s cubic-bezier(0.16, 1, 0.3, 1), height 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease",
+            "width 0.24s cubic-bezier(0.22, 1.32, 0.36, 1), height 0.24s cubic-bezier(0.22, 1.32, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease",
         }}
       >
         <span

@@ -596,15 +596,14 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
     >
       {/* Backdrop */}
-      <button
-        type="button"
-        aria-label="Close upload modal"
+      <div
+        aria-hidden="true"
         onClick={handleClose}
         className="absolute inset-0 bg-black/45 backdrop-blur-[3px] dark:bg-black/65"
       />
