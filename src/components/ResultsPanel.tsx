@@ -543,9 +543,6 @@ export function ResultsPanel({
                     matchedFields={proof.matchedFields}
                     role={proof.role}
                     isHighlighted={hoveredDocId === proof.record.id}
-                    isDimmedByHover={
-                      hoveredDocId !== null && hoveredDocId !== proof.record.id
-                    }
                     onHoverChange={onHoverDoc}
                   />
                 </div>
@@ -616,9 +613,6 @@ export function ResultsPanel({
                             isSuperseded={supersededSet.has(rec.id)}
                             classificationReason={cls?.reason}
                             isHighlighted={hoveredDocId === rec.id}
-                            isDimmedByHover={
-                              hoveredDocId !== null && hoveredDocId !== rec.id
-                            }
                             onHoverChange={onHoverDoc}
                           />
                         );

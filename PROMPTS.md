@@ -122,6 +122,16 @@
 - **Files changed:** `src/components/PullCordToggle.tsx`, `PROMPTS.md`
 - **Summary / result:** Dropped `PULL_THRESHOLD_PX` from `42px` to `18px`, switched threshold detection to raw pointer `dy` in pointer move/end so fast tugs never miss, added a crisp knob/dot pop on catch, softened downward drag response and separated rope straightening from the toggle threshold, disabled magnetic/hover impulses during drag and smoothly ramped magnetic hover back in after release.
 
+### 2026-12-19 11:10 UTC — Remove bottom footer bar
+- **What I asked:** Remove the bottom footer strip completely (tinted band, top border, Context War, Team 2B2T, and Back to top button), leave balanced bottom padding under the workbench so the last cards don't hug the bottom edge in light or dark mode, and clean up unused footer code without touching `src/lib/solver.ts`, API routes, or dependencies.
+- **Files changed:** `src/components/ContextWarWorkspace.tsx`, `src/components/HowItWorksFooter.tsx` (deleted), `PROMPTS.md`
+- **Summary / result:** Deleted the footer component and its import/usage, bumped workbench bottom padding to `pb-16 sm:pb-20`, and verified `npx tsc --noEmit` and `npm run lint` pass cleanly.
+
+### 2026-12-19 11:15 UTC — Hover dimming fix & fixed Emails & Rules list height
+- **What I asked:** Stop dimming non-hovered cards when hovering in Emails & Rules or Answer & Proof (just highlight the hovered card and its linked counterpart), and give the Emails & Rules scroll list a fixed height with stable scrollbar space so switching cases or toggling twists doesn't jump the layout. Leave `src/lib/solver.ts`, API routes, grader JSON, and `package.json` untouched.
+- **Files changed:** `src/components/InputPanel.tsx`, `src/components/RecordCard.tsx`, `src/components/ResultsPanel.tsx`, `PROMPTS.md`
+- **Summary / result:** Removed `isDimmedByHover` from all three components while keeping the vermilion border/glow highlight on hovered and linked cards, and switched the Emails & Rules scroll container from `max-h-[430px]` to `h-[430px]` with `[scrollbar-gutter:stable]` so the layout stays stationary and card widths don't shift.
+
 ## Krishna (Backend)
 
 ### 2026-12-18 15:14 UTC — Context War backend routes and solver

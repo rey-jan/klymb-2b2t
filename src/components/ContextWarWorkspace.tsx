@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { CustomCursor } from "./CustomCursor";
 import { HeroSection } from "./HeroSection";
-import { HowItWorksFooter } from "./HowItWorksFooter";
 import { HowItWorksSection } from "./HowItWorksSection";
 import { HowToUseSection } from "./HowToUseSection";
 import { InputPanel, type RecentlyHighlightedDocs } from "./InputPanel";
@@ -871,7 +870,7 @@ export function ContextWarWorkspace() {
           aria-labelledby="workbench-heading"
           className="scroll-mt-4 bg-[var(--surface)]"
         >
-          <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
+          <div className="mx-auto max-w-[1320px] px-5 pt-10 pb-16 sm:px-8 sm:pt-12 sm:pb-20 lg:px-12">
             {/* Simple heading + plain-English subtitle */}
             <div className="border-b border-[var(--border-hairline)] pb-4">
               <ScrollReveal variant="unmask">
@@ -1110,8 +1109,6 @@ export function ContextWarWorkspace() {
           </div>
         </section>
       </main>
-
-      <HowItWorksFooter />
     </div>
   );
 }

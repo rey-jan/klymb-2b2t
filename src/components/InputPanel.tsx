@@ -203,7 +203,6 @@ function PoolDocumentCard({
   isCited,
   isSuperseded,
   isHighlighted,
-  isDimmedByHover,
   isJustAdded,
   isTwistAdded,
   onHoverChange,
@@ -213,7 +212,6 @@ function PoolDocumentCard({
   isCited: boolean;
   isSuperseded: boolean;
   isHighlighted: boolean;
-  isDimmedByHover: boolean;
   isJustAdded: boolean;
   isTwistAdded: boolean;
   onHoverChange: (id: string | null) => void;
@@ -248,11 +246,9 @@ function PoolDocumentCard({
       onKeyDown={handleKeyDown}
       onMouseEnter={() => onHoverChange(record.id)}
       onMouseLeave={() => onHoverChange(null)}
-      className={`shrink-0 cursor-pointer rounded-xl border px-3.5 py-2.5 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--background)] ${
+      className={`shrink-0 cursor-pointer rounded-xl border px-3.5 py-2.5 text-left transition-colors duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--background)] ${
         isHighlighted || isJustAdded
           ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100"
-          : isDimmedByHover
-          ? "border-[var(--border-soft)] bg-[var(--surface)] opacity-50"
           : isSuperseded
           ? "border-[var(--border-soft)] bg-[var(--surface)]/65 opacity-65"
           : isCited
@@ -692,7 +688,7 @@ export function InputPanel({
               ref={poolScrollRef}
               data-smooth-scroll
               data-hover-zone="pool"
-              className="cw-scroll flex max-h-[430px] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1"
+              className="cw-scroll flex h-[430px] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1 [scrollbar-gutter:stable]"
             >
               {(() => {
                 const seenIds = new Map<string, number>();
@@ -749,9 +745,6 @@ export function InputPanel({
                       isCited={Boolean(citedIds?.has(doc.id))}
                       isSuperseded={Boolean(supersededIds?.has(doc.id))}
                       isHighlighted={hoveredDocId === doc.id}
-                      isDimmedByHover={
-                        hoveredDocId !== null && hoveredDocId !== doc.id
-                      }
                       isJustAdded={isJustAdded}
                       isTwistAdded={isTwistAdded}
                       onHoverChange={onHoverDoc}
