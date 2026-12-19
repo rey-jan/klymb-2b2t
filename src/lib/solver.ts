@@ -67,6 +67,7 @@ Minimal evidence set (1 to 5 distinct exact-case doc IDs; F1-scored: 120 * match
 - "insufficient_info" (missing record): the final policy + any record showing the gap (e.g., "result pending" notice). If nothing in the packet mentions the missing item, cite the policy alone (do not pad with unrelated passing docs like CGPA when backlogs are missing).
 - "insufficient_info" (conflicting equal-authority records): the final policy + both conflicting records (omit unrelated passing docs).
 - Exclude superseded drafts, canceled addenda, rumors, and unrelated passing docs. Never invent IDs; copy exact casing.
+- The check list verifies every clause, while evidence must ONLY contain the minimal proof from keep: — never copy unrelated passing records into evidence for ineligible or insufficient_info.
 - Example (eligible): policy D1, CGPA D3, zero backlogs D5, ignore draft D2 -> {"decision":"eligible","evidence":["D1","D3","D5"]}.
 - Example (ineligible): policy D1, disqualifier D4, passing CGPA D3 -> {"decision":"ineligible","evidence":["D1","D4"]}.
 - Example (insufficient_info, conflict): policy D1, conflicting C1/C2, passing offer D4 -> {"decision":"insufficient_info","evidence":["D1","C1","C2"]}.
@@ -75,7 +76,7 @@ Minimal evidence set (1 to 5 distinct exact-case doc IDs; F1-scored: 120 * match
 
 const GRADER_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
-Output field "check" (emitted first, <= 45 words): note (1) active final policy ID(s) (include base policy if an amendment is partial), (2) every requirement from the active final policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), (3) any equal-authority conflict on the same criterion.`;
+Output field "check" (emitted first, <= 55 words): note (1) active final policy ID(s) (include base policy if an amendment is partial), (2) every requirement from the active final policy paired with its proving doc ID or MISSING (e.g., R1:P1, R2:MISSING, R3:O1), (3) any equal-authority conflict on the same criterion, and (4) end with keep:[exact IDs only] — pruned to minimal evidence (for insufficient_info missing-record: policy + explicit gap-notice doc only, or policy alone if unmentioned; for insufficient_info conflict: policy + both conflicting records only; for ineligible: single policy doc stating the breached rule + 1 disqualifier record only; for eligible: active policy doc(s) including base policy if an amendment is partial + minimal proof of every requirement).`;
 
 const ANALYZE_SYSTEM_INSTRUCTION = `${CORE_RUBRIC}
 
@@ -90,7 +91,7 @@ const GRADER_RESPONSE_SCHEMA: Schema = {
     check: {
       type: Type.STRING,
       description:
-        "Max 45 words: active final policy ID(s) (include base policy if an amendment is partial), every requirement from that policy paired with its proving doc ID or MISSING (e.g., cgpa>=7.5:CGP-11, backlogs=0:MISSING, offers<2:OFF-19), and any equal-authority conflict on the same criterion.",
+        "Max 55 words: (1) active final policy ID(s) (include base policy if an amendment is partial), (2) every requirement from that policy paired with its proving doc ID or MISSING (e.g., R1:P1, R2:MISSING, R3:O1), (3) any equal-authority conflict on the same criterion, ending with keep:[exact IDs only] pruned to minimal evidence (missing-record: policy + explicit gap-notice doc only, or policy alone if unmentioned; conflict: policy + both conflicting records only; ineligible: single policy doc stating the breached rule + 1 disqualifier record only; eligible: active policy doc(s) including base policy if an amendment is partial + minimal proof of every requirement).",
     },
     decision: {
       type: Type.STRING,
