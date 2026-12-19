@@ -11,13 +11,15 @@ import {
   Copy,
   FileCheck2,
   Layers,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
+  Upload,
 } from "lucide-react";
 import { getDocChipLabel } from "./docGrouping";
 import { MagneticButton } from "./MagneticButton";
 import { RecordCard } from "./RecordCard";
-import { VerdictBanner } from "./VerdictBanner";
+import { VerdictBanner, type JointCheckInfo } from "./VerdictBanner";
 import type { AnalysisResult, DocumentRecord } from "./types";
 
 export type ResultsViewMode = "visual" | "json";
@@ -32,11 +34,15 @@ interface ResultsPanelProps {
   result: AnalysisResult | null;
   allDocuments?: DocumentRecord[];
   isAnalyzing: boolean;
+  analysisError?: string | null;
+  onRetryAnalyze?: () => void;
+  jointCheck?: JointCheckInfo | null;
   viewMode: ResultsViewMode;
   onViewModeChange: (mode: ResultsViewMode) => void;
   hoveredDocId: string | null;
   onHoverDoc: (id: string | null) => void;
   onSelectDoc?: (id: string) => void;
+  onOpenUploadModal?: () => void;
   inputSnapshot?: ResultsInputSnapshot;
 }
 
@@ -46,15 +52,37 @@ const ANALYSIS_STEPS = [
   "Picking the exact proof…",
 ] as const;
 
+const LAST_STEP_INDEX = ANALYSIS_STEPS.length - 1;
+
 function AnalysisProgressCard() {
   const [stepIndex, setStepIndex] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setStepIndex((prev) => (prev + 1) % ANALYSIS_STEPS.length);
-    }, 1400);
-    return () => window.clearInterval(timer);
+    const startedAt = Date.now();
+    // Calm clamped progression: 1 -> 2 (~1.8s) -> 3 (~3.8s), then hold on Step 3
+    const t2 = window.setTimeout(() => {
+      setStepIndex((prev) => Math.min(Math.max(prev, 1), LAST_STEP_INDEX));
+    }, 1800);
+    const t3 = window.setTimeout(() => {
+      setStepIndex((prev) => Math.min(prev + 1, LAST_STEP_INDEX));
+    }, 3800);
+    const tick = window.setInterval(() => {
+      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+
+    return () => {
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+      window.clearInterval(tick);
+    };
   }, []);
+
+  const isHolding = stepIndex === LAST_STEP_INDEX && elapsedSeconds >= 4;
+  const activeHeadline =
+    elapsedSeconds >= 8
+      ? "Still double-checking rules…"
+      : ANALYSIS_STEPS[stepIndex];
 
   return (
     <section
@@ -69,17 +97,34 @@ function AnalysisProgressCard() {
               className="h-3.5 w-3.5 animate-pulse motion-reduce:animate-none"
             />
           </span>
-          <span key={stepIndex} className="cw-step-fade">
-            {ANALYSIS_STEPS[stepIndex]}
+          <span key={activeHeadline} className="cw-step-fade">
+            {activeHeadline}
           </span>
         </div>
-        <span className="text-[11px] font-medium tabular-nums text-[var(--ink-muted)]">
-          Step {stepIndex + 1} of {ANALYSIS_STEPS.length}
-        </span>
+        <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums text-[var(--ink-muted)]">
+          <span>
+            Step {stepIndex + 1} of {ANALYSIS_STEPS.length}
+          </span>
+          {isHolding && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--ink-secondary)]">
+              <span className="cw-animate-pulse-dot h-1.5 w-1.5 rounded-full bg-[#FF4D2D]" />
+              {elapsedSeconds}s
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-        <div className="cw-scan-bar absolute inset-y-0 left-0 w-1/3 rounded-full bg-[#FF4D2D]" />
+        <div
+          className={`h-full rounded-full bg-[#FF4D2D] transition-all duration-700 ease-out ${
+            isHolding ? "animate-pulse motion-reduce:animate-none" : ""
+          }`}
+          style={{
+            width: `${
+              stepIndex === 0 ? 30 : stepIndex === 1 ? 66 : isHolding ? 94 : 88
+            }%`,
+          }}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -183,11 +228,15 @@ export function ResultsPanel({
   result,
   allDocuments,
   isAnalyzing,
+  analysisError = null,
+  onRetryAnalyze,
+  jointCheck = null,
   viewMode,
   onViewModeChange,
   hoveredDocId,
   onHoverDoc,
   onSelectDoc,
+  onOpenUploadModal,
   inputSnapshot,
 }: ResultsPanelProps) {
   const [copied, setCopied] = useState(false);
@@ -304,13 +353,106 @@ export function ResultsPanel({
     return <AnalysisProgressCard />;
   }
 
+  if (analysisError) {
+    return (
+      <section
+        role="alert"
+        className="cw-glow cw-animate-verdict flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/75 p-5 dark:border-rose-500/35 dark:bg-rose-950/35"
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-white text-rose-600 dark:border-rose-500/35 dark:bg-rose-950/70 dark:text-rose-300">
+            <AlertTriangle aria-hidden="true" className="h-4.5 w-4.5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[15px] font-semibold text-rose-950 dark:text-rose-100">
+              Check timed out
+            </h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-rose-900/90 dark:text-rose-200/90">
+              {analysisError}
+            </p>
+          </div>
+        </div>
+        {onRetryAnalyze && (
+          <div className="pl-12">
+            <button
+              type="button"
+              onClick={onRetryAnalyze}
+              className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border border-rose-300 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-rose-900 transition-colors hover:bg-rose-100 dark:border-rose-500/45 dark:bg-rose-950/70 dark:text-rose-100 dark:hover:bg-rose-900/60 cursor-pointer"
+            >
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Try again</span>
+            </button>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   if (!result) {
     const isEmpty = !inputSnapshot || inputSnapshot.docCount === 0;
+    if (isEmpty) {
+      return (
+        <section className="flex flex-1 flex-col gap-3">
+          <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-2 px-0.5">
+            <h3 className="text-[12.5px] font-semibold text-[var(--foreground)]">
+              Answer &amp; Proof
+            </h3>
+          </div>
+
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Open Add docs modal to upload files"
+            aria-live="polite"
+            data-cursor="UPLOAD"
+            onClick={() => onOpenUploadModal?.()}
+            onKeyDown={(e) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenUploadModal?.();
+              }
+            }}
+            className="cw-glow relative flex min-h-[220px] flex-1 cursor-pointer flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--background)]/55 p-6 transition-colors duration-200 hover:border-[#FF4D2D]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/50"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--foreground)]">
+                <ShieldCheck aria-hidden="true" className="h-4.5 w-4.5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--foreground)]">
+                  Drop docs to start
+                </h3>
+                <p className="mt-1 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+                  Add a student file and a company rule, or pick a sample case.
+                </p>
+              </div>
+            </div>
+
+            <div className="pl-[54px] pt-1">
+              <button
+                type="button"
+                data-cursor="UPLOAD"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenUploadModal?.();
+                }}
+                className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--foreground)] transition-colors hover:border-[#FF4D2D]/60 cursor-pointer"
+              >
+                <Upload aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Upload docs</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
     return (
       <section
         aria-live="polite"
         className={`cw-glow relative flex min-h-[210px] flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-dashed bg-[var(--background)]/55 p-6 transition-colors duration-200 ${
-          !isEmpty && inputSnapshot?.hasPendingChanges
+          inputSnapshot?.hasPendingChanges
             ? "border-[#FF4D2D]/50"
             : "border-[var(--border-strong)]"
         }`}
@@ -321,30 +463,26 @@ export function ResultsPanel({
           </div>
           <div>
             <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--foreground)]">
-              {isEmpty ? "Drop docs to start" : "All set"}
+              All set
             </h3>
             <p className="mt-1 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
-              {isEmpty
-                ? "Add a student file and a company rule, or pick a sample case."
-                : "Hit Check Answer — we'll catch conflicts, ignore noise, and cite the exact proof."}
+              Hit Check Answer — we&apos;ll catch conflicts, ignore noise, and cite the exact proof.
             </p>
           </div>
         </div>
 
-        {!isEmpty &&
-          inputSnapshot &&
-          inputSnapshot.activeTwistLabels.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 pl-[54px]">
-              {inputSnapshot.activeTwistLabels.map((label) => (
-                <span
-                  key={label}
-                  className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-text)]"
-                >
-                  {label}
-                </span>
-              ))}
-            </div>
-          )}
+        {inputSnapshot && inputSnapshot.activeTwistLabels.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pl-[54px]">
+            {inputSnapshot.activeTwistLabels.map((label) => (
+              <span
+                key={label}
+                className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-text)]"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+        )}
       </section>
     );
   }
@@ -355,7 +493,7 @@ export function ResultsPanel({
   return (
     <section data-hover-zone="results" className="flex flex-col gap-3">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+      <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-2 px-0.5">
         {viewMode === "json" ? (
           <button
             type="button"
@@ -470,6 +608,7 @@ export function ResultsPanel({
               result={result}
               allDocuments={allDocuments}
               isStale={isStale}
+              jointCheck={jointCheck}
             />
           </div>
 

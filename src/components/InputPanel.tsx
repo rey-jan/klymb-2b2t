@@ -58,6 +58,7 @@ interface InputPanelProps {
   focusedDocId?: string | null;
   onFocusDocChange?: (id: string | null) => void;
   onHoverDoc: (id: string | null) => void;
+  questionMatchedIds?: Set<string>;
 }
 
 type PoolViewMode = "cards" | "json";
@@ -69,6 +70,8 @@ function DocChip({
   isCited,
   isSuperseded,
   isHighlighted,
+  isQuestionMatch,
+  isQuestionDimmed,
   isJustAdded,
   isTwistAdded,
   onSelect,
@@ -81,6 +84,8 @@ function DocChip({
   isCited: boolean;
   isSuperseded: boolean;
   isHighlighted: boolean;
+  isQuestionMatch: boolean;
+  isQuestionDimmed: boolean;
   isJustAdded: boolean;
   isTwistAdded: boolean;
   onSelect: () => void;
@@ -89,15 +94,20 @@ function DocChip({
 }) {
   const meta = DOC_GROUP_META[group];
   const label = getDocChipLabel(record);
+  const brightRing = isSelected || isHighlighted || isJustAdded || isQuestionMatch;
 
   return (
     <div
       data-doc-id={record.id}
       onMouseEnter={() => onHoverChange(record.id)}
       onMouseLeave={() => onHoverChange(null)}
-      className={`cw-glow cw-glow-sm group inline-flex max-w-full items-center gap-1 rounded-full border py-1 pr-1.5 pl-2.5 text-[12px] font-medium transition-colors duration-150 ${
-        isSelected || isHighlighted || isJustAdded
-          ? "border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--foreground)] ring-1 ring-[#FF4D2D]/35"
+      className={`cw-glow cw-glow-sm group inline-flex max-w-full items-center gap-1 rounded-full border py-1 pr-1.5 pl-2.5 text-[12px] font-medium transition-all duration-150 ${
+        brightRing
+          ? isQuestionMatch && !isSelected && !isHighlighted
+            ? "border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--foreground)] ring-2 ring-[#FF4D2D]/35 opacity-100"
+            : "border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--foreground)] ring-1 ring-[#FF4D2D]/35 opacity-100"
+          : isQuestionDimmed
+          ? `${meta.chipClass} opacity-40 hover:opacity-90`
           : isSuperseded
           ? "border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[var(--ink-muted)] opacity-70"
           : isCited
@@ -168,12 +178,18 @@ export function InputPanel({
   focusedDocId = null,
   onFocusDocChange,
   onHoverDoc,
+  questionMatchedIds,
 }: InputPanelProps) {
   const [poolView, setPoolView] = useState<PoolViewMode>("cards");
   const [otherOpen, setOtherOpen] = useState(false);
   const [lastStudentId, setLastStudentId] = useState<string | null>(null);
   const [lastCompanyId, setLastCompanyId] = useState<string | null>(null);
+  const fillClickRef = useRef(0);
   const trayRef = useRef<HTMLDivElement | null>(null);
+
+  const hasQuestionMatches = Boolean(
+    questionMatchedIds && questionMatchedIds.size > 0
+  );
 
   const peekDocId = focusedDocId;
   const setPeekDocId = (next: string | null) => {
@@ -224,14 +240,20 @@ export function InputPanel({
       const companyDoc =
         grouped.company_rule.find((d) => d.id === lastCompanyId) ?? null;
       if (companyDoc) {
-        onSmartFillQuestion(buildSuggestedQuestion(doc, companyDoc), false);
+        onSmartFillQuestion(
+          buildSuggestedQuestion(doc, companyDoc, fillClickRef.current),
+          false
+        );
       }
     } else if (group === "company_rule") {
       setLastCompanyId(doc.id);
       const studentDoc =
         grouped.student.find((d) => d.id === lastStudentId) ?? null;
       if (studentDoc) {
-        onSmartFillQuestion(buildSuggestedQuestion(studentDoc, doc), false);
+        onSmartFillQuestion(
+          buildSuggestedQuestion(studentDoc, doc, fillClickRef.current),
+          false
+        );
       }
     }
   };
@@ -239,14 +261,53 @@ export function InputPanel({
   const canSuggestQuestion =
     grouped.student.length > 0 && grouped.company_rule.length > 0;
 
+  const otherMatchedCount = useMemo(() => {
+    if (!hasQuestionMatches || !questionMatchedIds) return 0;
+    let count = 0;
+    for (const doc of grouped.other) {
+      if (questionMatchedIds.has(doc.id)) count += 1;
+    }
+    return count;
+  }, [grouped.other, hasQuestionMatches, questionMatchedIds]);
+
   const handleFillQuestionShortcut = () => {
-    const sDoc =
-      grouped.student.find((d) => d.id === lastStudentId) ?? grouped.student[0];
-    const cDoc =
-      grouped.company_rule.find((d) => d.id === lastCompanyId) ??
-      grouped.company_rule[0];
-    if (!sDoc || !cDoc) return;
-    onSmartFillQuestion(buildSuggestedQuestion(sDoc, cDoc), true);
+    const students = grouped.student;
+    const companies = grouped.company_rule;
+    if (students.length === 0 || companies.length === 0) return;
+
+    const clickIdx = fillClickRef.current;
+    fillClickRef.current += 1;
+    const phrasingIdx = clickIdx;
+
+    const peekedStudent = peekDoc
+      ? students.find((d) => d.id === peekDoc.id) ?? null
+      : null;
+    const peekedCompany = peekDoc
+      ? companies.find((d) => d.id === peekDoc.id) ?? null
+      : null;
+
+    let sDoc: DocumentRecord;
+    let cDoc: DocumentRecord;
+
+    if (peekedStudent) {
+      // Respect the currently selected/highlighted student chip; cycle companies
+      sDoc = peekedStudent;
+      cDoc = companies[clickIdx % companies.length];
+    } else if (peekedCompany) {
+      // Respect the currently selected/highlighted company chip; cycle students
+      cDoc = peekedCompany;
+      sDoc = students[clickIdx % students.length];
+    } else {
+      // Cycle all (student, company) pairs smoothly on repeat clicks
+      const totalPairs = students.length * companies.length;
+      const pairIdx = clickIdx % totalPairs;
+      sDoc = students[Math.floor(pairIdx / companies.length)];
+      cDoc = companies[pairIdx % companies.length];
+    }
+
+    setLastStudentId(sDoc.id);
+    setLastCompanyId(cDoc.id);
+    onSmartFillQuestion(buildSuggestedQuestion(sDoc, cDoc, phrasingIdx), true);
   };
 
   const peekGroup = peekDoc ? resolveDocGroup(peekDoc, manualGroupTags) : "other";
@@ -265,10 +326,10 @@ export function InputPanel({
     <section
       ref={trayRef}
       aria-labelledby="workspace-tray-heading"
-      className="flex flex-col gap-3"
+      className="flex flex-1 flex-col gap-3"
     >
       {/* Header row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+      <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex flex-wrap items-center gap-2">
           <h3
             id="workspace-tray-heading"
@@ -290,14 +351,24 @@ export function InputPanel({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {canSuggestQuestion && poolView === "cards" && (
+          {poolView === "cards" && (
             <button
               type="button"
+              disabled={!canSuggestQuestion}
               onClick={handleFillQuestionShortcut}
-              title="Auto-fill the question from your Student & Company docs"
-              className="cw-glow cw-glow-sm inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--background)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[#FF4D2D]/50 hover:text-[var(--foreground)] cursor-pointer"
+              title={
+                canSuggestQuestion
+                  ? "Fill a natural question from your Student & Company docs (click again to cycle)"
+                  : "Add at least one student and one company/rule doc to auto-fill"
+              }
+              className="cw-glow cw-glow-sm inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--background)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[#FF4D2D]/50 hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-[var(--border-hairline)] disabled:hover:text-[var(--ink-secondary)] cursor-pointer"
             >
-              <Sparkles aria-hidden="true" className="h-3 w-3 text-[#FF4D2D]" />
+              <Sparkles
+                aria-hidden="true"
+                className={`h-3 w-3 ${
+                  canSuggestQuestion ? "text-[#FF4D2D]" : "text-[var(--ink-muted)]"
+                }`}
+              />
               <span>Fill question</span>
             </button>
           )}
@@ -348,7 +419,7 @@ export function InputPanel({
       {poolView === "cards" ? (
         <div
           data-hover-zone="pool"
-          className="flex flex-col gap-2.5"
+          className="flex flex-1 flex-col gap-2.5"
         >
           {jsonError ? (
             <div className="flex flex-col items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-200">
@@ -370,7 +441,19 @@ export function InputPanel({
           ) : documents.length === 0 && removedDocs.length === 0 ? (
             <SpotlightCard
               as="div"
-              className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--surface-subtle)] px-5 py-9 text-center"
+              role="button"
+              tabIndex={0}
+              ariaLabel="Open Add docs modal to upload files"
+              dataCursor="UPLOAD"
+              onClick={onOpenUploadModal}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onOpenUploadModal();
+                }
+              }}
+              className="flex min-h-[220px] flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--surface-subtle)] px-5 py-9 text-center transition-colors duration-200 hover:border-[#FF4D2D]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/50"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-muted)]">
                 <Inbox className="h-5 w-5" />
@@ -386,7 +469,11 @@ export function InputPanel({
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={onOpenUploadModal}
+                  data-cursor="UPLOAD"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenUploadModal();
+                  }}
                   className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--foreground)] transition-colors hover:border-[#FF4D2D]/60 cursor-pointer"
                 >
                   <Upload className="h-3.5 w-3.5" />
@@ -394,7 +481,10 @@ export function InputPanel({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPoolView("json")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPoolView("json");
+                  }}
                   className="text-[12px] font-medium text-[var(--ink-muted)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--foreground)] cursor-pointer"
                 >
                   Paste JSON
@@ -463,6 +553,10 @@ export function InputPanel({
                         isCited={Boolean(citedIds?.has(doc.id))}
                         isSuperseded={Boolean(supersededIds?.has(doc.id))}
                         isHighlighted={hoveredDocId === doc.id}
+                        isQuestionMatch={Boolean(questionMatchedIds?.has(doc.id))}
+                        isQuestionDimmed={
+                          hasQuestionMatches && !questionMatchedIds?.has(doc.id)
+                        }
                         isJustAdded={
                           recentlyHighlighted?.kind === "added" &&
                           highlightIdsSet.has(doc.id)
@@ -522,6 +616,10 @@ export function InputPanel({
                         isCited={Boolean(citedIds?.has(doc.id))}
                         isSuperseded={Boolean(supersededIds?.has(doc.id))}
                         isHighlighted={hoveredDocId === doc.id}
+                        isQuestionMatch={Boolean(questionMatchedIds?.has(doc.id))}
+                        isQuestionDimmed={
+                          hasQuestionMatches && !questionMatchedIds?.has(doc.id)
+                        }
                         isJustAdded={
                           recentlyHighlighted?.kind === "added" &&
                           highlightIdsSet.has(doc.id)
@@ -554,6 +652,11 @@ export function InputPanel({
                       <span className="tabular-nums text-[var(--ink-muted)]">
                         {grouped.other.length}
                       </span>
+                      {otherMatchedCount > 0 && (
+                        <span className="rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--accent-text)]">
+                          {otherMatchedCount} matched
+                        </span>
+                      )}
                     </span>
                     <ChevronDown
                       aria-hidden="true"
@@ -575,6 +678,13 @@ export function InputPanel({
                             isCited={Boolean(citedIds?.has(doc.id))}
                             isSuperseded={Boolean(supersededIds?.has(doc.id))}
                             isHighlighted={hoveredDocId === doc.id}
+                            isQuestionMatch={Boolean(
+                              questionMatchedIds?.has(doc.id)
+                            )}
+                            isQuestionDimmed={
+                              hasQuestionMatches &&
+                              !questionMatchedIds?.has(doc.id)
+                            }
                             isJustAdded={
                               recentlyHighlighted?.kind === "added" &&
                               highlightIdsSet.has(doc.id)

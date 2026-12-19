@@ -24,8 +24,10 @@ import { ScrollProgressBar } from "./ScrollProgressBar";
 import { ScrollReveal } from "./ScrollReveal";
 import { SmoothScroll, smoothScrollTo } from "./SmoothScroll";
 import { UploadModal } from "./UploadModal";
+import type { JointCheckInfo } from "./VerdictBanner";
 import {
   allocateUniqueIds,
+  matchDocsInQuestion,
   type DocGroupTag,
 } from "./docGrouping";
 import { SAMPLE_CASES, runMockAnalysis } from "./mockData";
@@ -47,6 +49,8 @@ import type {
   SampleCase,
   VerdictType,
 } from "./types";
+
+const CLIENT_TIMEOUT_MS = 35_000;
 
 const VERDICT_HEADLINES: Record<VerdictType, string> = {
   eligible: "Eligible for Placement Drive",
@@ -282,6 +286,8 @@ export function ContextWarWorkspace() {
 
   const [uploadModalOpen, setUploadModalOpen] = useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [jointCheck, setJointCheck] = useState<JointCheckInfo | null>(null);
   const [hasPendingChanges, setHasPendingChanges] = useState<boolean>(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [recentlyHighlighted, setRecentlyHighlighted] =
@@ -415,6 +421,12 @@ export function ContextWarWorkspace() {
     [jsonText]
   );
 
+  // Visual highlighting & multi-entity detection ONLY — Check Answer always sends all `documents`.
+  const questionMatch = useMemo(
+    () => matchDocsInQuestion(question, documents, manualGroupTags),
+    [documents, manualGroupTags, question]
+  );
+
   const twistsEnabled = Boolean(activeSampleId && !isCustomJson);
 
   const removedDocs = useMemo(() => {
@@ -481,7 +493,12 @@ export function ContextWarWorkspace() {
   }, []);
 
   const analyzeViaApi = useCallback(
-    async (caseId: string, q: string, docs: DocumentRecord[]) => {
+    async (
+      caseId: string,
+      q: string,
+      docs: DocumentRecord[],
+      jointInfo: JointCheckInfo | null
+    ) => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -490,6 +507,16 @@ export function ContextWarWorkspace() {
       const requestId = ++requestIdRef.current;
       isAnalyzingRef.current = true;
       setIsAnalyzing(true);
+      setAnalysisError(null);
+      setJointCheck(jointInfo);
+
+      let timedOut = false;
+      const timeoutId = window.setTimeout(() => {
+        if (requestId === requestIdRef.current) {
+          timedOut = true;
+          controller.abort();
+        }
+      }, CLIENT_TIMEOUT_MS);
 
       const timestamp = new Date().toLocaleTimeString([], {
         hour: "2-digit",
@@ -541,8 +568,16 @@ export function ContextWarWorkspace() {
 
         setResult(mapApiResponseToResult(data, docs, timestamp));
       } catch (err) {
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+        if (timedOut) {
+          setAnalysisError(
+            "This check took longer than 35 seconds and was stopped so it wouldn't hang. Please try again."
+          );
+          return;
+        }
         if (
-          requestId !== requestIdRef.current ||
           controller.signal.aborted ||
           (err instanceof DOMException && err.name === "AbortError")
         ) {
@@ -557,6 +592,7 @@ export function ContextWarWorkspace() {
             err instanceof Error ? err.message : "Failed to reach backend",
         });
       } finally {
+        window.clearTimeout(timeoutId);
         if (requestId === requestIdRef.current) {
           abortControllerRef.current = null;
           isAnalyzingRef.current = false;
@@ -669,6 +705,8 @@ export function ContextWarWorkspace() {
       setJsonText(JSON.stringify(sample.documents, null, 2));
       setUploadStatus(null);
       setResult(null);
+      setAnalysisError(null);
+      setJointCheck(null);
       setViewMode("visual");
       setHasPendingChanges(true);
       clearHighlight();
@@ -697,6 +735,8 @@ export function ContextWarWorkspace() {
     setJsonText("[]");
     setUploadStatus(null);
     setResult(null);
+    setAnalysisError(null);
+    setJointCheck(null);
     setViewMode("visual");
     setHasPendingChanges(false);
     setFocusedDocId(null);
@@ -802,6 +842,7 @@ export function ContextWarWorkspace() {
         }
         return prev;
       });
+      setAnalysisError(null);
       setHasPendingChanges(true);
     },
     []
@@ -810,6 +851,7 @@ export function ContextWarWorkspace() {
   const handleQuestionChange = (val: string) => {
     cancelInFlightAnalysis();
     setQuestion(val);
+    setAnalysisError(null);
     setHasPendingChanges(true);
   };
 
@@ -821,6 +863,7 @@ export function ContextWarWorkspace() {
     setTwists(DEFAULT_TWIST_STATE);
     setActiveSampleId(null);
     activeSampleIdRef.current = null;
+    setAnalysisError(null);
     setHasPendingChanges(true);
     clearHighlight();
   };
@@ -845,12 +888,28 @@ export function ContextWarWorkspace() {
     applyHoverState(null);
     clearHighlight();
     setHasPendingChanges(false);
+    setAnalysisError(null);
 
     const caseId = activeSampleId
       ? `sample-${activeSampleId}${hasActiveTwists(twists) ? "-twist" : ""}`
       : "custom-case";
 
-    void analyzeViaApi(caseId, question, documents);
+    const currentJointCheck: JointCheckInfo | null =
+      questionMatch.multiStudent || questionMatch.multiCompany
+        ? {
+            kind:
+              questionMatch.multiStudent && questionMatch.multiCompany
+                ? "both"
+                : questionMatch.multiStudent
+                ? "students"
+                : "companies",
+            studentCount: questionMatch.studentEntityCount,
+            companyCount: questionMatch.companyEntityCount,
+          }
+        : null;
+
+    // CRITICAL: Always send the full combined `documents` array unchanged (1 API call per click).
+    void analyzeViaApi(caseId, question, documents, currentJointCheck);
 
     // Mobile / narrow stacked layout only: glide smoothly down to the verdict (never on desktop)
     if (
@@ -870,6 +929,10 @@ export function ContextWarWorkspace() {
     isAnalyzing,
     jsonError,
     question,
+    questionMatch.companyEntityCount,
+    questionMatch.multiCompany,
+    questionMatch.multiStudent,
+    questionMatch.studentEntityCount,
     twists,
   ]);
 
@@ -924,6 +987,29 @@ export function ContextWarWorkspace() {
     question.trim().length > 0 ||
     Boolean(result) ||
     Boolean(uploadStatus);
+
+  const isEmptyWorkspace =
+    documents.length === 0 &&
+    removedDocs.length === 0 &&
+    !jsonError &&
+    !result &&
+    !isAnalyzing &&
+    !analysisError;
+
+  const prevModalOpenRef = useRef(false);
+  const prevDocCountRef = useRef(documents.length);
+
+  // Immediately reset the custom cursor when the Add docs modal opens or docs appear
+  useEffect(() => {
+    const modalJustOpened = !prevModalOpenRef.current && uploadModalOpen;
+    const docsJustLoaded = prevDocCountRef.current === 0 && documents.length > 0;
+    prevModalOpenRef.current = uploadModalOpen;
+    prevDocCountRef.current = documents.length;
+
+    if (modalJustOpened || docsJustLoaded) {
+      window.dispatchEvent(new CustomEvent("cw-cursor-reset"));
+    }
+  }, [documents.length, uploadModalOpen]);
 
   return (
     <div className="min-h-dvh bg-[var(--background)] text-[var(--foreground)] selection:bg-[#FF4D2D]/25 selection:text-[var(--foreground)]">
@@ -1107,6 +1193,51 @@ export function ContextWarWorkspace() {
               </div>
             </div>
 
+            {/* Inline multi-student / multi-company notice + one-click quick-switch pills */}
+            {(questionMatch.multiStudent || questionMatch.multiCompany) && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="cw-animate-verdict mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-xl border border-amber-300/80 bg-amber-50/75 px-3 py-2 text-[12px] text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/35 dark:text-amber-100"
+              >
+                <AlertTriangle
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400"
+                />
+                <span>
+                  {questionMatch.multiStudent && questionMatch.multiCompany
+                    ? `${questionMatch.studentEntityCount} students & ${questionMatch.companyEntityCount} companies in one question — this checker gives one verdict at a time.`
+                    : questionMatch.multiStudent
+                    ? `${questionMatch.studentEntityCount} students in one question — this checker gives one verdict at a time.`
+                    : `${questionMatch.companyEntityCount} companies in one question — this checker gives one verdict at a time.`}
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {questionMatch.studentQuickSwitches.map((opt) => (
+                    <button
+                      key={`sw-s-${opt.id}`}
+                      type="button"
+                      onClick={() => handleQuestionChange(opt.nextQuestion)}
+                      title={`Switch question to: ${opt.nextQuestion}`}
+                      className="cw-glow cw-glow-sm inline-flex items-center rounded-full border border-amber-400/70 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-amber-950 transition-colors hover:border-[#FF4D2D] hover:text-[var(--accent-text)] dark:border-amber-500/45 dark:bg-amber-950/80 dark:text-amber-100 dark:hover:border-[#FF4D2D] cursor-pointer"
+                    >
+                      Check {opt.label} only
+                    </button>
+                  ))}
+                  {questionMatch.companyQuickSwitches.map((opt) => (
+                    <button
+                      key={`sw-c-${opt.id}`}
+                      type="button"
+                      onClick={() => handleQuestionChange(opt.nextQuestion)}
+                      title={`Switch question to: ${opt.nextQuestion}`}
+                      className="cw-glow cw-glow-sm inline-flex items-center rounded-full border border-amber-400/70 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-amber-950 transition-colors hover:border-[#FF4D2D] hover:text-[var(--accent-text)] dark:border-amber-500/45 dark:bg-amber-950/80 dark:text-amber-100 dark:hover:border-[#FF4D2D] cursor-pointer"
+                    >
+                      Check {opt.label} only
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Twists row: interactive for sample cases, softly disabled with quick hint otherwise */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-4">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1159,8 +1290,16 @@ export function ContextWarWorkspace() {
             </div>
 
             {/* Clean 2-column grid */}
-            <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-7">
-              <div className="lg:col-span-5 lg:sticky lg:top-6">
+            <div
+              className={`mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7 ${
+                isEmptyWorkspace ? "items-stretch" : "items-start"
+              }`}
+            >
+              <div
+                className={`flex flex-col lg:col-span-5 ${
+                  isEmptyWorkspace ? "" : "lg:sticky lg:top-6"
+                }`}
+              >
                 <InputPanel
                   jsonText={jsonText}
                   onJsonTextChange={handleJsonTextChange}
@@ -1182,19 +1321,27 @@ export function ContextWarWorkspace() {
                   focusedDocId={focusedDocId}
                   onFocusDocChange={setFocusedDocId}
                   onHoverDoc={handleHoverFromPool}
+                  questionMatchedIds={questionMatch.matchedIds}
                 />
               </div>
 
-              <div id="results-panel" className="scroll-mt-6 lg:col-span-7">
+              <div
+                id="results-panel"
+                className="flex flex-col scroll-mt-6 lg:col-span-7"
+              >
                 <ResultsPanel
                   result={result}
                   allDocuments={documents}
                   isAnalyzing={isAnalyzing}
+                  analysisError={analysisError}
+                  onRetryAnalyze={handleAnalyze}
+                  jointCheck={jointCheck}
                   viewMode={viewMode}
                   onViewModeChange={setViewMode}
                   hoveredDocId={hoveredDocId}
                   onHoverDoc={handleHoverFromResults}
                   onSelectDoc={(id) => setFocusedDocId(id)}
+                  onOpenUploadModal={() => setUploadModalOpen(true)}
                   inputSnapshot={{
                     docCount: documents.length,
                     activeTwistLabels,
