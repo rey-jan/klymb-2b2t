@@ -1,21 +1,70 @@
 {
   "endpoint": "https://klymb-2b2t.vercel.app/api/context-war",
-  "timestamp": "2026-12-19T11:53:04.877Z",
+  "timestamp": "2026-12-19T14:17:19.835Z",
   "summary": {
-    "total": 1,
-    "exactPass": 0,
-    "decisionPass": 1,
-    "idsPass": 1,
-    "avgLatencyMs": 8937,
-    "avgF1OutOf120": 51.4
+    "total": 4,
+    "concurrency": 4,
+    "totalWallMs": 1995,
+    "exactPass": 4,
+    "decisionPass": 4,
+    "idsPass": 4,
+    "avgLatencyMs": 1787,
+    "avgF1OutOf60": 60,
+    "avgEstScoreOutOf100": 100,
+    "transportIssues": {
+      "http429": 0,
+      "http503": 0,
+      "http504": 0,
+      "httpOtherNon200": 0,
+      "timeouts": 0,
+      "invalidJson": 0,
+      "networkErrors": 0
+    }
   },
   "results": [
+    {
+      "name": "01-eligible-buried-in-noise",
+      "category": "noise_dilution",
+      "notes": "Clear eligible buried among 25 unrelated campus/drive docs. Checks that proof stays minimal (3 IDs, not padded to 5).",
+      "docCount": 28,
+      "latencyMs": 1994,
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "P-CORE-14",
+        "REC-KAVYA-T",
+        "REC-KAVYA-O"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "P-CORE-14",
+        "REC-KAVYA-T",
+        "REC-KAVYA-O"
+      ],
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
     {
       "name": "09-equal-authority-conflict-cgpa",
       "category": "authority_conflict",
       "notes": "Same-date, equal-authority Registrar vs CoE verified CGPA notices directly contradict (7.68 vs 7.39) across 7.50 cutoff.",
       "docCount": 26,
-      "latencyMs": 8937,
+      "latencyMs": 1863,
       "expectedDecision": "insufficient_info",
       "expectedIds": [
         "POL-STR-01",
@@ -27,8 +76,7 @@
       "returnedIds": [
         "POL-STR-01",
         "REG-KAB-08",
-        "COE-KAB-19",
-        "OFF-KAB-13"
+        "COE-KAB-19"
       ],
       "idsValid": true,
       "idsValidDetail": {
@@ -37,24 +85,96 @@
         "allStrings": true,
         "allExist": true
       },
-      "extraIds": [
-        "OFF-KAB-13"
-      ],
+      "extraIds": [],
       "missingIds": [],
       "extraResponseKeys": [],
-      "f1Score120": 51.4,
+      "f1Score60": 60,
+      "estScore100": 100,
       "decisionOk": true,
-      "passed": false,
-      "error": null,
-      "rawBody": {
-        "decision": "insufficient_info",
-        "evidence": [
-          "POL-STR-01",
-          "REG-KAB-08",
-          "COE-KAB-19",
-          "OFF-KAB-13"
-        ]
-      }
+      "passed": true,
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "14-multihop-override-retraction",
+      "category": "multihop_precedence",
+      "notes": "4-step policy chain: draft (6.50) -> final v1 (7.50) -> addendum v2 (8.25) -> retraction v3 canceling v2 and reinstating v1 (7.50). Student has 7.80 -> eligible.",
+      "docCount": 28,
+      "latencyMs": 1460,
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "AET-POL-V1",
+        "AET-RET-V3",
+        "TRN-DIY-11",
+        "OFF-DIY-22"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "AET-POL-V1",
+        "AET-RET-V3",
+        "TRN-DIY-11",
+        "OFF-DIY-22"
+      ],
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
+    },
+    {
+      "name": "16-hard-5-id-boundary",
+      "category": "five_id_boundary",
+      "notes": "Minimal proof legitimately requires exactly 5 distinct IDs (base policy + HR addendum + CoE revaluation + TPO waiver + offer ledger). Tests never creeping to 6 IDs.",
+      "docCount": 28,
+      "latencyMs": 1829,
+      "expectedDecision": "eligible",
+      "expectedIds": [
+        "POL-VLT-01",
+        "AMD-VLT-02",
+        "COE-REV-03",
+        "WAV-TPO-04",
+        "OFF-NIK-05"
+      ],
+      "httpStatus": 200,
+      "actualDecision": "eligible",
+      "returnedIds": [
+        "POL-VLT-01",
+        "AMD-VLT-02",
+        "COE-REV-03",
+        "WAV-TPO-04",
+        "OFF-NIK-05"
+      ],
+      "idsValid": true,
+      "idsValidDetail": {
+        "countOk": true,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [],
+      "extraResponseKeys": [],
+      "f1Score60": 60,
+      "estScore100": 100,
+      "decisionOk": true,
+      "passed": true,
+      "isTimeout": false,
+      "isInvalidJson": false,
+      "error": null
     }
   ]
 }
