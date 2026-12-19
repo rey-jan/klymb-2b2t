@@ -136,61 +136,22 @@ body {
   overflow-x: clip;
 }
 
-/* Smooth View Transition radial theme reveal */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+/* Disable all inner element transitions for one frame during theme swap */
+html.cw-no-transitions *,
+html.cw-no-transitions *::before,
+html.cw-no-transitions *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
 }
 
-html.cw-theme-transitioning::view-transition-old(root) {
-  z-index: 1;
-}
-
-html.cw-theme-transitioning::view-transition-new(root) {
-  z-index: 2;
-}
-
-/* Keep the animated pull cord live on top during radial theme reveal */
-.cw-pull-cord-layer {
-  view-transition-name: cw-pull-cord;
-}
-
-::view-transition-group(cw-pull-cord) {
-  z-index: 100;
-  animation: none;
-}
-
-::view-transition-old(cw-pull-cord) {
-  display: none;
-}
-
-::view-transition-new(cw-pull-cord) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-/* Fallback smooth color fade when View Transitions aren't supported */
-html.cw-theme-fade,
-html.cw-theme-fade body,
-html.cw-theme-fade section,
-html.cw-theme-fade article,
-html.cw-theme-fade footer,
-html.cw-theme-fade div,
-html.cw-theme-fade button,
-html.cw-theme-fade a,
-html.cw-theme-fade textarea,
-html.cw-theme-fade pre,
-html.cw-theme-fade span,
-html.cw-theme-fade h1,
-html.cw-theme-fade h2,
-html.cw-theme-fade h3,
-html.cw-theme-fade h4,
-html.cw-theme-fade p {
-  transition-property: background-color, border-color, color, fill, stroke,
-    box-shadow !important;
-  transition-duration: 340ms !important;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+/* Lightweight GPU-only theme switch scrim (no per-node transition storms) */
+.cw-theme-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
 }
 
 /* Hide native cursor only when custom cursor is active on fine desktop pointers */
@@ -259,7 +220,7 @@ html.cw-theme-fade p {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.12s ease;
   background: radial-gradient(
     340px circle at var(--mx, 50%) var(--my, 50%),
     var(--spotlight-accent),
@@ -464,24 +425,5 @@ html.cw-theme-fade p {
 
   .cw-accordion {
     transition: none !important;
-  }
-
-  html.cw-theme-fade,
-  html.cw-theme-fade body,
-  html.cw-theme-fade section,
-  html.cw-theme-fade article,
-  html.cw-theme-fade footer,
-  html.cw-theme-fade div,
-  html.cw-theme-fade button,
-  html.cw-theme-fade a,
-  html.cw-theme-fade textarea,
-  html.cw-theme-fade pre,
-  html.cw-theme-fade span,
-  html.cw-theme-fade h1,
-  html.cw-theme-fade h2,
-  html.cw-theme-fade h3,
-  html.cw-theme-fade h4,
-  html.cw-theme-fade p {
-    transition-duration: 180ms !important;
   }
 }

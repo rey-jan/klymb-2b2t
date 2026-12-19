@@ -173,15 +173,14 @@ export function CustomCursor() {
     };
 
     const onCordCursor = (e: Event) => {
-      const detail = (e as CustomEvent<{ dragging?: boolean; label?: string }>)
-        .detail;
+      const detail = (e as CustomEvent<{ dragging?: boolean }>).detail;
       if (!detail) return;
       cordDragging = Boolean(detail.dragging);
       if (cordDragging) {
         hovering = true;
         dot.style.opacity = "1";
         ring.style.opacity = "1";
-        updateLabel((detail.label ?? "PULL").toUpperCase());
+        updateLabel("");
       } else if (visible) {
         const el = document.elementFromPoint(targetX, targetY) as HTMLElement | null;
         const interactive = el?.closest<HTMLElement>(

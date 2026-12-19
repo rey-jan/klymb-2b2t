@@ -145,16 +145,16 @@ function PoolDocumentCard({
       onKeyDown={handleKeyDown}
       onMouseEnter={() => onHoverChange(record.id)}
       onMouseLeave={() => onHoverChange(null)}
-      className={`shrink-0 cursor-pointer rounded-xl border p-3.5 text-left transition-[color,background-color,border-color,opacity] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
+      className={`shrink-0 cursor-pointer rounded-xl border p-3.5 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
         isHighlighted
-          ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100 ring-2 ring-[#FF4D2D]/20 shadow-[0_6px_20px_-8px_rgba(255,77,45,0.28)]"
+          ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100"
           : isDimmedByHover
-          ? "border-[var(--border-hairline)] bg-[var(--surface)] opacity-45 hover:opacity-100"
+          ? "border-[var(--border-hairline)] bg-[var(--surface)] opacity-50"
           : isSuperseded
-          ? "border-[var(--border-hairline)] bg-[var(--background)]/75 opacity-65 hover:opacity-95"
+          ? "border-[var(--border-hairline)] bg-[var(--background)]/75 opacity-65"
           : isCited
-          ? "border-[var(--foreground)]/25 bg-[var(--surface)] shadow-[0_2px_12px_-6px_rgba(0,0,0,0.18)] hover:border-[#FF4D2D]/50"
-          : "border-[var(--border-hairline)] bg-[var(--surface)] hover:border-[var(--foreground)]/30 hover:bg-[var(--surface-tint)]"
+          ? "border-[var(--foreground)]/25 bg-[var(--surface)] opacity-100"
+          : "border-[var(--border-hairline)] bg-[var(--surface)] opacity-100"
       }`}
     >
       {/* Top row: mono ID + source + authority pill + chevron */}
@@ -291,7 +291,9 @@ export function InputPanel({
       const targetScrollTop =
         offsetInsideContainer - (container.clientHeight - cardRect.height) / 2;
 
-      smoothScrollContainerTo(container, targetScrollTop);
+      smoothScrollContainerTo(container, targetScrollTop, {
+        yieldToUser: true,
+      });
     }, 60);
 
     return () => window.clearTimeout(timer);
@@ -440,6 +442,7 @@ export function InputPanel({
               <div
                 ref={poolScrollRef}
                 data-smooth-scroll
+                data-hover-zone="pool"
                 className="cw-scroll flex max-h-[460px] flex-col gap-2.5 overflow-y-auto overscroll-contain pr-1.5"
               >
                 {documents.map((doc) => (
