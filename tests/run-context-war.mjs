@@ -12,6 +12,7 @@ function parseArgs(argv) {
     url: process.env.TARGET_URL || process.env.API_URL || DEFAULT_BASE_URL,
     filter: "",
     timeoutMs: Number(process.env.REQUEST_TIMEOUT_MS || 65_000),
+    concurrency: Number(process.env.CONCURRENCY || 1),
     validateOnly: false,
   };
 
@@ -24,7 +25,21 @@ function parseArgs(argv) {
       args.filter = arg.slice("--filter=".length);
     } else if (arg.startsWith("--timeout=")) {
       args.timeoutMs = Number(arg.slice("--timeout=".length));
+    } else if (arg.startsWith("--concurrency=")) {
+      args.concurrency = Number(arg.slice("--concurrency=".length));
+    } else if (arg.startsWith("--burst=")) {
+      args.concurrency = Number(arg.slice("--burst=".length));
     }
+  }
+
+  if (!Number.isFinite(args.concurrency) || args.concurrency < 1) {
+    args.concurrency = 1;
+  } else {
+    args.concurrency = Math.floor(args.concurrency);
+  }
+
+  if (!Number.isFinite(args.timeoutMs) || args.timeoutMs < 1000) {
+    args.timeoutMs = 65_000;
   }
 
   return args;
@@ -36,6 +51,33 @@ function buildEndpointUrl(baseOrFullUrl) {
     return trimmed;
   }
   return `${trimmed}/api/context-war`;
+}
+
+function matchesFilter(tc, rawFilter) {
+  if (!rawFilter || !rawFilter.trim()) return true;
+  const numMatch = /^(\d+)-/.exec(tc.name);
+  const caseNum = numMatch ? Number(numMatch[1]) : null;
+  const lowerName = tc.name.toLowerCase();
+  const lowerCategory = String(tc.category || "").toLowerCase();
+
+  const tokens = rawFilter
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  return tokens.some((token) => {
+    const rangeMatch = /^(\d+)\s*-\s*(\d+)$/.exec(token);
+    if (rangeMatch && caseNum !== null) {
+      const start = Number(rangeMatch[1]);
+      const end = Number(rangeMatch[2]);
+      return caseNum >= Math.min(start, end) && caseNum <= Math.max(start, end);
+    }
+    if (/^\d+$/.test(token) && caseNum !== null) {
+      return caseNum === Number(token);
+    }
+    const lowerToken = token.toLowerCase();
+    return lowerName.includes(lowerToken) || lowerCategory.includes(lowerToken);
+  });
 }
 
 function validateCases(cases) {
@@ -76,7 +118,34 @@ function validateCases(cases) {
   return errors;
 }
 
-function evaluateResponse(tc, httpStatus, body) {
+function formatError(err, timeoutMs) {
+  if (!err) return null;
+  if (err instanceof Error) {
+    const parts = [`${err.name}: ${err.message}`];
+    if (err.name === "AbortError" || err.name === "TimeoutError") {
+      parts.push(`(client aborted after ${timeoutMs}ms)`);
+    }
+    if (err.cause !== undefined && err.cause !== null) {
+      const cause = err.cause;
+      if (cause instanceof Error) {
+        const code = typeof cause.code === "string" ? ` [${cause.code}]` : "";
+        parts.push(`cause=${cause.name}: ${cause.message}${code}`);
+      } else {
+        parts.push(`cause=${String(cause)}`);
+      }
+    }
+    return parts.join(" | ");
+  }
+  return String(err);
+}
+
+function truncateText(text, maxLen = 800) {
+  if (typeof text !== "string") return "";
+  const compact = text.replace(/\s+/g, " ").trim();
+  return compact.length <= maxLen ? compact : `${compact.slice(0, maxLen)}…`;
+}
+
+function evaluateResponse(tc, httpStatus, body, meta) {
   const validIdSet = new Set(tc.payload.documents.map((d) => d.id));
   const actualDecision =
     body && typeof body === "object" && typeof body.decision === "string"
@@ -94,23 +163,36 @@ function evaluateResponse(tc, httpStatus, body) {
   );
   const countOk = rawEvidence.length >= 1 && rawEvidence.length <= 5;
   const noDupes = distinct.size === rawEvidence.length;
-  const idsValid = allStrings && countOk && noDupes && allExist;
+  const idsValid =
+    httpStatus === 200 &&
+    !meta.isInvalidJson &&
+    allStrings &&
+    countOk &&
+    noDupes &&
+    allExist;
 
   const expectedSet = new Set(tc.expected.evidence);
   const extraIds = [...distinct].filter((id) => !expectedSet.has(id));
   const missingIds = tc.expected.evidence.filter((id) => !distinct.has(id));
   const matches = tc.expected.evidence.filter((id) => distinct.has(id)).length;
-  const f1Score120 =
-    rawEvidence.length + tc.expected.evidence.length > 0 && idsValid
+
+  // Context War evidence F1 is out of 60: 60 * (2 * matches / (submitted + expected))
+  // = 120 * matches / (submitted + expected). Decision is worth 40 pts.
+  const f1Score60 =
+    idsValid && distinct.size + tc.expected.evidence.length > 0
       ? (120 * matches) / (distinct.size + tc.expected.evidence.length)
       : 0;
 
   const decisionOk =
     httpStatus === 200 &&
+    !meta.isInvalidJson &&
     VALID_DECISIONS.has(actualDecision) &&
     actualDecision === tc.expected.decision;
 
-  const passed = decisionOk && idsValid && extraIds.length === 0 && missingIds.length === 0;
+  const estScore100 = idsValid ? (decisionOk ? 40 : 0) + f1Score60 : 0;
+
+  const passed =
+    decisionOk && idsValid && extraIds.length === 0 && missingIds.length === 0;
   const extraResponseKeys =
     body && typeof body === "object" && !Array.isArray(body)
       ? Object.keys(body).filter((k) => k !== "decision" && k !== "evidence")
@@ -130,7 +212,8 @@ function evaluateResponse(tc, httpStatus, body) {
     extraIds,
     missingIds,
     extraResponseKeys,
-    f1Score120: Number(f1Score120.toFixed(1)),
+    f1Score60: Number(f1Score60.toFixed(1)),
+    estScore100: Number(estScore100.toFixed(1)),
     decisionOk,
     passed,
   };
@@ -150,8 +233,10 @@ function printTable(results) {
     ["Actual", 17],
     ["IDs OK", 6],
     ["Returned IDs", 34],
-    ["Extra IDs", 20],
-    ["Missing IDs", 20],
+    ["Extra IDs", 18],
+    ["Missing IDs", 18],
+    ["F1/60", 6],
+    ["Est/100", 7],
     ["Result", 6],
   ];
 
@@ -162,24 +247,54 @@ function printTable(results) {
   console.log(sep);
 
   for (const r of results) {
+    const httpLabel = r.httpStatus ?? (r.isTimeout ? "TMOUT" : "ERR");
     const row = [
       pad(r.name.slice(0, 36), 36),
-      pad(r.httpStatus ?? "ERR", 5),
+      pad(httpLabel, 5),
       pad(r.latencyMs, 7),
       pad(r.expectedDecision, 17),
       pad(r.actualDecision ?? "N/A", 17),
       pad(r.idsValid ? "YES" : "NO", 6),
       pad(JSON.stringify(r.returnedIds).slice(0, 34), 34),
-      pad(r.extraIds.length ? r.extraIds.join(",") : "-", 20),
-      pad(r.missingIds.length ? r.missingIds.join(",") : "-", 20),
+      pad(r.extraIds.length ? r.extraIds.join(",") : "-", 18),
+      pad(r.missingIds.length ? r.missingIds.join(",") : "-", 18),
+      pad(r.f1Score60.toFixed(1), 6),
+      pad(r.estScore100.toFixed(1), 7),
       pad(r.passed ? "PASS" : r.decisionOk && r.idsValid ? "PART" : "FAIL", 6),
     ].join(" | ");
     console.log(row);
+
+    if (r.error || (r.httpStatus !== 200 && r.rawBodySnippet)) {
+      const detail = r.error || `body: ${r.rawBodySnippet}`;
+      console.log(`    ↳ error detail: ${truncateText(detail, 240)}`);
+    }
   }
   console.log("");
 }
 
-function buildMarkdownReport(endpoint, timestamp, results) {
+function summarizeTransportIssues(results) {
+  const counts = {
+    http429: results.filter((r) => r.httpStatus === 429).length,
+    http503: results.filter((r) => r.httpStatus === 503).length,
+    http504: results.filter((r) => r.httpStatus === 504).length,
+    httpOtherNon200: results.filter(
+      (r) =>
+        r.httpStatus !== null &&
+        r.httpStatus !== 200 &&
+        r.httpStatus !== 429 &&
+        r.httpStatus !== 503 &&
+        r.httpStatus !== 504
+    ).length,
+    timeouts: results.filter((r) => r.isTimeout).length,
+    invalidJson: results.filter((r) => r.isInvalidJson).length,
+    networkErrors: results.filter(
+      (r) => r.httpStatus === null && !r.isTimeout && Boolean(r.error)
+    ).length,
+  };
+  return counts;
+}
+
+function buildMarkdownReport(endpoint, timestamp, meta, results) {
   const passed = results.filter((r) => r.passed).length;
   const decisionOkCount = results.filter((r) => r.decisionOk).length;
   const idsValidCount = results.filter((r) => r.idsValid).length;
@@ -189,28 +304,42 @@ function buildMarkdownReport(endpoint, timestamp, results) {
       : 0;
   const avgF1 =
     results.length > 0
-      ? (results.reduce((a, r) => a + r.f1Score120, 0) / results.length).toFixed(1)
+      ? (results.reduce((a, r) => a + r.f1Score60, 0) / results.length).toFixed(1)
       : "0.0";
+  const avgEst =
+    results.length > 0
+      ? (results.reduce((a, r) => a + r.estScore100, 0) / results.length).toFixed(1)
+      : "0.0";
+  const issues = summarizeTransportIssues(results);
 
   const lines = [
     "# Context War Stress Test Results",
     "",
     `- **Endpoint:** \`${endpoint}\``,
     `- **Timestamp:** ${timestamp}`,
+    `- **Concurrency:** ${meta.concurrency}`,
+    `- **Total Wall Time:** ${meta.totalWallMs} ms`,
     `- **Exact Pass (decision + exact IDs):** ${passed}/${results.length}`,
     `- **Decision Match:** ${decisionOkCount}/${results.length}`,
     `- **Strict IDs Valid (1–5 distinct valid):** ${idsValidCount}/${results.length}`,
     `- **Avg Latency:** ${avgLatency} ms`,
-    `- **Avg Evidence F1 (out of 120):** ${avgF1}`,
+    `- **Avg Evidence F1 (out of 60):** ${avgF1}/60`,
+    `- **Avg Estimated Score (40 decision + 60 F1):** ${avgEst}/100`,
+    `- **Transport / Error Counts:** 429=${issues.http429}, 503=${issues.http503}, 504=${issues.http504}, other_non_200=${issues.httpOtherNon200}, timeouts=${issues.timeouts}, invalid_json=${issues.invalidJson}, network_errors=${issues.networkErrors}`,
     "",
-    "| Test | HTTP | ms | Expected | Actual | IDs OK | Returned IDs | Extra | Missing | Status |",
-    "|---|---:|---:|---|---|---|---|---|---|---|",
+    "| Test | HTTP | ms | Expected | Actual | IDs OK | Returned IDs | Extra | Missing | F1/60 | Est/100 | Status |",
+    "|---|---:|---:|---|---|---|---|---|---|---:|---:|---|",
   ];
 
   for (const r of results) {
-    const status = r.passed ? "PASS" : r.decisionOk && r.idsValid ? "PARTIAL" : "FAIL";
+    const httpLabel = r.httpStatus ?? (r.isTimeout ? "TMOUT" : "ERR");
+    const status = r.passed
+      ? "PASS"
+      : r.decisionOk && r.idsValid
+        ? "PARTIAL"
+        : "FAIL";
     lines.push(
-      `| \`${r.name}\` | ${r.httpStatus ?? "ERR"} | ${r.latencyMs} | \`${r.expectedDecision}\` | \`${r.actualDecision ?? "N/A"}\` | ${r.idsValid ? "YES" : "NO"} | \`${JSON.stringify(r.returnedIds)}\` | ${r.extraIds.length ? `\`${r.extraIds.join(", ")}\`` : "-"} | ${r.missingIds.length ? `\`${r.missingIds.join(", ")}\`` : "-"} | **${status}** |`
+      `| \`${r.name}\` | ${httpLabel} | ${r.latencyMs} | \`${r.expectedDecision}\` | \`${r.actualDecision ?? "N/A"}\` | ${r.idsValid ? "YES" : "NO"} | \`${JSON.stringify(r.returnedIds)}\` | ${r.extraIds.length ? `\`${r.extraIds.join(", ")}\`` : "-"} | ${r.missingIds.length ? `\`${r.missingIds.join(", ")}\`` : "-"} | ${r.f1Score60.toFixed(1)} | ${r.estScore100.toFixed(1)} | **${status}** |`
     );
   }
 
@@ -220,24 +349,149 @@ function buildMarkdownReport(endpoint, timestamp, results) {
     lines.push("None — all cases passed with exact decision and evidence match.");
   } else {
     for (const r of failing) {
+      const httpLabel = r.httpStatus ?? (r.isTimeout ? "TIMEOUT" : "ERR");
       lines.push(`### \`${r.name}\` (${r.category})`);
       lines.push(`- **Trap:** ${r.notes}`);
-      lines.push(`- **HTTP:** ${r.httpStatus ?? "ERR"} | **Latency:** ${r.latencyMs} ms`);
-      lines.push(`- **Decision:** expected \`${r.expectedDecision}\`, got \`${r.actualDecision ?? "N/A"}\``);
-      lines.push(`- **Evidence:** expected \`${JSON.stringify(r.expectedIds)}\`, got \`${JSON.stringify(r.returnedIds)}\``);
-      lines.push(`- **IDs Valid (1–5 distinct valid):** ${r.idsValid ? "YES" : `NO (${JSON.stringify(r.idsValidDetail)})`}`);
-      if (r.extraIds.length) lines.push(`- **Extra IDs:** \`${r.extraIds.join(", ")}\``);
-      if (r.missingIds.length) lines.push(`- **Missing IDs:** \`${r.missingIds.join(", ")}\``);
-      if (r.extraResponseKeys.length) {
-        lines.push(`- **Unexpected response keys:** \`${r.extraResponseKeys.join(", ")}\``);
+      lines.push(`- **HTTP:** ${httpLabel} | **Latency:** ${r.latencyMs} ms`);
+      lines.push(
+        `- **Decision:** expected \`${r.expectedDecision}\`, got \`${r.actualDecision ?? "N/A"}\``
+      );
+      lines.push(
+        `- **Evidence:** expected \`${JSON.stringify(r.expectedIds)}\`, got \`${JSON.stringify(r.returnedIds)}\``
+      );
+      lines.push(
+        `- **Score:** F1=${r.f1Score60.toFixed(1)}/60 | Est=${r.estScore100.toFixed(1)}/100`
+      );
+      lines.push(
+        `- **IDs Valid (1–5 distinct valid):** ${r.idsValid ? "YES" : `NO (${JSON.stringify(r.idsValidDetail)})`}`
+      );
+      if (r.extraIds.length) {
+        lines.push(`- **Extra IDs:** \`${r.extraIds.join(", ")}\``);
       }
-      if (r.error) lines.push(`- **Error:** \`${r.error}\``);
-      if (r.rawBody) lines.push(`- **Raw body:** \`${JSON.stringify(r.rawBody)}\``);
+      if (r.missingIds.length) {
+        lines.push(`- **Missing IDs:** \`${r.missingIds.join(", ")}\``);
+      }
+      if (r.extraResponseKeys.length) {
+        lines.push(
+          `- **Unexpected response keys:** \`${r.extraResponseKeys.join(", ")}\``
+        );
+      }
+      if (r.isInvalidJson) {
+        lines.push(`- **Invalid JSON response:** true`);
+      }
+      if (r.error) {
+        lines.push(`- **Error:** \`${r.error}\``);
+      }
+      if (r.rawBodySnippet) {
+        lines.push(`- **Response body snippet:** \`${r.rawBodySnippet}\``);
+      }
       lines.push("");
     }
   }
 
   return lines.join("\n") + "\n";
+}
+
+async function executeCase(tc, endpoint, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const start = performance.now();
+  let httpStatus = null;
+  let body = null;
+  let rawText = "";
+  let error = null;
+  let isTimeout = false;
+  let isInvalidJson = false;
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(tc.payload),
+      signal: controller.signal,
+    });
+    httpStatus = res.status;
+    rawText = await res.text();
+    try {
+      body = rawText.length > 0 ? JSON.parse(rawText) : null;
+      if (rawText.length === 0) {
+        isInvalidJson = true;
+        error = `HTTP ${httpStatus}: empty response body`;
+      }
+    } catch (parseErr) {
+      isInvalidJson = true;
+      body = rawText;
+      const parseMsg =
+        parseErr instanceof Error ? parseErr.message : String(parseErr);
+      error = `HTTP ${httpStatus}: invalid JSON response (${parseMsg})`;
+    }
+    if (httpStatus !== 200 && !error) {
+      const serverMsg =
+        body && typeof body === "object" && typeof body.error === "string"
+          ? body.error
+          : truncateText(rawText, 300);
+      error = `HTTP ${httpStatus}${serverMsg ? `: ${serverMsg}` : ""}`;
+    }
+  } catch (err) {
+    isTimeout =
+      err instanceof Error &&
+      (err.name === "AbortError" || err.name === "TimeoutError");
+    error = formatError(err, timeoutMs);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const latencyMs = Math.round(performance.now() - start);
+  const evaluation = evaluateResponse(tc, httpStatus, body, {
+    isInvalidJson,
+  });
+  const needsSnippet = !evaluation.passed || httpStatus !== 200 || isInvalidJson;
+
+  const record = {
+    name: tc.name,
+    category: tc.category,
+    notes: tc.notes,
+    docCount: tc.payload.documents.length,
+    latencyMs,
+    expectedDecision: tc.expected.decision,
+    expectedIds: tc.expected.evidence,
+    ...evaluation,
+    isTimeout,
+    isInvalidJson,
+    error,
+    rawBodySnippet: needsSnippet && rawText ? truncateText(rawText, 800) : undefined,
+    rawBody: !evaluation.passed ? body : undefined,
+  };
+
+  const tag = record.passed
+    ? "PASS"
+    : record.decisionOk && record.idsValid
+      ? "PART"
+      : "FAIL";
+  const httpLabel = httpStatus ?? (isTimeout ? "TMOUT" : "ERR");
+  const errSuffix = error ? ` | err=${truncateText(error, 160)}` : "";
+  console.log(
+    `[${tag}] ${tc.name} (${latencyMs}ms, HTTP ${httpLabel}) -> ${record.actualDecision ?? "N/A"} ${JSON.stringify(record.returnedIds)} | IDs=${record.idsValid ? "OK" : "BAD"} | F1=${record.f1Score60.toFixed(1)}/60${errSuffix}`
+  );
+
+  return record;
+}
+
+async function runWithConcurrency(items, concurrency, worker) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+
+  const workerCount = Math.min(concurrency, items.length);
+  const runners = Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const idx = nextIndex++;
+      if (idx >= items.length) break;
+      results[idx] = await worker(items[idx]);
+    }
+  });
+
+  await Promise.all(runners);
+  return results;
 }
 
 async function run() {
@@ -263,7 +517,7 @@ async function run() {
   }
 
   const selected = args.filter
-    ? allCases.filter((tc) => tc.name.includes(args.filter) || tc.category.includes(args.filter))
+    ? allCases.filter((tc) => matchesFilter(tc, args.filter))
     : allCases;
 
   if (selected.length === 0) {
@@ -273,61 +527,20 @@ async function run() {
 
   const endpoint = buildEndpointUrl(args.url);
   const timestamp = new Date().toISOString();
-  console.log(`Running ${selected.length} Context War stress tests against ${endpoint}`);
-  console.log(`Per-request timeout: ${args.timeoutMs} ms`);
+  console.log(
+    `Running ${selected.length} Context War stress tests against ${endpoint}`
+  );
+  console.log(
+    `Per-request timeout: ${args.timeoutMs} ms | Concurrency: ${args.concurrency}`
+  );
 
-  const results = [];
-
-  for (const tc of selected) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), args.timeoutMs);
-    const start = performance.now();
-    let httpStatus = null;
-    let body = null;
-    let error = null;
-
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(tc.payload),
-        signal: controller.signal,
-      });
-      httpStatus = res.status;
-      const text = await res.text();
-      try {
-        body = JSON.parse(text);
-      } catch {
-        body = text;
-      }
-    } catch (err) {
-      error = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-    } finally {
-      clearTimeout(timer);
-    }
-
-    const latencyMs = Math.round(performance.now() - start);
-    const evaluation = evaluateResponse(tc, httpStatus, body);
-
-    const record = {
-      name: tc.name,
-      category: tc.category,
-      notes: tc.notes,
-      docCount: tc.payload.documents.length,
-      latencyMs,
-      expectedDecision: tc.expected.decision,
-      expectedIds: tc.expected.evidence,
-      ...evaluation,
-      error,
-      rawBody: !evaluation.passed ? body : undefined,
-    };
-
-    results.push(record);
-    const tag = record.passed ? "PASS" : record.decisionOk && record.idsValid ? "PART" : "FAIL";
-    console.log(
-      `[${tag}] ${tc.name} (${latencyMs}ms, HTTP ${httpStatus ?? "ERR"}) -> ${record.actualDecision ?? "N/A"} ${JSON.stringify(record.returnedIds)}`
-    );
-  }
+  const wallStart = performance.now();
+  const results = await runWithConcurrency(
+    selected,
+    args.concurrency,
+    (tc) => executeCase(tc, endpoint, args.timeoutMs)
+  );
+  const totalWallMs = Math.round(performance.now() - wallStart);
 
   printTable(results);
 
@@ -338,11 +551,18 @@ async function run() {
     results.reduce((sum, r) => sum + r.latencyMs, 0) / results.length
   );
   const avgF1 = (
-    results.reduce((sum, r) => sum + r.f1Score120, 0) / results.length
+    results.reduce((sum, r) => sum + r.f1Score60, 0) / results.length
   ).toFixed(1);
+  const avgEst = (
+    results.reduce((sum, r) => sum + r.estScore100, 0) / results.length
+  ).toFixed(1);
+  const issues = summarizeTransportIssues(results);
 
   console.log(
-    `Summary: exact=${exactPass}/${results.length} | decision=${decisionPass}/${results.length} | valid_ids=${idsPass}/${results.length} | avg_latency=${avgMs}ms | avg_f1=${avgF1}/120`
+    `Summary: exact=${exactPass}/${results.length} | decision=${decisionPass}/${results.length} | valid_ids=${idsPass}/${results.length} | avg_latency=${avgMs}ms | wall=${totalWallMs}ms | avg_f1=${avgF1}/60 | avg_est=${avgEst}/100`
+  );
+  console.log(
+    `Transport issues: 429=${issues.http429} | 503=${issues.http503} | 504=${issues.http504} | other_non_200=${issues.httpOtherNon200} | timeouts=${issues.timeouts} | invalid_json=${issues.invalidJson} | network_errors=${issues.networkErrors}`
   );
 
   const jsonOut = path.join(__dirname, "results.json");
@@ -356,11 +576,15 @@ async function run() {
         timestamp,
         summary: {
           total: results.length,
+          concurrency: args.concurrency,
+          totalWallMs,
           exactPass,
           decisionPass,
           idsPass,
           avgLatencyMs: avgMs,
-          avgF1OutOf120: Number(avgF1),
+          avgF1OutOf60: Number(avgF1),
+          avgEstScoreOutOf100: Number(avgEst),
+          transportIssues: issues,
         },
         results,
       },
@@ -370,7 +594,16 @@ async function run() {
     "utf8"
   );
 
-  await writeFile(mdOut, buildMarkdownReport(endpoint, timestamp, results), "utf8");
+  await writeFile(
+    mdOut,
+    buildMarkdownReport(
+      endpoint,
+      timestamp,
+      { concurrency: args.concurrency, totalWallMs },
+      results
+    ),
+    "utf8"
+  );
   console.log(`Saved results to:\n  - ${jsonOut}\n  - ${mdOut}`);
 }
 

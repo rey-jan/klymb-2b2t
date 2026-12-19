@@ -68,3 +68,8 @@
 - **What I asked:** Fix `HTTP 400: Manually set deadline 9s is too short. Minimum allowed deadline is 10s` by bumping per-model timeout to 15s and failing over on any non-fatal-API-key error with status-code logging.
 - **Files changed:** `src/lib/solver.ts`
 - **Summary / result:** Bumped `REQUEST_TIMEOUT_MS` to `15_000` and replaced status-allowlist checks with `isFatalApiKeyError` so only invalid/missing API key errors stop the fallback loop.
+
+### 2026-12-19 12:03 UTC — Expand Context War stress tests and runner
+- **What I asked:** Add 6 tougher placement-drive cases (13–18: branch mismatch, multi-hop override + retraction, similar student names, 5-ID boundary, missing company criteria, exact cutoff boundary) and upgrade `tests/run-context-war.mjs` with `--concurrency`/`--burst`, full error logging, fixed `/60` F1 + `/100` estimated score, and comma/range `--filter` support without touching `src/`, `package.json`, or `next.config.*`.
+- **Files changed:** `tests/build-cases.mjs`, `tests/cases.json`, `tests/run-context-war.mjs`
+- **Summary / result:** Regenerated all 18 validated cases (26–28 docs each) and verified the upgraded runner with `--validate` and `node --check`.

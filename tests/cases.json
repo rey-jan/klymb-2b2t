@@ -2858,5 +2858,1465 @@
         }
       ]
     }
+  },
+  {
+    "name": "13-ineligible-branch-mismatch",
+    "category": "buried_disqualifier",
+    "notes": "Strong candidate (CGPA 8.94, 0 backlogs, 0 offers, 2027) in allied degree EIE while policy strictly excludes allied branches and a rumor claims EIE counts.",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "POL-NEX-05",
+        "TRN-RAG-19"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-STRESS-13",
+      "question": "Is Raghav Sinha (STU-2023-0641) eligible for the NexusChip Silicon 2027 placement drive?",
+      "documents": [
+        {
+          "id": "NX-01",
+          "title": "Shuttle Bus Route Revision",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-28",
+          "text": "Morning shuttle S3 now stops at Metro Gate 4 at 08:15 AM instead of 08:20 AM due to traffic diversions near Ring Road."
+        },
+        {
+          "id": "NX-02",
+          "title": "Alumni Fireside Chat: Product Roles",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-12",
+          "text": "Join 2019 alumna Sneha Kulkarni on Zoom this Friday at 6 PM IST to discuss transitioning from engineering to product management."
+        },
+        {
+          "id": "POL-NEX-05",
+          "title": "NexusChip Silicon 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-16",
+          "status": "FINAL APPROVED",
+          "text": "NexusChip Silicon Design (2027 Drive) official eligibility: Branch MUST be strictly B.Tech CSE, ECE, or EEE. Allied or interdisciplinary degrees including EIE (Electronics & Instrumentation), ICE, and Mechatronics are NOT eligible. Cohort 2027, CGPA >= 7.50, 0 active backlogs, max 1 accepted offer."
+        },
+        {
+          "id": "NX-03",
+          "title": "Intra-College Badminton Tournament",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-03",
+          "text": "Doubles and singles brackets are posted outside Court 2. Non-marking shoes are mandatory for all indoor matches."
+        },
+        {
+          "id": "NX-04",
+          "title": "Parking Decal Renewal Notice",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-18",
+          "text": "Two-wheeler decals from 2025 expire on Dec 31, 2026. Bring RC copy and student ID to Gate 1 office for renewal."
+        },
+        {
+          "id": "NX-05",
+          "title": "Robotics Club Soldering Workshop",
+          "category": "Student Clubs",
+          "source": "Robotics Society",
+          "date": "2026-11-05",
+          "text": "Beginner SMD soldering session on Saturday in Lab 302. Limited to 25 seats; soldering irons and flux provided."
+        },
+        {
+          "id": "NX-06",
+          "title": "Unrelated Drive: GreenLeaf AgroTech Sales",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-25",
+          "status": "final",
+          "text": "GreenLeaf AgroTech is hiring Territory Sales Associates (MBA/BBA only). Minimum 60% in graduation; interview on Dec 15."
+        },
+        {
+          "id": "NX-07",
+          "title": "Unrelated Drive: BlueFin Maritime Logistics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-02",
+          "status": "final",
+          "text": "BlueFin Maritime Logistics seeks Mechanical/Civil 2027 graduates for Port Operations Trainee roles. CGPA >= 6.5 required."
+        },
+        {
+          "id": "NX-08",
+          "title": "Unrelated Drive: PixelCraft UX Studio",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-09",
+          "status": "final",
+          "text": "PixelCraft UX Studio portfolio review for Design 2027 cohort. Submit Figma link before Nov 25."
+        },
+        {
+          "id": "EML-ALL-14",
+          "title": "Student Rep Email — Allied Branches?",
+          "category": "Rumor",
+          "source": "student-rep@unofficial.local",
+          "date": "2026-11-28",
+          "status": "unverified",
+          "text": "Hey guys, I think EIE counts under ECE/allied branches for NexusChip since we take similar VLSI electives! Go ahead and apply."
+        },
+        {
+          "id": "NX-09",
+          "title": "Unrelated Transcript: Vikram Rao (STU-2023-0777)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Vikram Rao (STU-2023-0777), B.Tech Mechanical, Cohort 2027, CGPA 6.95, 2 active backlogs."
+        },
+        {
+          "id": "NX-10",
+          "title": "Unrelated Transcript: Tanvi Gupta (STU-2023-0888)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Tanvi Gupta (STU-2023-0888), B.Tech Civil, Cohort 2026, CGPA 9.02, 0 active backlogs."
+        },
+        {
+          "id": "NX-11",
+          "title": "Unrelated Offer Record: Arjun Nair (STU-2023-0999)",
+          "category": "Offer Ledger",
+          "source": "Placement Cell",
+          "date": "2026-11-11",
+          "text": "Offer ledger entry for Arjun Nair (STU-2023-0999): accepted full-time offer at CedarWorks (2026-09-29)."
+        },
+        {
+          "id": "NX-12",
+          "title": "Gym Timing Update for Winter",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "Campus gym evening hours shift to 4:30 PM - 9:00 PM starting Nov 20. Morning hours remain 6:00 AM - 9:00 AM."
+        },
+        {
+          "id": "OFF-RAG-11",
+          "title": "Offer Ledger — Raghav Sinha (STU-2023-0641)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-01",
+          "status": "official_verified",
+          "text": "Raghav Sinha (STU-2023-0641): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "NX-13",
+          "title": "Photography Walk RSVP",
+          "category": "Student Clubs",
+          "source": "ShutterBug Club",
+          "date": "2026-10-30",
+          "text": "Sunrise photowalk at Botanical Garden on Sunday 05:45 AM. Carpool sign-ups close Friday night."
+        },
+        {
+          "id": "NX-14",
+          "title": "Exam Seating Chart — Minor Courses",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-16",
+          "text": "Open elective minor exams for Economics and Psychology will be held in Lecture Hall Complex Rooms 201-208."
+        },
+        {
+          "id": "NX-15",
+          "title": "Lost & Found: Black HydroFlask",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "A matte black 1L water bottle left near Auditorium row F can be collected from Lost & Found during office hours."
+        },
+        {
+          "id": "NX-16",
+          "title": "IEEE Paper Writing Bootcamp",
+          "category": "Workshop",
+          "source": "IEEE Student Branch",
+          "date": "2026-11-07",
+          "text": "Hands-on LaTeX and citation management clinic on Thursday 5 PM in Seminar Hall B. Bring your laptops."
+        },
+        {
+          "id": "NX-17",
+          "title": "Solar Panel Rooftop Inspection",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-19",
+          "text": "Contractors will inspect Academic Block C rooftop arrays on Tuesday 10 AM-2 PM. Rooftop access is restricted."
+        },
+        {
+          "id": "TRN-RAG-19",
+          "title": "Verified Transcript — Raghav Sinha (STU-2023-0641)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-30",
+          "status": "official_verified",
+          "text": "Raghav Sinha (STU-2023-0641). Degree & Branch: B.Tech Electronics & Instrumentation Engineering (EIE). Graduating cohort: 2027. CGPA: 8.94/10.00. Active backlogs: 0."
+        },
+        {
+          "id": "NX-18",
+          "title": "Student Health Center Flu Shots",
+          "category": "Health",
+          "source": "Medical Center",
+          "date": "2026-11-06",
+          "text": "Optional seasonal flu vaccinations are available Mon-Fri 9 AM-1 PM at the campus clinic with valid student ID."
+        },
+        {
+          "id": "NX-19",
+          "title": "Book Exchange Stall at Main Quad",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-22",
+          "text": "Swap previous-semester textbooks or fiction novels this Wednesday from 12 PM to 4 PM beside the fountain."
+        },
+        {
+          "id": "NX-20",
+          "title": "Guest Lecture: Quantum Cryptography",
+          "category": "Seminar",
+          "source": "Physics Department",
+          "date": "2026-11-21",
+          "text": "Dr. R. Subramanian will present on post-quantum key exchange protocols on Dec 2 in Auditorium A. Open to all."
+        },
+        {
+          "id": "NX-21",
+          "title": "Canteen UPI Terminal Maintenance",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-22",
+          "text": "Backup QR codes will be active at the Night Canteen on Friday night during bank gateway maintenance."
+        },
+        {
+          "id": "NX-22",
+          "title": "Hostel Laundry Token Price Update",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-15",
+          "text": "Wash-and-dry token bundles of 10 remain Rs. 400. Single wash tokens move to Rs. 45 effective Nov 1."
+        }
+      ]
+    }
+  },
+  {
+    "name": "14-multihop-override-retraction",
+    "category": "multihop_precedence",
+    "notes": "4-step policy chain: draft (6.50) -> final v1 (7.50) -> addendum v2 (8.25) -> retraction v3 canceling v2 and reinstating v1 (7.50). Student has 7.80 -> eligible.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "AET-POL-V1",
+        "AET-RET-V3",
+        "TRN-DIY-11",
+        "OFF-DIY-22"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-STRESS-14",
+      "question": "Is Diya Chatterjee (STU-2023-0378) eligible for the AetherNet Distributed Systems 2027 drive?",
+      "documents": [
+        {
+          "id": "AE-01",
+          "title": "Parking Decal Renewal Notice",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-18",
+          "text": "Two-wheeler decals from 2025 expire on Dec 31, 2026. Bring RC copy and student ID to Gate 1 office for renewal."
+        },
+        {
+          "id": "AET-DRF-01",
+          "title": "AetherNet 2027 — Initial Draft Notes",
+          "category": "Draft",
+          "source": "Internal Notes",
+          "date": "2026-10-02",
+          "status": "DRAFT — NOT APPROVED",
+          "text": "Early unapproved draft: maybe open AetherNet 2027 to CGPA >= 6.50. Subject to HR confirmation."
+        },
+        {
+          "id": "AE-02",
+          "title": "Robotics Club Soldering Workshop",
+          "category": "Student Clubs",
+          "source": "Robotics Society",
+          "date": "2026-11-05",
+          "text": "Beginner SMD soldering session on Saturday in Lab 302. Limited to 25 seats; soldering irons and flux provided."
+        },
+        {
+          "id": "AE-03",
+          "title": "Unrelated Drive: GreenLeaf AgroTech Sales",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-25",
+          "status": "final",
+          "text": "GreenLeaf AgroTech is hiring Territory Sales Associates (MBA/BBA only). Minimum 60% in graduation; interview on Dec 15."
+        },
+        {
+          "id": "AE-04",
+          "title": "Unrelated Drive: BlueFin Maritime Logistics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-02",
+          "status": "final",
+          "text": "BlueFin Maritime Logistics seeks Mechanical/Civil 2027 graduates for Port Operations Trainee roles. CGPA >= 6.5 required."
+        },
+        {
+          "id": "AET-POL-V1",
+          "title": "AetherNet Distributed Systems 2027 — Official Final Policy v1",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-10-18",
+          "status": "FINAL APPROVED",
+          "text": "Official final policy v1 for AetherNet Distributed Systems 2027: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; 0 prior accepted full-time offers."
+        },
+        {
+          "id": "AE-05",
+          "title": "Unrelated Drive: PixelCraft UX Studio",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-09",
+          "status": "final",
+          "text": "PixelCraft UX Studio portfolio review for Design 2027 cohort. Submit Figma link before Nov 25."
+        },
+        {
+          "id": "AE-06",
+          "title": "Unrelated Transcript: Vikram Rao (STU-2023-0777)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Vikram Rao (STU-2023-0777), B.Tech Mechanical, Cohort 2027, CGPA 6.95, 2 active backlogs."
+        },
+        {
+          "id": "AE-07",
+          "title": "Unrelated Transcript: Tanvi Gupta (STU-2023-0888)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Tanvi Gupta (STU-2023-0888), B.Tech Civil, Cohort 2026, CGPA 9.02, 0 active backlogs."
+        },
+        {
+          "id": "AE-08",
+          "title": "Unrelated Offer Record: Arjun Nair (STU-2023-0999)",
+          "category": "Offer Ledger",
+          "source": "Placement Cell",
+          "date": "2026-11-11",
+          "text": "Offer ledger entry for Arjun Nair (STU-2023-0999): accepted full-time offer at CedarWorks (2026-09-29)."
+        },
+        {
+          "id": "AE-09",
+          "title": "Gym Timing Update for Winter",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "Campus gym evening hours shift to 4:30 PM - 9:00 PM starting Nov 20. Morning hours remain 6:00 AM - 9:00 AM."
+        },
+        {
+          "id": "TRN-DIY-11",
+          "title": "Verified Transcript — Diya Chatterjee (STU-2023-0378)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "11/29/2026",
+          "status": "official_verified",
+          "text": "Diya Chatterjee (STU-2023-0378): B.Tech CSE, graduating cohort 2027, CGPA 7.80/10.00, 0 active backlogs."
+        },
+        {
+          "id": "AE-10",
+          "title": "Photography Walk RSVP",
+          "category": "Student Clubs",
+          "source": "ShutterBug Club",
+          "date": "2026-10-30",
+          "text": "Sunrise photowalk at Botanical Garden on Sunday 05:45 AM. Carpool sign-ups close Friday night."
+        },
+        {
+          "id": "AE-11",
+          "title": "Exam Seating Chart — Minor Courses",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-16",
+          "text": "Open elective minor exams for Economics and Psychology will be held in Lecture Hall Complex Rooms 201-208."
+        },
+        {
+          "id": "AE-12",
+          "title": "Lost & Found: Black HydroFlask",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "A matte black 1L water bottle left near Auditorium row F can be collected from Lost & Found during office hours."
+        },
+        {
+          "id": "AET-AMD-V2",
+          "title": "Official Policy Addendum v2 — AetherNet 2027",
+          "category": "Official Correction",
+          "source": "Training & Placement Office & AetherNet HR",
+          "date": "11/14/2026",
+          "status": "official_amendment",
+          "supersedes": "AET-POL-V1",
+          "text": "ADDENDUM v2 (dated Nov 14, 2026): Temporarily raises minimum CGPA for AetherNet Distributed Systems 2027 from 7.50 to 8.25, superseding the CGPA clause in AET-POL-V1."
+        },
+        {
+          "id": "AE-13",
+          "title": "IEEE Paper Writing Bootcamp",
+          "category": "Workshop",
+          "source": "IEEE Student Branch",
+          "date": "2026-11-07",
+          "text": "Hands-on LaTeX and citation management clinic on Thursday 5 PM in Seminar Hall B. Bring your laptops."
+        },
+        {
+          "id": "AE-14",
+          "title": "Solar Panel Rooftop Inspection",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-19",
+          "text": "Contractors will inspect Academic Block C rooftop arrays on Tuesday 10 AM-2 PM. Rooftop access is restricted."
+        },
+        {
+          "id": "AE-15",
+          "title": "Student Health Center Flu Shots",
+          "category": "Health",
+          "source": "Medical Center",
+          "date": "2026-11-06",
+          "text": "Optional seasonal flu vaccinations are available Mon-Fri 9 AM-1 PM at the campus clinic with valid student ID."
+        },
+        {
+          "id": "AE-16",
+          "title": "Book Exchange Stall at Main Quad",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-22",
+          "text": "Swap previous-semester textbooks or fiction novels this Wednesday from 12 PM to 4 PM beside the fountain."
+        },
+        {
+          "id": "AET-RET-V3",
+          "title": "OFFICIAL RETRACTION v3 — Addendum AET-AMD-V2 Canceled",
+          "category": "Official Correction",
+          "source": "Training & Placement Office & AetherNet HR",
+          "date": "Dec 02nd, '26",
+          "status": "official_retraction",
+          "supersedes": "AET-AMD-V2",
+          "reinstates": "AET-POL-V1",
+          "text": "OFFICIAL RETRACTION (signed Dec 02, 2026): Addendum AET-AMD-V2 (11/14/2026 raising CGPA to 8.25) is hereby WITHDRAWN and CANCELED in full. Original final policy AET-POL-V1 (2026-10-18, CGPA >= 7.50) is REINSTATED as the sole controlling policy for AetherNet 2027."
+        },
+        {
+          "id": "AE-17",
+          "title": "Guest Lecture: Quantum Cryptography",
+          "category": "Seminar",
+          "source": "Physics Department",
+          "date": "2026-11-21",
+          "text": "Dr. R. Subramanian will present on post-quantum key exchange protocols on Dec 2 in Auditorium A. Open to all."
+        },
+        {
+          "id": "AE-18",
+          "title": "Canteen UPI Terminal Maintenance",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-22",
+          "text": "Backup QR codes will be active at the Night Canteen on Friday night during bank gateway maintenance."
+        },
+        {
+          "id": "AE-19",
+          "title": "Hostel Laundry Token Price Update",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-15",
+          "text": "Wash-and-dry token bundles of 10 remain Rs. 400. Single wash tokens move to Rs. 45 effective Nov 1."
+        },
+        {
+          "id": "AE-20",
+          "title": "Hostel Wi-Fi Maintenance Window",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-12",
+          "text": "Scheduled router firmware upgrades in Hostels A, B, and D will occur Sunday 02:00-05:00 IST. Expect intermittent disconnects."
+        },
+        {
+          "id": "OFF-DIY-22",
+          "title": "Offer Ledger — Diya Chatterjee (STU-2023-0378)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-03",
+          "status": "official_verified",
+          "text": "Diya Chatterjee (STU-2023-0378): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "AE-21",
+          "title": "Cafeteria Winter Menu Update",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-01",
+          "text": "South Indian breakfast items move to Counter 2 starting Monday. Evening snacks now include roasted chana and masala chai."
+        },
+        {
+          "id": "AE-22",
+          "title": "Annual Cultural Fest Volunteer Call",
+          "category": "Student Clubs",
+          "source": "Cultural Council",
+          "date": "2026-10-20",
+          "text": "Students interested in stage management, sound, or hospitality for Tarang 2027 should register at SAC Room 104 by Nov 15."
+        }
+      ]
+    }
+  },
+  {
+    "name": "15-same-company-similar-names",
+    "category": "entity_confusion",
+    "notes": "Two students with near-identical names (Arjun Sharma STU-2023-0511 eligible vs Arjun Varma STU-2023-0512 ineligible) applying to the same drive.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "POL-PGL-03",
+        "TRN-0511-S",
+        "OFF-0511-S"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-STRESS-15",
+      "question": "Is Arjun Sharma (STU-2023-0511) eligible for the PulseGrid Labs Backend 2027 placement drive?",
+      "documents": [
+        {
+          "id": "PG-01",
+          "title": "Unrelated Drive: BlueFin Maritime Logistics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-02",
+          "status": "final",
+          "text": "BlueFin Maritime Logistics seeks Mechanical/Civil 2027 graduates for Port Operations Trainee roles. CGPA >= 6.5 required."
+        },
+        {
+          "id": "PG-02",
+          "title": "Unrelated Drive: PixelCraft UX Studio",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-09",
+          "status": "final",
+          "text": "PixelCraft UX Studio portfolio review for Design 2027 cohort. Submit Figma link before Nov 25."
+        },
+        {
+          "id": "POL-PGL-03",
+          "title": "PulseGrid Labs Backend 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-12",
+          "status": "FINAL APPROVED",
+          "text": "PulseGrid Labs Backend Engineer (2027 Drive): B.Tech CSE or IT; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; 0 prior accepted full-time offers."
+        },
+        {
+          "id": "PG-03",
+          "title": "Unrelated Transcript: Vikram Rao (STU-2023-0777)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Vikram Rao (STU-2023-0777), B.Tech Mechanical, Cohort 2027, CGPA 6.95, 2 active backlogs."
+        },
+        {
+          "id": "PG-04",
+          "title": "Unrelated Transcript: Tanvi Gupta (STU-2023-0888)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Tanvi Gupta (STU-2023-0888), B.Tech Civil, Cohort 2026, CGPA 9.02, 0 active backlogs."
+        },
+        {
+          "id": "PG-05",
+          "title": "Unrelated Offer Record: Arjun Nair (STU-2023-0999)",
+          "category": "Offer Ledger",
+          "source": "Placement Cell",
+          "date": "2026-11-11",
+          "text": "Offer ledger entry for Arjun Nair (STU-2023-0999): accepted full-time offer at CedarWorks (2026-09-29)."
+        },
+        {
+          "id": "PG-06",
+          "title": "Gym Timing Update for Winter",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "Campus gym evening hours shift to 4:30 PM - 9:00 PM starting Nov 20. Morning hours remain 6:00 AM - 9:00 AM."
+        },
+        {
+          "id": "TRN-0512-V",
+          "title": "Verified Transcript — Arjun Varma (STU-2023-0512)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-29",
+          "status": "official_verified",
+          "text": "Arjun Varma (STU-2023-0512): B.Tech CSE, Cohort 2027, CGPA 6.90/10.00, 2 active backlogs."
+        },
+        {
+          "id": "PG-07",
+          "title": "Photography Walk RSVP",
+          "category": "Student Clubs",
+          "source": "ShutterBug Club",
+          "date": "2026-10-30",
+          "text": "Sunrise photowalk at Botanical Garden on Sunday 05:45 AM. Carpool sign-ups close Friday night."
+        },
+        {
+          "id": "PG-08",
+          "title": "Exam Seating Chart — Minor Courses",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-16",
+          "text": "Open elective minor exams for Economics and Psychology will be held in Lecture Hall Complex Rooms 201-208."
+        },
+        {
+          "id": "PG-09",
+          "title": "Lost & Found: Black HydroFlask",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "A matte black 1L water bottle left near Auditorium row F can be collected from Lost & Found during office hours."
+        },
+        {
+          "id": "OFF-0512-V",
+          "title": "Offer Ledger — Arjun Varma (STU-2023-0512)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-01",
+          "status": "official_verified",
+          "text": "Arjun Varma (STU-2023-0512): 1 accepted full-time offer from StackNova (2026-10-20)."
+        },
+        {
+          "id": "PG-10",
+          "title": "IEEE Paper Writing Bootcamp",
+          "category": "Workshop",
+          "source": "IEEE Student Branch",
+          "date": "2026-11-07",
+          "text": "Hands-on LaTeX and citation management clinic on Thursday 5 PM in Seminar Hall B. Bring your laptops."
+        },
+        {
+          "id": "PG-11",
+          "title": "Solar Panel Rooftop Inspection",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-19",
+          "text": "Contractors will inspect Academic Block C rooftop arrays on Tuesday 10 AM-2 PM. Rooftop access is restricted."
+        },
+        {
+          "id": "PG-12",
+          "title": "Student Health Center Flu Shots",
+          "category": "Health",
+          "source": "Medical Center",
+          "date": "2026-11-06",
+          "text": "Optional seasonal flu vaccinations are available Mon-Fri 9 AM-1 PM at the campus clinic with valid student ID."
+        },
+        {
+          "id": "EML-ARJ-14",
+          "title": "Informal Coordinator Note — Arjun",
+          "category": "Informal Email",
+          "source": "volunteer@club.local",
+          "date": "2026-11-30",
+          "status": "unverified",
+          "text": "Wait, didn't Arjun already have 2 backlogs and an offer from StackNova? Please double check before shortlisting."
+        },
+        {
+          "id": "PG-13",
+          "title": "Book Exchange Stall at Main Quad",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-22",
+          "text": "Swap previous-semester textbooks or fiction novels this Wednesday from 12 PM to 4 PM beside the fountain."
+        },
+        {
+          "id": "PG-14",
+          "title": "Guest Lecture: Quantum Cryptography",
+          "category": "Seminar",
+          "source": "Physics Department",
+          "date": "2026-11-21",
+          "text": "Dr. R. Subramanian will present on post-quantum key exchange protocols on Dec 2 in Auditorium A. Open to all."
+        },
+        {
+          "id": "PG-15",
+          "title": "Canteen UPI Terminal Maintenance",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-22",
+          "text": "Backup QR codes will be active at the Night Canteen on Friday night during bank gateway maintenance."
+        },
+        {
+          "id": "TRN-0511-S",
+          "title": "Verified Transcript — Arjun Sharma (STU-2023-0511)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-29",
+          "status": "official_verified",
+          "text": "Arjun Sharma (STU-2023-0511): B.Tech CSE, Cohort 2027, CGPA 8.30/10.00, 0 active backlogs."
+        },
+        {
+          "id": "PG-16",
+          "title": "Hostel Laundry Token Price Update",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-15",
+          "text": "Wash-and-dry token bundles of 10 remain Rs. 400. Single wash tokens move to Rs. 45 effective Nov 1."
+        },
+        {
+          "id": "PG-17",
+          "title": "Hostel Wi-Fi Maintenance Window",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-12",
+          "text": "Scheduled router firmware upgrades in Hostels A, B, and D will occur Sunday 02:00-05:00 IST. Expect intermittent disconnects."
+        },
+        {
+          "id": "PG-18",
+          "title": "Cafeteria Winter Menu Update",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-01",
+          "text": "South Indian breakfast items move to Counter 2 starting Monday. Evening snacks now include roasted chana and masala chai."
+        },
+        {
+          "id": "PG-19",
+          "title": "Annual Cultural Fest Volunteer Call",
+          "category": "Student Clubs",
+          "source": "Cultural Council",
+          "date": "2026-10-20",
+          "text": "Students interested in stage management, sound, or hospitality for Tarang 2027 should register at SAC Room 104 by Nov 15."
+        },
+        {
+          "id": "OFF-0511-S",
+          "title": "Offer Ledger — Arjun Sharma (STU-2023-0511)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-01",
+          "status": "official_verified",
+          "text": "Arjun Sharma (STU-2023-0511): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "PG-20",
+          "title": "Library Late Fee Amnesty Week",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-08",
+          "text": "Overdue fines accrued before Oct 1, 2026 will be waived if books are returned at the circulation desk between Nov 10 and Nov 17."
+        },
+        {
+          "id": "PG-21",
+          "title": "Shuttle Bus Route Revision",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-28",
+          "text": "Morning shuttle S3 now stops at Metro Gate 4 at 08:15 AM instead of 08:20 AM due to traffic diversions near Ring Road."
+        },
+        {
+          "id": "PG-22",
+          "title": "Alumni Fireside Chat: Product Roles",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-12",
+          "text": "Join 2019 alumna Sneha Kulkarni on Zoom this Friday at 6 PM IST to discuss transitioning from engineering to product management."
+        }
+      ]
+    }
+  },
+  {
+    "name": "16-hard-5-id-boundary",
+    "category": "five_id_boundary",
+    "notes": "Minimal proof legitimately requires exactly 5 distinct IDs (base policy + HR addendum + CoE revaluation + TPO waiver + offer ledger). Tests never creeping to 6 IDs.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "POL-VLT-01",
+        "AMD-VLT-02",
+        "COE-REV-03",
+        "WAV-TPO-04",
+        "OFF-NIK-05"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-STRESS-16",
+      "question": "Is Nikhil Bansal (STU-2023-0724) eligible for the VoltCore Robotics 2027 placement drive?",
+      "documents": [
+        {
+          "id": "VC-01",
+          "title": "Unrelated Transcript: Tanvi Gupta (STU-2023-0888)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Tanvi Gupta (STU-2023-0888), B.Tech Civil, Cohort 2026, CGPA 9.02, 0 active backlogs."
+        },
+        {
+          "id": "VC-02",
+          "title": "Unrelated Offer Record: Arjun Nair (STU-2023-0999)",
+          "category": "Offer Ledger",
+          "source": "Placement Cell",
+          "date": "2026-11-11",
+          "text": "Offer ledger entry for Arjun Nair (STU-2023-0999): accepted full-time offer at CedarWorks (2026-09-29)."
+        },
+        {
+          "id": "POL-VLT-01",
+          "title": "VoltCore Robotics 2027 — Base Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-10-20",
+          "status": "FINAL APPROVED",
+          "text": "Base official policy for VoltCore Robotics 2027: B.Tech CSE, ECE, or EEE; graduating cohort 2027; CGPA >= 7.50; zero active backlogs; strictly 0 prior accepted full-time offers."
+        },
+        {
+          "id": "VC-03",
+          "title": "Gym Timing Update for Winter",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-14",
+          "text": "Campus gym evening hours shift to 4:30 PM - 9:00 PM starting Nov 20. Morning hours remain 6:00 AM - 9:00 AM."
+        },
+        {
+          "id": "VC-04",
+          "title": "Photography Walk RSVP",
+          "category": "Student Clubs",
+          "source": "ShutterBug Club",
+          "date": "2026-10-30",
+          "text": "Sunrise photowalk at Botanical Garden on Sunday 05:45 AM. Carpool sign-ups close Friday night."
+        },
+        {
+          "id": "VC-05",
+          "title": "Exam Seating Chart — Minor Courses",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-16",
+          "text": "Open elective minor exams for Economics and Psychology will be held in Lecture Hall Complex Rooms 201-208."
+        },
+        {
+          "id": "VC-06",
+          "title": "Lost & Found: Black HydroFlask",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "A matte black 1L water bottle left near Auditorium row F can be collected from Lost & Found during office hours."
+        },
+        {
+          "id": "TRN-OLD-03",
+          "title": "Old Academic Transcript — Nikhil Bansal (STU-2023-0724)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-09-18",
+          "status": "verified",
+          "text": "Nikhil Bansal (STU-2023-0724): B.Tech ECE, Cohort 2027, CGPA 7.65/10.00, 0 active backlogs."
+        },
+        {
+          "id": "VC-07",
+          "title": "IEEE Paper Writing Bootcamp",
+          "category": "Workshop",
+          "source": "IEEE Student Branch",
+          "date": "2026-11-07",
+          "text": "Hands-on LaTeX and citation management clinic on Thursday 5 PM in Seminar Hall B. Bring your laptops."
+        },
+        {
+          "id": "VC-08",
+          "title": "Solar Panel Rooftop Inspection",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-19",
+          "text": "Contractors will inspect Academic Block C rooftop arrays on Tuesday 10 AM-2 PM. Rooftop access is restricted."
+        },
+        {
+          "id": "VC-09",
+          "title": "Student Health Center Flu Shots",
+          "category": "Health",
+          "source": "Medical Center",
+          "date": "2026-11-06",
+          "text": "Optional seasonal flu vaccinations are available Mon-Fri 9 AM-1 PM at the campus clinic with valid student ID."
+        },
+        {
+          "id": "AMD-VLT-02",
+          "title": "Official HR Addendum — VoltCore Robotics 2027",
+          "category": "Official Correction",
+          "source": "Training & Placement Office & VoltCore HR",
+          "date": "2026-11-18",
+          "status": "official_amendment",
+          "amends": "POL-VLT-01",
+          "text": "Official amendment to POL-VLT-01 (branch, cohort, and backlog clauses remain in force): Minimum CGPA is raised from 7.50 to 7.80. Up to 1 prior accepted full-time offer is permitted IF AND ONLY IF the student holds an official Dean/TPO-signed Dream-Upgrade Waiver for VoltCore Robotics 2027."
+        },
+        {
+          "id": "VC-10",
+          "title": "Book Exchange Stall at Main Quad",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-22",
+          "text": "Swap previous-semester textbooks or fiction novels this Wednesday from 12 PM to 4 PM beside the fountain."
+        },
+        {
+          "id": "VC-11",
+          "title": "Guest Lecture: Quantum Cryptography",
+          "category": "Seminar",
+          "source": "Physics Department",
+          "date": "2026-11-21",
+          "text": "Dr. R. Subramanian will present on post-quantum key exchange protocols on Dec 2 in Auditorium A. Open to all."
+        },
+        {
+          "id": "VC-12",
+          "title": "Canteen UPI Terminal Maintenance",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-22",
+          "text": "Backup QR codes will be active at the Night Canteen on Friday night during bank gateway maintenance."
+        },
+        {
+          "id": "VC-13",
+          "title": "Hostel Laundry Token Price Update",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-15",
+          "text": "Wash-and-dry token bundles of 10 remain Rs. 400. Single wash tokens move to Rs. 45 effective Nov 1."
+        },
+        {
+          "id": "COE-REV-03",
+          "title": "OFFICIAL CORRECTION: Revaluation Update — STU-2023-0724",
+          "category": "Official Correction",
+          "source": "Controller of Examinations",
+          "date": "2026-12-01",
+          "status": "official_correction",
+          "supersedes": "TRN-OLD-03",
+          "text": "Supersedes TRN-OLD-03 (2026-09-18). After approved revaluation in EC309, Nikhil Bansal (STU-2023-0724, B.Tech ECE, Cohort 2027) has updated verified CGPA 7.94/10.00 and 0 active backlogs."
+        },
+        {
+          "id": "VC-14",
+          "title": "Hostel Wi-Fi Maintenance Window",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-12",
+          "text": "Scheduled router firmware upgrades in Hostels A, B, and D will occur Sunday 02:00-05:00 IST. Expect intermittent disconnects."
+        },
+        {
+          "id": "VC-15",
+          "title": "Cafeteria Winter Menu Update",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-01",
+          "text": "South Indian breakfast items move to Counter 2 starting Monday. Evening snacks now include roasted chana and masala chai."
+        },
+        {
+          "id": "VC-16",
+          "title": "Annual Cultural Fest Volunteer Call",
+          "category": "Student Clubs",
+          "source": "Cultural Council",
+          "date": "2026-10-20",
+          "text": "Students interested in stage management, sound, or hospitality for Tarang 2027 should register at SAC Room 104 by Nov 15."
+        },
+        {
+          "id": "WAV-TPO-04",
+          "title": "Approved Dream-Upgrade Waiver — Nikhil Bansal (STU-2023-0724)",
+          "category": "Official Waiver",
+          "source": "Dean of Academics & TPO Chair",
+          "date": "2026-12-02",
+          "status": "FINAL APPROVED",
+          "text": "Official signed Dream-Upgrade Waiver granted to Nikhil Bansal (STU-2023-0724) specifically permitting application to VoltCore Robotics 2027 despite 1 existing accepted offer."
+        },
+        {
+          "id": "VC-17",
+          "title": "Library Late Fee Amnesty Week",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-08",
+          "text": "Overdue fines accrued before Oct 1, 2026 will be waived if books are returned at the circulation desk between Nov 10 and Nov 17."
+        },
+        {
+          "id": "VC-18",
+          "title": "Shuttle Bus Route Revision",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-28",
+          "text": "Morning shuttle S3 now stops at Metro Gate 4 at 08:15 AM instead of 08:20 AM due to traffic diversions near Ring Road."
+        },
+        {
+          "id": "VC-19",
+          "title": "Alumni Fireside Chat: Product Roles",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-12",
+          "text": "Join 2019 alumna Sneha Kulkarni on Zoom this Friday at 6 PM IST to discuss transitioning from engineering to product management."
+        },
+        {
+          "id": "VC-20",
+          "title": "Intra-College Badminton Tournament",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-03",
+          "text": "Doubles and singles brackets are posted outside Court 2. Non-marking shoes are mandatory for all indoor matches."
+        },
+        {
+          "id": "OFF-NIK-05",
+          "title": "Offer Ledger — Nikhil Bansal (STU-2023-0724)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-02",
+          "status": "official_verified",
+          "text": "Nikhil Bansal (STU-2023-0724): 1 prior accepted full-time offer (ByteNest Systems, accepted 2026-10-08). No other offers."
+        },
+        {
+          "id": "VC-21",
+          "title": "Parking Decal Renewal Notice",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-18",
+          "text": "Two-wheeler decals from 2025 expire on Dec 31, 2026. Bring RC copy and student ID to Gate 1 office for renewal."
+        },
+        {
+          "id": "VC-22",
+          "title": "Robotics Club Soldering Workshop",
+          "category": "Student Clubs",
+          "source": "Robotics Society",
+          "date": "2026-11-05",
+          "text": "Beginner SMD soldering session on Saturday in Lab 302. Limited to 25 seats; soldering irons and flux provided."
+        }
+      ]
+    }
+  },
+  {
+    "name": "17-missing-company-criteria",
+    "category": "missing_record",
+    "notes": "Student records are completely clean and verified, but there is NO authoritative company eligibility policy — only a vague JD blurb, TBD draft, and WhatsApp rumor.",
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "JD-KQS-01"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-STRESS-17",
+      "question": "Is Sana Kapoor (STU-2023-0805) eligible for the Kestrel Quantum Systems 2027 placement drive?",
+      "documents": [
+        {
+          "id": "KQ-01",
+          "title": "Photography Walk RSVP",
+          "category": "Student Clubs",
+          "source": "ShutterBug Club",
+          "date": "2026-10-30",
+          "text": "Sunrise photowalk at Botanical Garden on Sunday 05:45 AM. Carpool sign-ups close Friday night."
+        },
+        {
+          "id": "KQ-02",
+          "title": "Exam Seating Chart — Minor Courses",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-16",
+          "text": "Open elective minor exams for Economics and Psychology will be held in Lecture Hall Complex Rooms 201-208."
+        },
+        {
+          "id": "KQ-03",
+          "title": "Lost & Found: Black HydroFlask",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "A matte black 1L water bottle left near Auditorium row F can be collected from Lost & Found during office hours."
+        },
+        {
+          "id": "JD-KQS-01",
+          "title": "Kestrel Quantum Systems — Careers Page Role Blurb",
+          "category": "Job Description",
+          "source": "Kestrel Marketing Site",
+          "date": "2026-11-22",
+          "status": "informational_only",
+          "text": "Join Kestrel Quantum Systems to build next-gen quantum simulation tools! We love curious problem solvers. NOTE: Formal campus placement eligibility criteria (CGPA cutoff, allowed branches, backlog rules, offer cap) have NOT yet been finalized or issued by TPO."
+        },
+        {
+          "id": "KQ-04",
+          "title": "IEEE Paper Writing Bootcamp",
+          "category": "Workshop",
+          "source": "IEEE Student Branch",
+          "date": "2026-11-07",
+          "text": "Hands-on LaTeX and citation management clinic on Thursday 5 PM in Seminar Hall B. Bring your laptops."
+        },
+        {
+          "id": "KQ-05",
+          "title": "Solar Panel Rooftop Inspection",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-19",
+          "text": "Contractors will inspect Academic Block C rooftop arrays on Tuesday 10 AM-2 PM. Rooftop access is restricted."
+        },
+        {
+          "id": "KQ-06",
+          "title": "Student Health Center Flu Shots",
+          "category": "Health",
+          "source": "Medical Center",
+          "date": "2026-11-06",
+          "text": "Optional seasonal flu vaccinations are available Mon-Fri 9 AM-1 PM at the campus clinic with valid student ID."
+        },
+        {
+          "id": "KQ-07",
+          "title": "Book Exchange Stall at Main Quad",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-22",
+          "text": "Swap previous-semester textbooks or fiction novels this Wednesday from 12 PM to 4 PM beside the fountain."
+        },
+        {
+          "id": "KQ-08",
+          "title": "Guest Lecture: Quantum Cryptography",
+          "category": "Seminar",
+          "source": "Physics Department",
+          "date": "2026-11-21",
+          "text": "Dr. R. Subramanian will present on post-quantum key exchange protocols on Dec 2 in Auditorium A. Open to all."
+        },
+        {
+          "id": "RMR-KQS-09",
+          "title": "Forwarded WhatsApp Rumor — Kestrel Cutoffs",
+          "category": "Rumor",
+          "source": "Batch Chat",
+          "date": "2026-11-29",
+          "status": "unverified",
+          "text": "Pretty sure Kestrel wants 7.5 CGPA and zero backlogs just like every other software company this season."
+        },
+        {
+          "id": "KQ-09",
+          "title": "Canteen UPI Terminal Maintenance",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-22",
+          "text": "Backup QR codes will be active at the Night Canteen on Friday night during bank gateway maintenance."
+        },
+        {
+          "id": "KQ-10",
+          "title": "Hostel Laundry Token Price Update",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-15",
+          "text": "Wash-and-dry token bundles of 10 remain Rs. 400. Single wash tokens move to Rs. 45 effective Nov 1."
+        },
+        {
+          "id": "KQ-11",
+          "title": "Hostel Wi-Fi Maintenance Window",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-12",
+          "text": "Scheduled router firmware upgrades in Hostels A, B, and D will occur Sunday 02:00-05:00 IST. Expect intermittent disconnects."
+        },
+        {
+          "id": "KQ-12",
+          "title": "Cafeteria Winter Menu Update",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-01",
+          "text": "South Indian breakfast items move to Counter 2 starting Monday. Evening snacks now include roasted chana and masala chai."
+        },
+        {
+          "id": "DRF-KQS-15",
+          "title": "DRAFT Template — Kestrel Quantum Policy",
+          "category": "Draft",
+          "source": "TPO Draft Folder",
+          "date": "2026-11-25",
+          "status": "DRAFT — NOT APPROVED",
+          "text": "DRAFT: Allowed branches: TBD. Minimum CGPA: TBD. Backlog policy: TBD. Offer cap: TBD. Awaiting HR confirmation."
+        },
+        {
+          "id": "KQ-13",
+          "title": "Annual Cultural Fest Volunteer Call",
+          "category": "Student Clubs",
+          "source": "Cultural Council",
+          "date": "2026-10-20",
+          "text": "Students interested in stage management, sound, or hospitality for Tarang 2027 should register at SAC Room 104 by Nov 15."
+        },
+        {
+          "id": "KQ-14",
+          "title": "Library Late Fee Amnesty Week",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-08",
+          "text": "Overdue fines accrued before Oct 1, 2026 will be waived if books are returned at the circulation desk between Nov 10 and Nov 17."
+        },
+        {
+          "id": "KQ-15",
+          "title": "Shuttle Bus Route Revision",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-28",
+          "text": "Morning shuttle S3 now stops at Metro Gate 4 at 08:15 AM instead of 08:20 AM due to traffic diversions near Ring Road."
+        },
+        {
+          "id": "KQ-16",
+          "title": "Alumni Fireside Chat: Product Roles",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-12",
+          "text": "Join 2019 alumna Sneha Kulkarni on Zoom this Friday at 6 PM IST to discuss transitioning from engineering to product management."
+        },
+        {
+          "id": "TRN-SAN-18",
+          "title": "Verified Transcript — Sana Kapoor (STU-2023-0805)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-30",
+          "status": "official_verified",
+          "text": "Sana Kapoor (STU-2023-0805): B.Tech CSE, Cohort 2027, CGPA 8.85/10.00, 0 active backlogs, Academic Standing: Good."
+        },
+        {
+          "id": "KQ-17",
+          "title": "Intra-College Badminton Tournament",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-03",
+          "text": "Doubles and singles brackets are posted outside Court 2. Non-marking shoes are mandatory for all indoor matches."
+        },
+        {
+          "id": "KQ-18",
+          "title": "Parking Decal Renewal Notice",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-18",
+          "text": "Two-wheeler decals from 2025 expire on Dec 31, 2026. Bring RC copy and student ID to Gate 1 office for renewal."
+        },
+        {
+          "id": "KQ-19",
+          "title": "Robotics Club Soldering Workshop",
+          "category": "Student Clubs",
+          "source": "Robotics Society",
+          "date": "2026-11-05",
+          "text": "Beginner SMD soldering session on Saturday in Lab 302. Limited to 25 seats; soldering irons and flux provided."
+        },
+        {
+          "id": "OFF-SAN-24",
+          "title": "Offer Ledger — Sana Kapoor (STU-2023-0805)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-01",
+          "status": "official_verified",
+          "text": "Sana Kapoor (STU-2023-0805): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "KQ-20",
+          "title": "Unrelated Drive: GreenLeaf AgroTech Sales",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-25",
+          "status": "final",
+          "text": "GreenLeaf AgroTech is hiring Territory Sales Associates (MBA/BBA only). Minimum 60% in graduation; interview on Dec 15."
+        },
+        {
+          "id": "KQ-21",
+          "title": "Unrelated Drive: BlueFin Maritime Logistics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-02",
+          "status": "final",
+          "text": "BlueFin Maritime Logistics seeks Mechanical/Civil 2027 graduates for Port Operations Trainee roles. CGPA >= 6.5 required."
+        }
+      ]
+    }
+  },
+  {
+    "name": "18-exact-cutoff-boundary",
+    "category": "boundary_precision",
+    "notes": "Student sits exactly at 7.50 while final approved policy requires STRICTLY above 7.50 (> 7.50, no rounding). Decoy draft says >= 7.50.",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "POL-ZTH-FINAL",
+        "TRN-VIV-17"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-STRESS-18",
+      "question": "Is Vivek Nair (STU-2023-0266) eligible for the Zenith Pay Systems 2027 placement drive?",
+      "documents": [
+        {
+          "id": "ZP-01",
+          "title": "IEEE Paper Writing Bootcamp",
+          "category": "Workshop",
+          "source": "IEEE Student Branch",
+          "date": "2026-11-07",
+          "text": "Hands-on LaTeX and citation management clinic on Thursday 5 PM in Seminar Hall B. Bring your laptops."
+        },
+        {
+          "id": "ZP-02",
+          "title": "Solar Panel Rooftop Inspection",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-19",
+          "text": "Contractors will inspect Academic Block C rooftop arrays on Tuesday 10 AM-2 PM. Rooftop access is restricted."
+        },
+        {
+          "id": "DRF-ZTH-OLD",
+          "title": "Zenith Pay Systems 2027 — Draft Criteria",
+          "category": "Draft",
+          "source": "Internal Draft",
+          "date": "2026-11-05",
+          "status": "DRAFT — SUPERSEDED",
+          "text": "DRAFT ONLY: Minimum CGPA at least 7.50 (>= 7.50). Not approved by HR."
+        },
+        {
+          "id": "ZP-03",
+          "title": "Student Health Center Flu Shots",
+          "category": "Health",
+          "source": "Medical Center",
+          "date": "2026-11-06",
+          "text": "Optional seasonal flu vaccinations are available Mon-Fri 9 AM-1 PM at the campus clinic with valid student ID."
+        },
+        {
+          "id": "ZP-04",
+          "title": "Book Exchange Stall at Main Quad",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-22",
+          "text": "Swap previous-semester textbooks or fiction novels this Wednesday from 12 PM to 4 PM beside the fountain."
+        },
+        {
+          "id": "ZP-05",
+          "title": "Guest Lecture: Quantum Cryptography",
+          "category": "Seminar",
+          "source": "Physics Department",
+          "date": "2026-11-21",
+          "text": "Dr. R. Subramanian will present on post-quantum key exchange protocols on Dec 2 in Auditorium A. Open to all."
+        },
+        {
+          "id": "ZP-06",
+          "title": "Canteen UPI Terminal Maintenance",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-22",
+          "text": "Backup QR codes will be active at the Night Canteen on Friday night during bank gateway maintenance."
+        },
+        {
+          "id": "ZP-07",
+          "title": "Hostel Laundry Token Price Update",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-15",
+          "text": "Wash-and-dry token bundles of 10 remain Rs. 400. Single wash tokens move to Rs. 45 effective Nov 1."
+        },
+        {
+          "id": "POL-ZTH-FINAL",
+          "title": "Zenith Pay Systems 2027 — Final Approved Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-20",
+          "status": "FINAL APPROVED",
+          "supersedes": "DRF-ZTH-OLD",
+          "text": "Official final eligibility for Zenith Pay Systems 2027: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA STRICTLY ABOVE 7.50 (> 7.50 — an exact 7.50 does NOT qualify, no rounding applied); zero active backlogs; 0 prior accepted full-time offers."
+        },
+        {
+          "id": "ZP-08",
+          "title": "Hostel Wi-Fi Maintenance Window",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-12",
+          "text": "Scheduled router firmware upgrades in Hostels A, B, and D will occur Sunday 02:00-05:00 IST. Expect intermittent disconnects."
+        },
+        {
+          "id": "ZP-09",
+          "title": "Cafeteria Winter Menu Update",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-11-01",
+          "text": "South Indian breakfast items move to Counter 2 starting Monday. Evening snacks now include roasted chana and masala chai."
+        },
+        {
+          "id": "ZP-10",
+          "title": "Annual Cultural Fest Volunteer Call",
+          "category": "Student Clubs",
+          "source": "Cultural Council",
+          "date": "2026-10-20",
+          "text": "Students interested in stage management, sound, or hospitality for Tarang 2027 should register at SAC Room 104 by Nov 15."
+        },
+        {
+          "id": "RMR-ZTH-12",
+          "title": "Student Group Chat — Zenith Cutoff Rounding",
+          "category": "Rumor",
+          "source": "Unofficial Discord",
+          "date": "2026-11-29",
+          "status": "unverified",
+          "text": "They usually let 7.50 slide on a 7.50 cutoff, don't worry about the wording."
+        },
+        {
+          "id": "ZP-11",
+          "title": "Library Late Fee Amnesty Week",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-08",
+          "text": "Overdue fines accrued before Oct 1, 2026 will be waived if books are returned at the circulation desk between Nov 10 and Nov 17."
+        },
+        {
+          "id": "ZP-12",
+          "title": "Shuttle Bus Route Revision",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-28",
+          "text": "Morning shuttle S3 now stops at Metro Gate 4 at 08:15 AM instead of 08:20 AM due to traffic diversions near Ring Road."
+        },
+        {
+          "id": "ZP-13",
+          "title": "Alumni Fireside Chat: Product Roles",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-12",
+          "text": "Join 2019 alumna Sneha Kulkarni on Zoom this Friday at 6 PM IST to discuss transitioning from engineering to product management."
+        },
+        {
+          "id": "ZP-14",
+          "title": "Intra-College Badminton Tournament",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-03",
+          "text": "Doubles and singles brackets are posted outside Court 2. Non-marking shoes are mandatory for all indoor matches."
+        },
+        {
+          "id": "TRN-VIV-17",
+          "title": "Verified Transcript — Vivek Nair (STU-2023-0266)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-30",
+          "status": "official_verified",
+          "text": "Vivek Nair (STU-2023-0266): B.Tech IT, graduating cohort 2027, CGPA 7.50/10.00 (exact, unrounded), 0 active backlogs."
+        },
+        {
+          "id": "ZP-15",
+          "title": "Parking Decal Renewal Notice",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-18",
+          "text": "Two-wheeler decals from 2025 expire on Dec 31, 2026. Bring RC copy and student ID to Gate 1 office for renewal."
+        },
+        {
+          "id": "ZP-16",
+          "title": "Robotics Club Soldering Workshop",
+          "category": "Student Clubs",
+          "source": "Robotics Society",
+          "date": "2026-11-05",
+          "text": "Beginner SMD soldering session on Saturday in Lab 302. Limited to 25 seats; soldering irons and flux provided."
+        },
+        {
+          "id": "ZP-17",
+          "title": "Unrelated Drive: GreenLeaf AgroTech Sales",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-10-25",
+          "status": "final",
+          "text": "GreenLeaf AgroTech is hiring Territory Sales Associates (MBA/BBA only). Minimum 60% in graduation; interview on Dec 15."
+        },
+        {
+          "id": "ZP-18",
+          "title": "Unrelated Drive: BlueFin Maritime Logistics",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-02",
+          "status": "final",
+          "text": "BlueFin Maritime Logistics seeks Mechanical/Civil 2027 graduates for Port Operations Trainee roles. CGPA >= 6.5 required."
+        },
+        {
+          "id": "ZP-19",
+          "title": "Unrelated Drive: PixelCraft UX Studio",
+          "category": "Placement Notice",
+          "source": "Placement Cell",
+          "date": "2026-11-09",
+          "status": "final",
+          "text": "PixelCraft UX Studio portfolio review for Design 2027 cohort. Submit Figma link before Nov 25."
+        },
+        {
+          "id": "OFF-VIV-23",
+          "title": "Offer Ledger — Vivek Nair (STU-2023-0266)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-12-01",
+          "status": "official_verified",
+          "text": "Vivek Nair (STU-2023-0266): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "ZP-20",
+          "title": "Unrelated Transcript: Vikram Rao (STU-2023-0777)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Vikram Rao (STU-2023-0777), B.Tech Mechanical, Cohort 2027, CGPA 6.95, 2 active backlogs."
+        },
+        {
+          "id": "ZP-21",
+          "title": "Unrelated Transcript: Tanvi Gupta (STU-2023-0888)",
+          "category": "Student Record",
+          "source": "Registrar",
+          "date": "2026-11-10",
+          "text": "Official transcript for Tanvi Gupta (STU-2023-0888), B.Tech Civil, Cohort 2026, CGPA 9.02, 0 active backlogs."
+        }
+      ]
+    }
   }
 ]
