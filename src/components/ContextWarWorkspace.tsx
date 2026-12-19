@@ -1,16 +1,38 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FileMinus2,
+  FilePlus2,
+  Loader2,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Upload,
+  AlertTriangle,
+} from "lucide-react";
 import { CustomCursor } from "./CustomCursor";
 import { HeroSection } from "./HeroSection";
 import { HowItWorksFooter } from "./HowItWorksFooter";
-import { InputPanel } from "./InputPanel";
+import { HowItWorksSection } from "./HowItWorksSection";
+import { HowToUseSection } from "./HowToUseSection";
+import { InputPanel, type RecentlyHighlightedDocs } from "./InputPanel";
+import { MagneticButton } from "./MagneticButton";
 import { PullCordToggle } from "./PullCordToggle";
 import { ResultsPanel, type ResultsViewMode } from "./ResultsPanel";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { ScrollReveal } from "./ScrollReveal";
-import { SmoothScroll } from "./SmoothScroll";
+import { SmoothScroll, smoothScrollTo } from "./SmoothScroll";
 import { SAMPLE_CASES, runMockAnalysis } from "./mockData";
+import {
+  DEFAULT_TWIST_STATE,
+  TWIST_DOC_IDS,
+  TWIST_OPTIONS,
+  applyTwistsToDocuments,
+  hasActiveTwists,
+  type TwistKey,
+  type TwistState,
+} from "./twists";
 import type {
   AnalysisResult,
   BackendAnalyzeResponse,
@@ -24,8 +46,33 @@ import type {
 const VERDICT_HEADLINES: Record<VerdictType, string> = {
   eligible: "Eligible for Placement Drive",
   ineligible: "Ineligible for Placement Drive",
-  insufficient_info: "Insufficient Information to Verify Eligibility",
+  insufficient_info: "Needs More Info to Verify",
 };
+
+const TWIST_ICON: Record<TwistKey, React.ComponentType<{ className?: string }>> = {
+  lateCorrection: FilePlus2,
+  conflictingUpdate: AlertTriangle,
+  missingRecord: FileMinus2,
+  extraClutter: Sparkles,
+};
+
+const VALID_VERDICTS = new Set<VerdictType>([
+  "eligible",
+  "ineligible",
+  "insufficient_info",
+]);
+
+const VALID_ROLES = new Set<DocRole>([
+  "official_policy",
+  "correction",
+  "student_record",
+  "draft",
+  "noise",
+]);
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 function parseDocumentsJson(raw: string): {
   documents: DocumentRecord[];
@@ -44,24 +91,40 @@ function parseDocumentsJson(raw: string): {
       };
     }
 
+    const usedIds = new Set<string>();
+    for (const item of parsed) {
+      if (isPlainObject(item) && typeof item.id === "string" && item.id.trim()) {
+        usedIds.add(item.id.trim());
+      }
+    }
+
+    let nextGenerated = 1;
+    const allocateFallbackId = () => {
+      while (true) {
+        const candidate = `DOC-${String(nextGenerated++).padStart(2, "0")}`;
+        if (!usedIds.has(candidate)) {
+          usedIds.add(candidate);
+          return candidate;
+        }
+      }
+    };
+
     const documents: DocumentRecord[] = parsed.map((item, idx) => {
-      if (typeof item !== "object" || item === null || Array.isArray(item)) {
+      if (!isPlainObject(item)) {
         throw new Error(`Item at index ${idx} is not a JSON object.`);
       }
-      const obj = item as Record<string, unknown>;
+      const rawId =
+        typeof item.id === "string" && item.id.trim() ? item.id.trim() : null;
       return {
-        ...obj,
-        id:
-          typeof obj.id === "string" && obj.id.trim()
-            ? obj.id
-            : `DOC-${String(idx + 1).padStart(2, "0")}`,
+        ...item,
+        id: rawId ?? allocateFallbackId(),
         title:
-          typeof obj.title === "string" && obj.title.trim()
-            ? obj.title
+          typeof item.title === "string" && item.title.trim()
+            ? item.title
             : `Document #${idx + 1}`,
         category:
-          typeof obj.category === "string" && obj.category.trim()
-            ? obj.category
+          typeof item.category === "string" && item.category.trim()
+            ? item.category
             : "Record",
       };
     });
@@ -72,6 +135,14 @@ function parseDocumentsJson(raw: string): {
       documents: [],
       error: err instanceof Error ? err.message : "Invalid JSON syntax.",
     };
+  }
+}
+
+function safeStringify(value: unknown): string {
+  try {
+    return JSON.stringify(value) ?? "null";
+  } catch {
+    return String(value);
   }
 }
 
@@ -91,12 +162,56 @@ function buildDocumentText(doc: DocumentRecord): string {
   const extraPairs = Object.entries(doc)
     .filter(([k]) => !["id", "title", "category", "source", "text"].includes(k))
     .map(
-      ([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : JSON.stringify(v)}`
+      ([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : safeStringify(v)}`
     );
 
   return extraPairs.length > 0
     ? `${headerParts}. ${extraPairs.join("; ")}`
     : headerParts || `Document ${doc.id}`;
+}
+
+function parseBackendAnalyzeResponse(raw: unknown): BackendAnalyzeResponse | null {
+  if (!isPlainObject(raw)) return null;
+  const decision = raw.decision;
+  if (typeof decision !== "string" || !VALID_VERDICTS.has(decision as VerdictType)) {
+    return null;
+  }
+
+  const evidence = Array.isArray(raw.evidence)
+    ? raw.evidence.filter((item): item is string => typeof item === "string")
+    : [];
+
+  const explanation =
+    typeof raw.explanation === "string" ? raw.explanation : "";
+
+  const superseded_ids = Array.isArray(raw.superseded_ids)
+    ? raw.superseded_ids.filter((item): item is string => typeof item === "string")
+    : [];
+
+  const doc_classifications = Array.isArray(raw.doc_classifications)
+    ? raw.doc_classifications
+        .filter(isPlainObject)
+        .filter(
+          (item): item is { id: string; role: DocRole; reason?: unknown } =>
+            typeof item.id === "string" &&
+            typeof item.role === "string" &&
+            VALID_ROLES.has(item.role as DocRole)
+        )
+        .map((item) => ({
+          id: item.id,
+          role: item.role,
+          reason: typeof item.reason === "string" ? item.reason : "",
+        }))
+    : [];
+
+  return {
+    decision: decision as VerdictType,
+    evidence,
+    explanation,
+    superseded_ids,
+    doc_classifications,
+    ...(typeof raw.model_used === "string" ? { model_used: raw.model_used } : {}),
+  };
 }
 
 function mapApiResponseToResult(
@@ -109,19 +224,23 @@ function mapApiResponseToResult(
     (data.doc_classifications ?? []).map((c) => [c.id, c])
   );
 
-  const evidenceIds = Array.isArray(data.evidence)
+  const rawEvidenceIds = Array.isArray(data.evidence)
     ? data.evidence.slice(0, 5)
     : [];
-  const citedSet = new Set(evidenceIds);
-
+  const citedSet = new Set<string>();
+  const evidenceIds: string[] = [];
   const citedProofs: CitedProof[] = [];
-  for (const id of evidenceIds) {
+
+  for (const id of rawEvidenceIds) {
+    if (citedSet.has(id)) continue;
     const rec = byId.get(id);
     if (!rec) continue;
+    citedSet.add(id);
+    evidenceIds.push(id);
     const cls = classificationMap.get(id);
     citedProofs.push({
       record: rec,
-      reason: cls?.reason ?? "Cited as primary eligibility evidence by solver.",
+      reason: cls?.reason ?? "Used as key proof for this verdict.",
       matchedFields: [],
       role: cls?.role,
     });
@@ -145,24 +264,45 @@ function mapApiResponseToResult(
 }
 
 export function ContextWarWorkspace() {
-  const initialSample = SAMPLE_CASES[0];
+  const defaultSample = SAMPLE_CASES[0];
 
-  const [question, setQuestion] = useState<string>(initialSample.question);
-  const [jsonText, setJsonText] = useState<string>(() =>
-    JSON.stringify(initialSample.documents, null, 2)
-  );
   const [activeSampleId, setActiveSampleId] = useState<VerdictType | null>(
-    initialSample.id
+    defaultSample.id
   );
+  const [baseDocuments, setBaseDocuments] = useState<DocumentRecord[]>(
+    defaultSample.documents
+  );
+  const [twists, setTwists] = useState<TwistState>(DEFAULT_TWIST_STATE);
+  const [question, setQuestion] = useState<string>(defaultSample.question);
+  const [jsonText, setJsonText] = useState<string>(() =>
+    JSON.stringify(defaultSample.documents, null, 2)
+  );
+  const [isCustomJson, setIsCustomJson] = useState<boolean>(false);
+
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
-  const [result, setResult] = useState<AnalysisResult | null>(() =>
-    runMockAnalysis(initialSample.question, initialSample.documents)
-  );
+  const [hasPendingChanges, setHasPendingChanges] = useState<boolean>(false);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [recentlyHighlighted, setRecentlyHighlighted] =
+    useState<RecentlyHighlightedDocs | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<{
+    kind: "ok" | "error";
+    message: string;
+  } | null>(null);
   const [hoverState, setHoverState] = useState<{
     docId: string;
     source: "pool" | "results";
   } | null>(null);
   const [viewMode, setViewMode] = useState<ResultsViewMode>("visual");
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const updateTokenRef = useRef<number>(1);
+  const requestIdRef = useRef<number>(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const isAnalyzingRef = useRef<boolean>(false);
+  const twistsRef = useRef<TwistState>(DEFAULT_TWIST_STATE);
+  const baseDocsRef = useRef<DocumentRecord[]>(defaultSample.documents);
+  const activeSampleIdRef = useRef<VerdictType | null>(defaultSample.id);
 
   const hoverStateRef = useRef<{
     docId: string;
@@ -291,6 +431,23 @@ export function ContextWarWorkspace() {
     [jsonText]
   );
 
+  const removedDocs = useMemo(() => {
+    if (isCustomJson) return [];
+    return applyTwistsToDocuments(baseDocuments, twists, activeSampleId)
+      .removedDocs;
+  }, [activeSampleId, baseDocuments, isCustomJson, twists]);
+
+  const activeTwistDocIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (isCustomJson) return ids;
+    if (twists.lateCorrection) ids.add(TWIST_DOC_IDS.lateCorrection);
+    if (twists.conflictingUpdate) ids.add(TWIST_DOC_IDS.conflictingUpdate);
+    if (twists.extraClutter) {
+      for (const id of TWIST_DOC_IDS.clutter) ids.add(id);
+    }
+    return ids;
+  }, [isCustomJson, twists]);
+
   const classificationById = useMemo(() => {
     const map = new Map<string, DocRole>();
     if (result?.docClassifications) {
@@ -311,90 +468,334 @@ export function ContextWarWorkspace() {
     [result]
   );
 
-  const analyzeViaApi = async (
-    caseId: string,
-    q: string,
-    docs: DocumentRecord[]
-  ) => {
-    setIsAnalyzing(true);
-    const timestamp = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-
-    try {
-      const payload = {
-        case_id: caseId,
-        question: q.trim(),
-        documents: docs.map((doc) => ({
-          ...doc,
-          id: doc.id,
-          text: buildDocumentText(doc),
-        })),
-      };
-
-      const res = await fetch("/api/context-war/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const errBody = (await res.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        throw new Error(errBody?.error || `HTTP ${res.status}`);
-      }
-
-      const data = (await res.json()) as BackendAnalyzeResponse;
-      setResult(mapApiResponseToResult(data, docs, timestamp));
-    } catch (err) {
-      const fallback = runMockAnalysis(q, docs, timestamp);
-      setResult({
-        ...fallback,
-        sourceMode: "mock",
-        isMockFallback: true,
-        fallbackReason:
-          err instanceof Error ? err.message : "Failed to reach backend",
-      });
-    } finally {
+  const cancelInFlightAnalysis = useCallback(() => {
+    requestIdRef.current += 1;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    if (isAnalyzingRef.current) {
+      isAnalyzingRef.current = false;
       setIsAnalyzing(false);
     }
-  };
+  }, []);
 
-  const handleSelectSample = useCallback((sample: SampleCase) => {
-    const formatted = JSON.stringify(sample.documents, null, 2);
-    setQuestion(sample.question);
-    setJsonText(formatted);
-    setActiveSampleId(sample.id);
+  const analyzeViaApi = useCallback(
+    async (caseId: string, q: string, docs: DocumentRecord[]) => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      const requestId = ++requestIdRef.current;
+      isAnalyzingRef.current = true;
+      setIsAnalyzing(true);
+
+      const timestamp = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+
+      try {
+        const payload = {
+          case_id: caseId,
+          question: q.trim(),
+          documents: docs.map((doc) => ({
+            ...doc,
+            id: doc.id,
+            text: buildDocumentText(doc),
+          })),
+        };
+
+        const res = await fetch("/api/context-war/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+
+        if (requestId !== requestIdRef.current || controller.signal.aborted) {
+          return;
+        }
+
+        if (!res.ok) {
+          const errBody = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(errBody?.error || `HTTP ${res.status}`);
+        }
+
+        const rawData: unknown = await res.json().catch(() => {
+          throw new Error("Received an unreadable response from the server.");
+        });
+
+        if (requestId !== requestIdRef.current || controller.signal.aborted) {
+          return;
+        }
+
+        const data = parseBackendAnalyzeResponse(rawData);
+        if (!data) {
+          throw new Error("Received an unexpected response format from the server.");
+        }
+
+        setResult(mapApiResponseToResult(data, docs, timestamp));
+      } catch (err) {
+        if (
+          requestId !== requestIdRef.current ||
+          controller.signal.aborted ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return;
+        }
+        const fallback = runMockAnalysis(q, docs, timestamp);
+        setResult({
+          ...fallback,
+          sourceMode: "mock",
+          isMockFallback: true,
+          fallbackReason:
+            err instanceof Error ? err.message : "Failed to reach backend",
+        });
+      } finally {
+        if (requestId === requestIdRef.current) {
+          abortControllerRef.current = null;
+          isAnalyzingRef.current = false;
+          setIsAnalyzing(false);
+        }
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+      isAnalyzingRef.current = false;
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearHighlight = useCallback(() => {
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = null;
+    }
+    setRecentlyHighlighted(null);
+  }, []);
+
+  const flashHighlight = useCallback(
+    (ids: string[], kind: "added" | "removed") => {
+      if (ids.length === 0) return;
+      const token = updateTokenRef.current++;
+      setRecentlyHighlighted({ ids, kind, token });
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setRecentlyHighlighted(null);
+        highlightTimerRef.current = null;
+      }, 2200);
+    },
+    []
+  );
+
+  const handleToggleTwist = useCallback(
+    (key: TwistKey) => {
+      cancelInFlightAnalysis();
+      // If the user previously typed/edited raw JSON, adopt those parsed docs as the base first
+      let effectiveBase = baseDocsRef.current;
+      if (isCustomJson) {
+        const parsed = parseDocumentsJson(jsonText);
+        if (!parsed.error && parsed.documents.length > 0) {
+          effectiveBase = parsed.documents;
+          baseDocsRef.current = effectiveBase;
+          setBaseDocuments(effectiveBase);
+          setIsCustomJson(false);
+        } else {
+          return;
+        }
+      }
+
+      const nextValue = !twistsRef.current[key];
+      const nextTwists: TwistState = { ...twistsRef.current, [key]: nextValue };
+      twistsRef.current = nextTwists;
+      setTwists(nextTwists);
+
+      const applied = applyTwistsToDocuments(
+        effectiveBase,
+        nextTwists,
+        activeSampleIdRef.current
+      );
+      setJsonText(JSON.stringify(applied.documents, null, 2));
+      setUploadStatus(null);
+      setHasPendingChanges(true);
+      applyHoverState(null);
+
+      if (nextValue) {
+        if (key === "missingRecord" && applied.removedDocs.length > 0) {
+          flashHighlight(
+            applied.removedDocs.map((d) => d.id),
+            "removed"
+          );
+        } else if (key === "lateCorrection") {
+          flashHighlight([TWIST_DOC_IDS.lateCorrection], "added");
+        } else if (key === "conflictingUpdate") {
+          flashHighlight([TWIST_DOC_IDS.conflictingUpdate], "added");
+        } else if (key === "extraClutter") {
+          flashHighlight([...TWIST_DOC_IDS.clutter], "added");
+        }
+      } else {
+        clearHighlight();
+      }
+    },
+    [
+      applyHoverState,
+      cancelInFlightAnalysis,
+      clearHighlight,
+      flashHighlight,
+      isCustomJson,
+      jsonText,
+    ]
+  );
+
+  const handleResetTwists = useCallback(() => {
+    cancelInFlightAnalysis();
+    twistsRef.current = DEFAULT_TWIST_STATE;
+    setTwists(DEFAULT_TWIST_STATE);
+    setIsCustomJson(false);
+    setJsonText(JSON.stringify(baseDocsRef.current, null, 2));
+    setHasPendingChanges(true);
+    clearHighlight();
     applyHoverState(null);
-    const timestamp = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-    setResult(runMockAnalysis(sample.question, sample.documents, timestamp));
-  }, [applyHoverState]);
+  }, [applyHoverState, cancelInFlightAnalysis, clearHighlight]);
+
+  const handleSelectSample = useCallback(
+    (sample: SampleCase) => {
+      cancelInFlightAnalysis();
+      activeSampleIdRef.current = sample.id;
+      baseDocsRef.current = sample.documents;
+      twistsRef.current = DEFAULT_TWIST_STATE;
+
+      setActiveSampleId(sample.id);
+      setBaseDocuments(sample.documents);
+      setTwists(DEFAULT_TWIST_STATE);
+      setIsCustomJson(false);
+      setQuestion(sample.question);
+      setJsonText(JSON.stringify(sample.documents, null, 2));
+      setUploadStatus(null);
+      setResult(null);
+      setHasPendingChanges(true);
+      clearHighlight();
+      applyHoverState(null);
+    },
+    [applyHoverState, cancelInFlightAnalysis, clearHighlight]
+  );
+
+  const handleFileLoaded = useCallback(
+    (payload: {
+      question?: string;
+      jsonText: string;
+      docCount: number;
+      fileName: string;
+    }) => {
+      cancelInFlightAnalysis();
+      const parsed = parseDocumentsJson(payload.jsonText);
+      activeSampleIdRef.current = null;
+      baseDocsRef.current = parsed.documents;
+      twistsRef.current = DEFAULT_TWIST_STATE;
+
+      if (payload.question) {
+        setQuestion(payload.question);
+      }
+      setActiveSampleId(null);
+      setBaseDocuments(parsed.documents);
+      setTwists(DEFAULT_TWIST_STATE);
+      setIsCustomJson(false);
+      setJsonText(payload.jsonText);
+      setResult(null);
+      setHasPendingChanges(true);
+      clearHighlight();
+      applyHoverState(null);
+    },
+    [applyHoverState, cancelInFlightAnalysis, clearHighlight]
+  );
 
   const handleQuestionChange = (val: string) => {
+    cancelInFlightAnalysis();
     setQuestion(val);
-    setActiveSampleId(null);
+    setHasPendingChanges(true);
   };
 
   const handleJsonTextChange = (val: string) => {
+    cancelInFlightAnalysis();
     setJsonText(val);
+    setIsCustomJson(true);
+    twistsRef.current = DEFAULT_TWIST_STATE;
+    setTwists(DEFAULT_TWIST_STATE);
     setActiveSampleId(null);
+    activeSampleIdRef.current = null;
+    setHasPendingChanges(true);
+    clearHighlight();
   };
 
+  const canAnalyze =
+    !isAnalyzing &&
+    question.trim().length > 0 &&
+    jsonText.trim().length > 0 &&
+    !jsonError &&
+    documents.length > 0;
+
   const handleAnalyze = useCallback(() => {
-    if (isAnalyzing || jsonError || documents.length === 0 || !question.trim()) {
+    if (
+      isAnalyzingRef.current ||
+      isAnalyzing ||
+      jsonError ||
+      documents.length === 0 ||
+      !question.trim()
+    ) {
       return;
     }
     applyHoverState(null);
-    const caseId = activeSampleId ? `sample-${activeSampleId}` : "custom-case";
+    clearHighlight();
+    setHasPendingChanges(false);
+
+    const caseId = activeSampleId
+      ? `sample-${activeSampleId}${hasActiveTwists(twists) ? "-twist" : ""}`
+      : "custom-case";
+
     void analyzeViaApi(caseId, question, documents);
-  }, [activeSampleId, applyHoverState, documents, isAnalyzing, jsonError, question]);
+
+    // Mobile / narrow stacked layout only: glide smoothly down to the verdict (never on desktop)
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 1023px)").matches
+    ) {
+      window.requestAnimationFrame(() => {
+        smoothScrollTo("results-panel", -16, { durationMs: 1150 });
+      });
+    }
+  }, [
+    activeSampleId,
+    analyzeViaApi,
+    applyHoverState,
+    clearHighlight,
+    documents,
+    isAnalyzing,
+    jsonError,
+    question,
+    twists,
+  ]);
+
+  const activeTwistLabels = useMemo(
+    () => TWIST_OPTIONS.filter((opt) => twists[opt.key]).map((opt) => opt.label),
+    [twists]
+  );
 
   // Lightweight keyboard shortcuts (ignored while typing in inputs/textareas)
   useEffect(() => {
@@ -404,7 +805,8 @@ export function ContextWarWorkspace() {
         target?.tagName === "INPUT" ||
         target?.tagName === "TEXTAREA" ||
         target?.tagName === "SELECT" ||
-        Boolean(target?.isContentEditable);
+        Boolean(target?.isContentEditable) ||
+        Boolean(target?.closest("[contenteditable='true']"));
       if (isTyping) return;
 
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -413,7 +815,7 @@ export function ContextWarWorkspace() {
         return;
       }
 
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
 
       if (e.key === "1" || e.key === "2" || e.key === "3") {
         const sample = SAMPLE_CASES[Number(e.key) - 1];
@@ -435,8 +837,24 @@ export function ContextWarWorkspace() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [applyHoverState, handleAnalyze, handleSelectSample]);
 
+  const anyTwistOn = activeTwistLabels.length > 0;
+
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] selection:bg-[#FF4D2D]/25 selection:text-[var(--foreground)]">
+    <div className="min-h-dvh bg-[var(--background)] text-[var(--foreground)] selection:bg-[#FF4D2D]/25 selection:text-[var(--foreground)]">
+      {/* Keyboard skip link */}
+      <a
+        href="#workbench"
+        onClick={(e) => {
+          e.preventDefault();
+          smoothScrollTo("workbench");
+          const heading = document.getElementById("workbench-heading");
+          heading?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[110] focus:rounded-full focus:bg-[var(--inverse-bg)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--inverse-fg)] focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#FF4D2D]"
+      >
+        Skip to Check Eligibility
+      </a>
+
       <SmoothScroll />
       <ScrollProgressBar />
       <PullCordToggle />
@@ -444,70 +862,256 @@ export function ContextWarWorkspace() {
 
       <main>
         <HeroSection />
+        <HowItWorksSection />
+        <HowToUseSection />
 
-        {/* Interactive Workbench */}
+        {/* Compact, calm Live Workbench — Question, twists, Analyze, Records & Verdict together above the fold */}
         <section
           id="workbench"
-          className="scroll-mt-8 mx-auto max-w-[1440px] px-4 py-20 sm:px-6 sm:py-24 lg:px-10"
+          aria-labelledby="workbench-heading"
+          className="scroll-mt-4 bg-[var(--surface)]"
         >
-          <div className="mb-10 grid grid-cols-1 items-end gap-5 border-b border-[var(--border-hairline)] pb-8 md:grid-cols-12">
-            <div className="md:col-span-7">
+          <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
+            {/* Simple heading + plain-English subtitle */}
+            <div className="border-b border-[var(--border-hairline)] pb-4">
               <ScrollReveal variant="unmask">
-                <h2 className="text-4xl font-semibold tracking-[-0.035em] text-[var(--foreground)] sm:text-5xl">
-                  Live Workbench
+                <h2
+                  id="workbench-heading"
+                  tabIndex={-1}
+                  className="text-2xl font-semibold tracking-[-0.03em] text-[var(--foreground)] focus:outline-none sm:text-3xl"
+                >
+                  Check Eligibility
                 </h2>
               </ScrollReveal>
-            </div>
-            <ScrollReveal delay={140} className="md:col-span-5 md:text-right">
-              <p className="text-[15px] leading-relaxed text-[var(--ink-secondary)] md:ml-auto md:max-w-sm">
-                Inspect structured document cards, switch sample presets, and
-                verify strict grader output against the live solver.
+              <p className="mt-1.5 max-w-[68ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+                A student wants to apply for a campus job, but the emails and
+                rules in their file might conflict or distract. Pick a case,
+                click{" "}
+                <span className="font-medium text-[var(--foreground)]">
+                  Check Answer
+                </span>
+                , and see what proved it.
               </p>
-            </ScrollReveal>
-          </div>
+            </div>
 
-          <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:gap-8">
-            <div className="lg:col-span-5 lg:sticky lg:top-8">
-              <ScrollReveal delay={60}>
+            {/* Input toolbar: neutral sample cases grouped directly above the question, next to Upload */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-0.5 text-[12px] font-medium text-[var(--ink-muted)]">
+                  Pick a case:
+                </span>
+                <div
+                  role="group"
+                  aria-label="Sample student cases"
+                  className="flex flex-wrap items-center gap-1.5"
+                >
+                  {SAMPLE_CASES.map((sample, idx) => {
+                    const isActive = !isCustomJson && activeSampleId === sample.id;
+                    return (
+                      <MagneticButton
+                        key={sample.id}
+                        type="button"
+                        strength={0.12}
+                        ariaPressed={isActive}
+                        dataCursor="LOAD"
+                        title={`${sample.description} (Shortcut: ${idx + 1})`}
+                        onClick={() => handleSelectSample(sample)}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer ${
+                          isActive
+                            ? "border-[var(--inverse-bg)] bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
+                            : "border-[var(--border-hairline)] bg-[var(--background)] text-[var(--ink-secondary)] hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                            isActive ? "bg-[#FF4D2D]" : "bg-[var(--ink-muted)]/60"
+                          }`}
+                        />
+                        <span>{sample.label}</span>
+                      </MagneticButton>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Upload your own .json or .txt file (or drop it on Emails & Rules)"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-dashed)] bg-[var(--background)] px-3 py-1 text-[11.5px] font-medium text-[var(--foreground)] transition-colors hover:border-[var(--foreground)]/40 hover:bg-[var(--surface-tint)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer"
+              >
+                <Upload aria-hidden="true" className="h-3 w-3" />
+                <span>Upload</span>
+              </button>
+            </div>
+
+            {/* Main action bar: Question + Check Answer button side-by-side */}
+            <div className="mt-2.5 flex flex-col gap-2.5 lg:flex-row lg:items-stretch">
+              <div className="min-w-0 flex-1">
+                <label htmlFor="eligibility-question" className="sr-only">
+                  Question
+                </label>
+                <textarea
+                  id="eligibility-question"
+                  rows={2}
+                  value={question}
+                  onChange={(e) => handleQuestionChange(e.target.value)}
+                  placeholder="Ask whether the student qualifies based on the emails and rules below…"
+                  className="h-full min-h-[54px] w-full resize-none rounded-xl border border-[var(--border-hairline)] bg-[var(--background)] px-3.5 py-2.5 text-[14px] leading-snug text-[var(--foreground)] placeholder:text-[var(--ink-subtle)] transition-colors focus:border-[var(--foreground)] focus:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40"
+                />
+              </div>
+
+              <div className="relative flex shrink-0 items-stretch lg:w-[190px]">
+                {hasPendingChanges && !isAnalyzing && canAnalyze && (
+                  <span
+                    aria-hidden="true"
+                    className="cw-analyze-beacon pointer-events-none absolute -inset-[3px] rounded-xl border-2 border-[#FF4D2D]/70"
+                  />
+                )}
+
+                <MagneticButton
+                  type="button"
+                  strength={0.18}
+                  dataCursor="RUN"
+                  title="Check Answer (Ctrl/Cmd + Enter)"
+                  onClick={handleAnalyze}
+                  disabled={!canAnalyze}
+                  className={`group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--inverse-bg)] px-5 py-3 text-sm font-semibold text-[var(--inverse-fg)] shadow-[var(--btn-shadow-full)] transition-colors duration-200 hover:bg-[var(--accent-hover)] hover:text-white dark:hover:text-[#141210] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:bg-[var(--border-hairline)] disabled:text-[var(--ink-disabled)] disabled:shadow-none cursor-pointer ${
+                    hasPendingChanges && !isAnalyzing && canAnalyze
+                      ? "ring-2 ring-[#FF4D2D]/45"
+                      : ""
+                  }`}
+                >
+                  {isAnalyzing ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="cw-scan-bar pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                      />
+                      <Loader2
+                        aria-hidden="true"
+                        className="h-4 w-4 animate-spin motion-reduce:animate-none"
+                      />
+                      <span>Checking…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 fill-current transition-transform duration-200 motion-reduce:transition-none group-hover:scale-110"
+                      />
+                      <span>Check Answer</span>
+                    </>
+                  )}
+                </MagneticButton>
+              </div>
+            </div>
+
+            {/* Single compact row of stackable "Test a twist" toggles with micro-hints */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-soft)] pb-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-[12px] font-medium text-[var(--ink-muted)]">
+                  Test a twist:
+                </span>
+                {TWIST_OPTIONS.map((twist) => {
+                  const active = twists[twist.key];
+                  const Icon = TWIST_ICON[twist.key];
+                  return (
+                    <button
+                      key={twist.key}
+                      type="button"
+                      aria-pressed={active}
+                      title={`${twist.description} (${twist.hint})`}
+                      onClick={() => handleToggleTwist(twist.key)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer ${
+                        active
+                          ? "border-[#FF4D2D] bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                          : "border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
+                      <span>{twist.label}</span>
+                      <span
+                        className={`text-[10px] font-normal ${
+                          active
+                            ? "text-[var(--accent-text)]/80"
+                            : "text-[var(--ink-muted)]"
+                        }`}
+                      >
+                        {twist.hint}
+                      </span>
+                    </button>
+                  );
+                })}
+
+                {anyTwistOn && (
+                  <button
+                    type="button"
+                    onClick={handleResetTwists}
+                    className="ml-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] cursor-pointer"
+                  >
+                    <RotateCcw aria-hidden="true" className="h-3 w-3" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
+
+              {hasPendingChanges && !isAnalyzing && (
+                <p className="text-[11.5px] font-medium text-[var(--accent-text)]">
+                  {result
+                    ? "Updated — click Check Answer to re-run"
+                    : "Ready — click Check Answer"}
+                </p>
+              )}
+            </div>
+
+            {/* Clean, unboxed 2-column grid */}
+            <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-7">
+              <div className="lg:col-span-5 lg:sticky lg:top-6">
                 <InputPanel
-                  question={question}
-                  onQuestionChange={handleQuestionChange}
                   jsonText={jsonText}
                   onJsonTextChange={handleJsonTextChange}
                   jsonError={jsonError}
                   documents={documents}
+                  removedDocs={removedDocs}
+                  activeTwistDocIds={activeTwistDocIds}
                   classificationById={classificationById}
                   citedIds={citedIds}
                   supersededIds={supersededIds}
-                  samples={SAMPLE_CASES}
-                  activeSampleId={activeSampleId}
-                  onSelectSample={handleSelectSample}
-                  onAnalyze={handleAnalyze}
-                  isAnalyzing={isAnalyzing}
+                  onFileLoaded={handleFileLoaded}
+                  fileInputRef={fileInputRef}
+                  uploadStatus={uploadStatus}
+                  onUploadStatusChange={setUploadStatus}
+                  recentlyHighlighted={recentlyHighlighted}
                   hoveredDocId={hoveredDocId}
                   autoScrollDocId={autoScrollDocId}
                   onHoverDoc={handleHoverFromPool}
                 />
-              </ScrollReveal>
-            </div>
+              </div>
 
-            <div className="lg:col-span-7">
-              <ScrollReveal delay={140}>
+              <div id="results-panel" className="scroll-mt-6 lg:col-span-7">
                 <ResultsPanel
                   result={result}
+                  allDocuments={documents}
                   isAnalyzing={isAnalyzing}
                   viewMode={viewMode}
                   onViewModeChange={setViewMode}
                   hoveredDocId={hoveredDocId}
                   onHoverDoc={handleHoverFromResults}
+                  inputSnapshot={{
+                    docCount: documents.length,
+                    activeTwistLabels,
+                    hasPendingChanges,
+                  }}
                 />
-              </ScrollReveal>
+              </div>
             </div>
           </div>
         </section>
-
-        <HowItWorksFooter />
       </main>
+
+      <HowItWorksFooter />
     </div>
   );
 }

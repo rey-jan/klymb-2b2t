@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -14,6 +14,9 @@ interface MagneticButtonProps {
   title?: string;
   role?: string;
   ariaSelected?: boolean;
+  ariaPressed?: boolean;
+  ariaLabel?: string;
+  ariaDescribedBy?: string;
 }
 
 export function MagneticButton({
@@ -28,8 +31,18 @@ export function MagneticButton({
   title,
   role,
   ariaSelected,
+  ariaPressed,
+  ariaLabel,
+  ariaDescribedBy,
 }: MagneticButtonProps) {
   const ref = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (disabled && ref.current) {
+      ref.current.style.transition = "transform 0.2s ease";
+      ref.current.style.transform = "translate3d(0, 0, 0)";
+    }
+  }, [disabled]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (disabled) return;
@@ -74,6 +87,8 @@ export function MagneticButton({
         onMouseLeave={handleMouseLeave}
         data-cursor={dataCursor}
         title={title}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         className={`will-change-transform ${className}`}
       >
         {children}
@@ -90,6 +105,9 @@ export function MagneticButton({
       disabled={disabled}
       role={role}
       aria-selected={ariaSelected}
+      aria-pressed={ariaPressed}
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
       onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}

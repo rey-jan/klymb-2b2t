@@ -12,12 +12,24 @@ export function HeroSection() {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     );
-    if (reducedMotion.matches) return;
 
     let rafId = 0;
     let lastClamped = -1;
 
+    const resetParallax = () => {
+      if (headlineRef.current) {
+        headlineRef.current.style.transform = "";
+        headlineRef.current.style.opacity = "";
+      }
+      lastClamped = -1;
+    };
+
     const updateParallax = () => {
+      if (reducedMotion.matches) {
+        resetParallax();
+        rafId = 0;
+        return;
+      }
       const y = window.scrollY || 0;
       const clamped = Math.min(y, 900);
 
@@ -36,15 +48,28 @@ export function HeroSection() {
     };
 
     const onScroll = () => {
+      if (reducedMotion.matches) return;
       if (!rafId) {
         rafId = window.requestAnimationFrame(updateParallax);
       }
     };
 
-    updateParallax();
+    const onMotionChange = () => {
+      if (reducedMotion.matches) {
+        resetParallax();
+      } else {
+        updateParallax();
+      }
+    };
+
+    if (!reducedMotion.matches) {
+      updateParallax();
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
+    reducedMotion.addEventListener("change", onMotionChange);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      reducedMotion.removeEventListener("change", onMotionChange);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
@@ -57,7 +82,8 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[80svh] flex-col justify-center overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--background)] sm:min-h-[86svh]"
+      aria-labelledby="hero-heading"
+      className="relative flex min-h-[82svh] flex-col justify-center overflow-hidden border-b border-[var(--border-hairline)] bg-[var(--background)] sm:min-h-[88svh]"
     >
       {/* Subtle architectural drafting lines */}
       <div
@@ -66,10 +92,13 @@ export function HeroSection() {
       />
 
       {/* Main Editorial Centerpiece */}
-      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-center px-4 py-12 sm:px-6 sm:py-14 lg:px-10">
+      <div className="relative mx-auto flex w-full max-w-[1320px] flex-col justify-center px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
         {/* Scroll-linked Oversized Headline */}
         <div ref={headlineRef} className="origin-left will-change-transform">
-          <h1 className="max-w-[1100px] text-[clamp(3.3rem,9.2vw,8.25rem)] font-semibold leading-[0.94] tracking-[-0.048em] text-[var(--foreground)]">
+          <h1
+            id="hero-heading"
+            className="max-w-[1060px] text-[clamp(2.55rem,9vw,8.1rem)] font-semibold leading-[0.94] tracking-[-0.048em] text-[var(--foreground)]"
+          >
             <span className="block overflow-hidden pb-1">
               <span className="cw-hero-unmask block">Cut the noise</span>
             </span>
@@ -81,11 +110,11 @@ export function HeroSection() {
           </h1>
         </div>
 
-        {/* Asymmetric editorial pitch + CTAs */}
-        <div className="cw-animate-fade-up cw-delay-2 mt-10 grid grid-cols-1 items-end gap-8 md:mt-14 md:grid-cols-12">
-          <p className="max-w-xl text-lg leading-relaxed text-[var(--ink-secondary)] sm:text-xl md:col-span-7">
-            Resolve conflicting placement policies, suppress superseded drafts,
-            and output auditable verdicts backed by 1–5 minimal citations.
+        {/* Calm plain-English pitch + CTAs */}
+        <div className="cw-animate-fade-up cw-delay-2 mt-12 grid grid-cols-1 items-end gap-8 md:mt-16 md:grid-cols-12">
+          <p className="max-w-[54ch] text-lg leading-relaxed text-[var(--ink-secondary)] sm:text-xl md:col-span-7">
+            Give it a question and a pile of mixed campus documents, and it
+            returns one clear answer backed only by the records that prove it.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 md:col-span-5 md:justify-end">
@@ -93,20 +122,23 @@ export function HeroSection() {
               href="#workbench"
               onClick={handleScrollTo("workbench")}
               dataCursor="OPEN"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--inverse-bg)] px-6 py-3.5 text-sm font-semibold text-[var(--inverse-fg)] shadow-[var(--btn-shadow)] transition-colors duration-200 hover:bg-[#FF4D2D] hover:text-[#F6F5F1]"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--inverse-bg)] px-6 py-3.5 text-sm font-semibold text-[var(--inverse-fg)] shadow-[var(--btn-shadow)] transition-colors duration-200 hover:bg-[var(--accent-hover)] hover:text-white dark:hover:text-[#141210] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
             >
-              <span>Launch Workbench</span>
-              <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+              <span>Check Eligibility</span>
+              <ArrowDownRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-200 motion-reduce:transition-none group-hover:translate-x-0.5 group-hover:translate-y-0.5"
+              />
             </MagneticButton>
 
             <MagneticButton
               href="#how-it-works"
               onClick={handleScrollTo("how-it-works")}
               strength={0.18}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-dashed)] bg-[var(--surface)]/75 px-5 py-3.5 text-sm font-medium text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--foreground)] hover:bg-[var(--surface)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-dashed)] bg-[var(--surface)]/80 px-5 py-3.5 text-sm font-medium text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--foreground)] hover:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]"
             >
               <span>How It Works</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
             </MagneticButton>
           </div>
         </div>

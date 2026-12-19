@@ -6,18 +6,19 @@ import {
   formatFieldLabel,
   formatRecordValue,
   inferDocumentAuthority,
+  sanitizeDisplayText,
 } from "./authority";
 import { SpotlightCard } from "./SpotlightCard";
 import type { DocRole, DocumentRecord, VerdictType } from "./types";
 
 interface RecordCardProps {
   record: DocumentRecord;
+  allDocuments?: DocumentRecord[];
   variant: "cited" | "dimmed";
   rank?: number;
   verdict?: VerdictType;
   reason?: string;
   matchedFields?: string[];
-  relevanceScore?: number;
   role?: DocRole;
   isSuperseded?: boolean;
   classificationReason?: string;
@@ -28,30 +29,21 @@ interface RecordCardProps {
 
 const RANK_TEXT: Record<VerdictType, string> = {
   eligible:
-    "text-emerald-700 border-emerald-200 bg-emerald-50 dark:border-emerald-500/35 dark:bg-emerald-950/60 dark:text-emerald-300",
+    "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300",
   ineligible:
-    "text-rose-700 border-rose-200 bg-rose-50 dark:border-rose-500/35 dark:bg-rose-950/60 dark:text-rose-300",
+    "text-rose-700 bg-rose-50 dark:bg-rose-950/60 dark:text-rose-300",
   insufficient_info:
-    "text-amber-800 border-amber-200 bg-amber-50 dark:border-amber-500/35 dark:bg-amber-950/55 dark:text-amber-300",
-};
-
-const REASON_ACCENT: Record<VerdictType, string> = {
-  eligible:
-    "border-emerald-600 bg-emerald-50/55 dark:border-emerald-500 dark:bg-emerald-950/30",
-  ineligible:
-    "border-rose-600 bg-rose-50/55 dark:border-rose-500 dark:bg-rose-950/30",
-  insufficient_info:
-    "border-amber-500 bg-amber-50/60 dark:border-amber-400 dark:bg-amber-950/30",
+    "text-amber-800 bg-amber-50 dark:bg-amber-950/55 dark:text-amber-300",
 };
 
 export function RecordCard({
   record,
+  allDocuments,
   variant,
   rank,
   verdict = "eligible",
   reason,
   matchedFields = [],
-  relevanceScore,
   role,
   isSuperseded = false,
   classificationReason,
@@ -59,48 +51,54 @@ export function RecordCard({
   isDimmedByHover = false,
   onHoverChange,
 }: RecordCardProps) {
-  const [showRaw, setShowRaw] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   const authority = inferDocumentAuthority(record, role);
+  const displayReason = reason ? sanitizeDisplayText(reason, allDocuments) : "";
+  const displayClassificationReason = classificationReason
+    ? sanitizeDisplayText(classificationReason, allDocuments)
+    : "";
+
   const detailEntries = Object.entries(record).filter(
     ([k]) => !["id", "title", "category", "source", "text"].includes(k)
   );
 
-  if (variant === "dimmed") {
-    const toggle = () => setShowRaw((prev) => !prev);
-    const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggle();
-      }
-    };
+  const toggle = () => setExpanded((prev) => !prev);
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggle();
+    }
+  };
 
+  if (variant === "dimmed") {
     return (
       <article
         role="button"
         tabIndex={0}
-        aria-expanded={showRaw}
+        aria-expanded={expanded}
+        aria-controls={`dimmed-json-${record.id}`}
         data-doc-id={record.id}
         onClick={toggle}
         onKeyDown={handleKeyDown}
         onMouseEnter={() => onHoverChange?.(record.id)}
         onMouseLeave={() => onHoverChange?.(null)}
-        className={`group shrink-0 cursor-pointer rounded-xl border px-4 py-3 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
+        className={`group shrink-0 cursor-pointer rounded-xl px-3 py-2.5 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface-soft)] ${
           isHighlighted
-            ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100"
+            ? "bg-[var(--accent-soft)] opacity-100 ring-1 ring-[#FF4D2D]"
             : isDimmedByHover
-            ? "border-[var(--border-hairline)]/90 bg-[var(--surface-subtle)] opacity-45"
-            : showRaw
-            ? "border-[var(--border-strong)] bg-[var(--surface)] opacity-100 shadow-[var(--toolbar-shadow)]"
-            : "border-[var(--border-hairline)]/90 bg-[var(--surface-subtle)] opacity-75"
+            ? "opacity-45"
+            : expanded
+            ? "bg-[var(--surface)] opacity-100"
+            : "opacity-85 hover:bg-[var(--surface)]/70 hover:opacity-100"
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            <FileX2 className="h-3.5 w-3.5 shrink-0 text-[var(--ink-subtle)] transition-colors group-hover:text-[var(--ink-secondary)]" />
-            <span className="shrink-0 rounded border border-[var(--border-hairline)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-muted)]">
-              {record.id}
-            </span>
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <FileX2
+              aria-hidden="true"
+              className="h-3.5 w-3.5 shrink-0 text-[var(--ink-subtle)] transition-colors group-hover:text-[var(--ink-secondary)]"
+            />
             <span
               className={`truncate text-[13px] transition-colors ${
                 isSuperseded
@@ -112,50 +110,72 @@ export function RecordCard({
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             <span
-              className={`hidden items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium sm:inline-flex ${authority.badgeClass}`}
-            >
-              {authority.label}
-            </span>
-            <span
-              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium line-through decoration-current/70 ${
+              className={`text-[11px] font-medium ${
                 isSuperseded
-                  ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/35 dark:bg-rose-950/60 dark:text-rose-300"
-                  : "border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-muted)]"
+                  ? "text-rose-700 line-through decoration-current/70 dark:text-rose-300"
+                  : "text-[var(--ink-muted)]"
               }`}
             >
-              {isSuperseded ? "Superseded" : "Ignored"}
+              {isSuperseded ? "Replaced" : authority.shortLabel}
             </span>
-            <span
+            <ChevronDown
               aria-hidden="true"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors group-hover:bg-[var(--border-hairline)]/70 group-hover:text-[var(--foreground)]"
-            >
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                  showRaw ? "rotate-180 text-[var(--foreground)]" : ""
-                }`}
-              />
-            </span>
+              className={`h-3.5 w-3.5 text-[var(--ink-muted)] transition-transform duration-200 motion-reduce:transition-none ${
+                expanded ? "rotate-180 text-[var(--foreground)]" : ""
+              }`}
+            />
           </div>
         </div>
 
-        {classificationReason && (
-          <p className="mt-1.5 pl-6 text-[11px] leading-relaxed text-[var(--ink-muted)]">
-            {classificationReason}
+        {displayClassificationReason && expanded && (
+          <p className="mt-1.5 pl-5.5 text-[12px] leading-relaxed text-[var(--ink-muted)]">
+            {displayClassificationReason}
           </p>
         )}
 
-        <div className="cw-accordion" data-open={showRaw}>
+        <div
+          id={`dimmed-json-${record.id}`}
+          className="cw-accordion"
+          data-open={expanded}
+        >
           <div className="cw-accordion-inner">
             <div
               onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => e.stopPropagation()}
-              className="cursor-text"
+              className="mt-2.5 cursor-text border-t border-[var(--border-soft)] pt-2.5"
             >
-              <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3 font-mono text-[11px] text-[var(--ink-secondary)]">
-                {JSON.stringify(record, null, 2)}
-              </pre>
+              {typeof record.text === "string" && record.text.trim() && (
+                <p className="mb-2 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+                  {record.text.trim()}
+                </p>
+              )}
+              {(record.source || record.category) && (
+                <p className="mb-2 text-[11px] text-[var(--ink-muted)]">
+                  {[record.source, record.category].filter(Boolean).join(" · ")}
+                </p>
+              )}
+              {detailEntries.length > 0 && (
+                <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                  {detailEntries.map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="flex items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] py-1.5 text-[11.5px]"
+                    >
+                      <span className="shrink-0 text-[11px] capitalize text-[var(--ink-muted)]">
+                        {formatFieldLabel(key)}
+                      </span>
+                      <span
+                        title={formatRecordValue(value)}
+                        className="truncate text-right font-medium text-[var(--ink-body)]"
+                      >
+                        {formatRecordValue(value)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -165,132 +185,124 @@ export function RecordCard({
 
   return (
     <SpotlightCard
+      role="button"
+      tabIndex={0}
+      ariaExpanded={expanded}
       dataDocId={record.id}
+      onClick={toggle}
+      onKeyDown={handleKeyDown}
       onMouseEnter={() => onHoverChange?.(record.id)}
       onMouseLeave={() => onHoverChange?.(null)}
-      className={`rounded-2xl border p-5 shadow-[var(--card-shadow-sm)] transition-opacity duration-100 ${
+      className={`group cursor-pointer rounded-xl border px-4 py-3 text-left transition-opacity duration-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] ${
         isHighlighted
           ? "border-[#FF4D2D] bg-[var(--accent-soft)] opacity-100"
           : isDimmedByHover
-          ? "border-[var(--border-hairline)] bg-[var(--surface)] opacity-50"
-          : "border-[var(--border-hairline)] bg-[var(--surface)] opacity-100"
+          ? "border-[var(--border-hairline)] bg-[var(--background)]/70 opacity-50"
+          : expanded
+          ? "border-[var(--border-strong)] bg-[var(--surface)] opacity-100"
+          : "border-[var(--border-hairline)] bg-[var(--background)]/60 opacity-100 hover:border-[var(--foreground)]/25 hover:bg-[var(--surface)]"
       }`}
     >
-      {/* Card Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+      {/* Collapsed row: focused on title + one simple tag (+ rank dot) */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {rank !== undefined && (
             <span
-              className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${RANK_TEXT[verdict]}`}
+              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold tabular-nums ${RANK_TEXT[verdict]}`}
             >
-              {String(rank).padStart(2, "0")}
+              {rank}
             </span>
           )}
-          <span className="shrink-0 rounded-md border border-[var(--border-hairline)] bg-[var(--background)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--foreground)]">
-            {record.id}
-          </span>
-          <h4 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--foreground)]">
+          <h4 className="truncate text-[13.5px] font-medium leading-snug tracking-[-0.01em] text-[var(--foreground)]">
             {record.title}
           </h4>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${authority.badgeClass}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${authority.dotClass}`} />
-            {authority.label}
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-muted)]">
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${authority.dotClass}`}
+            />
+            <span className="hidden sm:inline">{authority.shortLabel}</span>
           </span>
-          {relevanceScore !== undefined && (
-            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--background)] px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[var(--ink-secondary)]">
-              {Math.round(relevanceScore * 100)}%
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Prominent 1-line Why Cited */}
-      {reason && (
-        <div
-          className={`mt-3.5 rounded-r-lg border-l-[3px] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--ink-body)] ${REASON_ACCENT[verdict]}`}
-        >
-          <span className="font-semibold text-[var(--foreground)]">
-            Why cited:{" "}
-          </span>
-          <span>{reason}</span>
-        </div>
-      )}
-
-      {/* Key Fields Grid */}
-      {detailEntries.length > 0 && (
-        <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-0 border-t border-[var(--border-soft)] pt-2 sm:grid-cols-2">
-          {detailEntries.map(([key, value]) => {
-            const isMatched = matchedFields.includes(key);
-            const formatted = formatRecordValue(value);
-            return (
-              <div
-                key={key}
-                className="flex items-baseline justify-between gap-3 border-b border-[var(--border-subtle)] py-2 text-xs"
-              >
-                <span
-                  className={`shrink-0 font-mono text-[10px] uppercase tracking-wider ${
-                    isMatched
-                      ? "font-semibold text-[var(--foreground)]"
-                      : "text-[var(--ink-muted)]"
-                  }`}
-                >
-                  {formatFieldLabel(key)}
-                </span>
-                <span
-                  title={formatted}
-                  className={`truncate text-right ${
-                    value === null
-                      ? "italic text-amber-700 dark:text-amber-400"
-                      : isMatched
-                      ? "font-semibold text-[var(--foreground)]"
-                      : "font-medium text-[var(--ink-body)]"
-                  }`}
-                >
-                  {formatted}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Footer */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--ink-muted)]">
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-[var(--ink-secondary)]">
-            {record.source ? record.source : record.category}
-          </span>
-          {record.source && record.category && (
-            <>
-              <span className="text-[var(--border-strong)]">&middot;</span>
-              <span>{record.category}</span>
-            </>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowRaw((prev) => !prev)}
-          className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] transition-colors hover:text-[#FF4D2D] cursor-pointer"
-        >
-          <span>{showRaw ? "Hide JSON" : "Raw JSON"}</span>
           <ChevronDown
-            className={`h-3 w-3 transition-transform duration-200 ${
-              showRaw ? "rotate-180" : ""
+            aria-hidden="true"
+            className={`h-3.5 w-3.5 text-[var(--ink-muted)] transition-transform duration-200 motion-reduce:transition-none group-hover:text-[var(--foreground)] ${
+              expanded ? "rotate-180 text-[var(--foreground)]" : ""
             }`}
           />
-        </button>
+        </div>
       </div>
 
-      <div className="cw-accordion" data-open={showRaw}>
+      {/* Expandable details: why it mattered + key fields + source */}
+      <div
+        id={`cited-details-${record.id}`}
+        className="cw-accordion"
+        data-open={expanded}
+      >
         <div className="cw-accordion-inner">
-          <pre className="cw-scroll mt-2.5 overflow-x-auto rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3.5 font-mono text-[11px] leading-relaxed text-[var(--ink-body)]">
-            {JSON.stringify(record, null, 2)}
-          </pre>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            className="mt-3 cursor-text border-t border-[var(--border-soft)] pt-3"
+          >
+            {displayReason && (
+              <p className="mb-2.5 text-[12.5px] leading-relaxed text-[var(--ink-secondary)]">
+                {displayReason}
+              </p>
+            )}
+
+            {typeof record.text === "string" && record.text.trim().length > 0 && (
+              <p className="mb-3 rounded-lg bg-[var(--surface-subtle)] px-3 py-2 text-[12px] leading-relaxed text-[var(--ink-body)]">
+                {record.text.trim()}
+              </p>
+            )}
+
+            {/* Key Fields Grid */}
+            {detailEntries.length > 0 && (
+              <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+                {detailEntries.map(([key, value]) => {
+                  const isMatched = matchedFields.includes(key);
+                  const formatted = formatRecordValue(value);
+                  return (
+                    <div
+                      key={key}
+                      className="flex items-baseline justify-between gap-3 border-b border-[var(--border-subtle)] py-1.5 text-[12px]"
+                    >
+                      <span
+                        className={`shrink-0 text-[11px] capitalize ${
+                          isMatched
+                            ? "font-semibold text-[var(--foreground)]"
+                            : "text-[var(--ink-muted)]"
+                        }`}
+                      >
+                        {formatFieldLabel(key)}
+                      </span>
+                      <span
+                        title={formatted}
+                        className={`truncate text-right ${
+                          value === null
+                            ? "italic text-amber-700 dark:text-amber-400"
+                            : isMatched
+                            ? "font-semibold text-[var(--foreground)]"
+                            : "font-medium text-[var(--ink-body)]"
+                        }`}
+                      >
+                        {formatted}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {(record.source || record.category) && (
+              <p className="mt-2.5 text-[11px] text-[var(--ink-muted)]">
+                {[record.source, record.category].filter(Boolean).join(" · ")}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </SpotlightCard>
