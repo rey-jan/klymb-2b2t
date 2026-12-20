@@ -1,0 +1,2967 @@
+[
+  {
+    "name": "41-revoked-rescinded-offer",
+    "category": "offer_rescission",
+    "notes": "Policy requires 0 prior accepted full-time offers (rescinded offers officially confirmed by TPO/company do not count). Student accepted FinPeak Systems in Oct, then official joint TPO/company notice in Nov rescinded it and confirmed 0 active offers. Minimal proof omits the superseded Oct ledger entry.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "TPO-4114",
+        "REG-4121",
+        "TPO-4127"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-41",
+      "question": "Is Karthik Subramanian (STU-2023-1712) eligible for the Skybridge Telemetry Data Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N41-01",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        },
+        {
+          "id": "N41-02",
+          "title": "Hostel Mess Menu Revision — November",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-10-29",
+          "text": "Starting Nov 1, dinner on Tuesdays will include dal makhani and jeera rice in Hostels A through F. Allergen tags are displayed beside each serving counter."
+        },
+        {
+          "id": "TPO-4104",
+          "title": "Skybridge Telemetry 2027 — Preliminary Coordinator Draft",
+          "category": "Draft Policy",
+          "source": "Student Placement Coordinator",
+          "date": "2026-11-05",
+          "status": "draft",
+          "text": "DRAFT ONLY — NOT APPROVED. Early notes for Skybridge Telemetry Data Engineer 2027 suggested requiring CGPA >= 8.00 and barring anyone who ever held a prior offer, even if rescinded."
+        },
+        {
+          "id": "N41-03",
+          "title": "Annual Sports Meet Volunteer Registration",
+          "category": "Student Clubs",
+          "source": "Sports Council",
+          "date": "2026-10-19",
+          "text": "Students willing to help with track timing, logistics, or first-aid coordination during Spardha 2026 should sign up at the Pavilion office before Nov 12."
+        },
+        {
+          "id": "N41-04",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        },
+        {
+          "id": "N41-05",
+          "title": "Campus Shuttle Route 4 Stop Update",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-26",
+          "text": "Effective Monday, Shuttle S4 departs North Gate at 07:50 AM and skips the Old Auditorium bay due to resurfacing work near the east roundabout."
+        },
+        {
+          "id": "TPO-4109",
+          "title": "Offer Ledger Entry — Karthik Subramanian (STU-2023-1712)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-10-14",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Karthik Subramanian (STU-2023-1712): accepted full-time Software Engineer offer from FinPeak Systems on 2026-10-12 (1 prior accepted full-time offer recorded as of Oct 14, 2026)."
+        },
+        {
+          "id": "N41-06",
+          "title": "Alumni Seminar: Transitioning to Product Analytics",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "Join 2018 graduate Nikhila Rao on Thursday at 6:30 PM IST for an online Q&A on SQL portfolios, experimentation design, and analytics interviews."
+        },
+        {
+          "id": "N41-07",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        },
+        {
+          "id": "N41-08",
+          "title": "Bicycle Registration Sticker Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-17",
+          "text": "Unregistered bicycles parked outside Academic Block D will be tagged on Nov 15. Collect free reflective frame stickers at Gate 2 between 10 AM and 4 PM."
+        },
+        {
+          "id": "TPO-4114",
+          "title": "Skybridge Telemetry Data Engineer 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-18",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for Skybridge Telemetry Data Engineer (2027 Drive): Branch must be B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.20; 0 active backlogs; 0 prior accepted full-time offers (offers that were rescinded/revoked by the company and officially confirmed by TPO do not count as active offers)."
+        },
+        {
+          "id": "N41-09",
+          "title": "Electronics Hobby Club PCB Workshop",
+          "category": "Student Clubs",
+          "source": "Circuitry Guild",
+          "date": "2026-11-06",
+          "text": "Hands-on KiCad schematic capture and two-layer Gerber export session on Saturday in Lab 208. Seating is capped at 30 participants."
+        },
+        {
+          "id": "N41-10",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        },
+        {
+          "id": "N41-11",
+          "title": "Unrelated Drive: HarborWave Maritime Operations",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "final",
+          "text": "HarborWave Maritime invites B.Tech Mechanical and Civil 2027 students for Port Logistics Trainee positions. Minimum CGPA 6.50 with 0 active backlogs."
+        },
+        {
+          "id": "MSG-4117",
+          "title": "Unofficial Group Chat Screenshot Summary — Skybridge Offers",
+          "category": "Student Rumor",
+          "source": "Student WhatsApp Group",
+          "date": "2026-11-19",
+          "status": "unofficial",
+          "text": "Forwarded message from seniors' group: 'Heard Skybridge Telemetry blacklists students whose earlier offers were revoked too, not just active ones.' Unverified; no TPO signature."
+        },
+        {
+          "id": "N41-12",
+          "title": "Unrelated Drive: LumaFrame Interaction Design",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "final",
+          "text": "LumaFrame Studio is accepting B.Des 2027 portfolio links for Product Designer roles. Submissions close Nov 28 via the design cell portal."
+        },
+        {
+          "id": "N41-13",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        },
+        {
+          "id": "N41-14",
+          "title": "Unrelated Transcript: Pallavi Deshpande (STU-2023-3119)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Pallavi Deshpande (STU-2023-3119), B.Tech Mechanical Engineering, cohort 2026, CGPA 8.64, 0 active backlogs."
+        },
+        {
+          "id": "REG-4121",
+          "title": "Official Transcript — Karthik Subramanian (STU-2023-1712)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-16",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Karthik Subramanian (STU-2023-1712): B.Tech ECE, graduating cohort 2027, CGPA 7.84, 0 active backlogs. Offer status is maintained separately by the Training & Placement Office."
+        },
+        {
+          "id": "N41-15",
+          "title": "Unrelated Offer Record: Akash Tiwari (STU-2023-3142)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Offer ledger entry for Akash Tiwari (STU-2023-3142): holds 1 accepted full-time offer from CedarGrid Automation (accepted 2026-09-22, 9.0 LPA)."
+        },
+        {
+          "id": "N41-16",
+          "title": "Swimming Pool Winter Filtration Schedule",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-13",
+          "text": "Morning lap sessions operate 6:30 AM to 8:30 AM through December. The pool remains closed on Mondays for chlorine balancing and filter backwashing."
+        },
+        {
+          "id": "TPO-4123",
+          "title": "Active Offer Status — Karthik Subramaniam (STU-2023-1721)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-17",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Karthik Subramaniam (STU-2023-1721): holds 1 active accepted full-time offer from FinPeak Systems (accepted 2026-10-12; NOT rescinded)."
+        },
+        {
+          "id": "N41-17",
+          "title": "Theatre Society Audition Call",
+          "category": "Student Clubs",
+          "source": "Dramatics Club",
+          "date": "2026-10-27",
+          "text": "Open auditions for the spring stage production take place Friday at 5:30 PM in the Open Air Theatre rehearsal room. Prepare a two-minute monologue."
+        },
+        {
+          "id": "N41-18",
+          "title": "Minor Elective Mid-Term Answer Script Viewing",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-14",
+          "text": "Students enrolled in Economics and Sociology minor courses may review evaluated answer scripts in LHC Room 109 between 2 PM and 5 PM on Tuesday."
+        },
+        {
+          "id": "TPO-4125",
+          "title": "Offer Rescission Notice — Rohan Seth (STU-2023-1799)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Official joint notice confirming ApexGrid Systems rescinded the summer internship offer of Rohan Seth (STU-2023-1799). Unrelated student and company."
+        },
+        {
+          "id": "N41-19",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        },
+        {
+          "id": "N41-20",
+          "title": "LaTeX Thesis Formatting Clinic",
+          "category": "Workshop",
+          "source": "Research Scholars Forum",
+          "date": "2026-11-05",
+          "text": "Drop-in troubleshooting session for BibTeX citations, figure placement, and institute thesis templates on Wednesday at 4:00 PM in Seminar Room C."
+        },
+        {
+          "id": "N41-21",
+          "title": "Campus Fiber Uplink Upgrade Notice",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-16",
+          "text": "Core switch patching in the central server room is scheduled for Sunday 01:00 AM to 03:30 AM IST. VPN and hostel Wi-Fi may restart briefly."
+        },
+        {
+          "id": "TPO-4127",
+          "title": "Official Offer Rescission Notice — Karthik Subramanian (STU-2023-1712)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-09",
+          "status": "official_verified",
+          "supersedes": "TPO-4109",
+          "text": "Joint official confirmation from FinPeak Systems HR and the Training & Placement Office: Due to Q4 hiring freeze, FinPeak Systems has formally rescinded/revoked the Oct 12, 2026 full-time offer extended to Karthik Subramanian (STU-2023-1712). This notice supersedes offer ledger entry TPO-4109. Karthik Subramanian (STU-2023-1712) now holds 0 active accepted full-time offers for the 2027 placement cycle."
+        },
+        {
+          "id": "N41-22",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        }
+      ]
+    }
+  },
+  {
+    "name": "42-dream-ctc-upgrade-exception",
+    "category": "conditional_exception",
+    "notes": "Policy prohibits prior accepted offers EXCEPT students holding 1 offer < 8.0 LPA may apply to Super-Dream drives (>= 18.0 LPA). This drive is 22.0 LPA. Student has 1 accepted offer at 6.5 LPA and passes all academic clauses -> eligible.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "TPO-4208",
+        "REG-4216",
+        "TPO-4224"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-42",
+      "question": "Is Ishita Kulkarni (STU-2023-1804) eligible for the MeritCore AI Applied Systems Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N42-01",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        },
+        {
+          "id": "TPO-4203",
+          "title": "CortexWave Analytics Super-Dream Upgrade Policy 2027",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-04",
+          "status": "FINAL APPROVED",
+          "text": "Official policy for CortexWave Analytics (20.0 LPA Super-Dream Drive): Only students holding 0 prior offers or 1 offer strictly below 6.0 LPA may apply. Applies solely to CortexWave Analytics."
+        },
+        {
+          "id": "N42-02",
+          "title": "Campus Shuttle Route 4 Stop Update",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-26",
+          "text": "Effective Monday, Shuttle S4 departs North Gate at 07:50 AM and skips the Old Auditorium bay due to resurfacing work near the east roundabout."
+        },
+        {
+          "id": "N42-03",
+          "title": "Alumni Seminar: Transitioning to Product Analytics",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "Join 2018 graduate Nikhila Rao on Thursday at 6:30 PM IST for an online Q&A on SQL portfolios, experimentation design, and analytics interviews."
+        },
+        {
+          "id": "N42-04",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        },
+        {
+          "id": "DRF-4205",
+          "title": "MeritCore AI 2027 — Early Draft Terms",
+          "category": "Draft Policy",
+          "source": "Placement Coordinator Notes",
+          "date": "2026-10-22",
+          "status": "draft",
+          "text": "DRAFT — NOT APPROVED. Early proposal listed MeritCore AI Applied Systems Engineer at 16.0 LPA CTC with zero Super-Dream upgrade exceptions permitted."
+        },
+        {
+          "id": "N42-05",
+          "title": "Bicycle Registration Sticker Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-17",
+          "text": "Unregistered bicycles parked outside Academic Block D will be tagged on Nov 15. Collect free reflective frame stickers at Gate 2 between 10 AM and 4 PM."
+        },
+        {
+          "id": "N42-06",
+          "title": "Electronics Hobby Club PCB Workshop",
+          "category": "Student Clubs",
+          "source": "Circuitry Guild",
+          "date": "2026-11-06",
+          "text": "Hands-on KiCad schematic capture and two-layer Gerber export session on Saturday in Lab 208. Seating is capped at 30 participants."
+        },
+        {
+          "id": "N42-07",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        },
+        {
+          "id": "TPO-4208",
+          "title": "MeritCore AI Applied Systems Engineer 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-19",
+          "status": "FINAL APPROVED",
+          "text": "Final approved policy for MeritCore AI Applied Systems Engineer (2027 Drive, Compensation: 22.0 LPA CTC — classified as Super-Dream since CTC >= 18.0 LPA). Criteria: B.Tech CSE, IT, or AI&DS; graduating cohort 2027; CGPA >= 7.50; 0 active backlogs. Offer policy: 0 prior accepted full-time offers required, EXCEPT students holding exactly 1 prior accepted full-time offer with CTC strictly below 8.0 LPA (< 8.0 LPA) may apply to Super-Dream drives (>= 18.0 LPA) under the CTC upgrade exception."
+        },
+        {
+          "id": "N42-08",
+          "title": "Unrelated Drive: HarborWave Maritime Operations",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "final",
+          "text": "HarborWave Maritime invites B.Tech Mechanical and Civil 2027 students for Port Logistics Trainee positions. Minimum CGPA 6.50 with 0 active backlogs."
+        },
+        {
+          "id": "N42-09",
+          "title": "Unrelated Drive: LumaFrame Interaction Design",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "final",
+          "text": "LumaFrame Studio is accepting B.Des 2027 portfolio links for Product Designer roles. Submissions close Nov 28 via the design cell portal."
+        },
+        {
+          "id": "N42-10",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        },
+        {
+          "id": "FRM-4212",
+          "title": "Campus Forum Post — MeritCore CTC Rumor",
+          "category": "Student Rumor",
+          "source": "Anonymous Student Forum",
+          "date": "2026-11-20",
+          "status": "unofficial",
+          "text": "Unverified thread: 'Someone told me MeritCore AI quietly lowered its offer package to 17.0 LPA so it no longer counts as Super-Dream.' No official corrigendum attached."
+        },
+        {
+          "id": "N42-11",
+          "title": "Unrelated Transcript: Pallavi Deshpande (STU-2023-3119)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Pallavi Deshpande (STU-2023-3119), B.Tech Mechanical Engineering, cohort 2026, CGPA 8.64, 0 active backlogs."
+        },
+        {
+          "id": "N42-12",
+          "title": "Unrelated Offer Record: Akash Tiwari (STU-2023-3142)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Offer ledger entry for Akash Tiwari (STU-2023-3142): holds 1 accepted full-time offer from CedarGrid Automation (accepted 2026-09-22, 9.0 LPA)."
+        },
+        {
+          "id": "N42-13",
+          "title": "Swimming Pool Winter Filtration Schedule",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-13",
+          "text": "Morning lap sessions operate 6:30 AM to 8:30 AM through December. The pool remains closed on Mondays for chlorine balancing and filter backwashing."
+        },
+        {
+          "id": "REG-4216",
+          "title": "Official Transcript — Ishita Kulkarni (STU-2023-1804)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-17",
+          "status": "official_verified",
+          "text": "Registrar-verified transcript for Ishita Kulkarni (STU-2023-1804): B.Tech CSE, graduating cohort 2027, CGPA 8.12, 0 active backlogs. Offer ledger tracked separately by TPO."
+        },
+        {
+          "id": "N42-14",
+          "title": "Theatre Society Audition Call",
+          "category": "Student Clubs",
+          "source": "Dramatics Club",
+          "date": "2026-10-27",
+          "text": "Open auditions for the spring stage production take place Friday at 5:30 PM in the Open Air Theatre rehearsal room. Prepare a two-minute monologue."
+        },
+        {
+          "id": "N42-15",
+          "title": "Minor Elective Mid-Term Answer Script Viewing",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-14",
+          "text": "Students enrolled in Economics and Sociology minor courses may review evaluated answer scripts in LHC Room 109 between 2 PM and 5 PM on Tuesday."
+        },
+        {
+          "id": "N42-16",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        },
+        {
+          "id": "N42-17",
+          "title": "LaTeX Thesis Formatting Clinic",
+          "category": "Workshop",
+          "source": "Research Scholars Forum",
+          "date": "2026-11-05",
+          "text": "Drop-in troubleshooting session for BibTeX citations, figure placement, and institute thesis templates on Wednesday at 4:00 PM in Seminar Room C."
+        },
+        {
+          "id": "TPO-4221",
+          "title": "Offer Ledger — Ishita Kulkarni (STU-2023-1840)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-15",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Ishita Kulkarni (STU-2023-1840): holds 1 accepted full-time offer from Northline Consulting at 8.5 LPA CTC (accepted 2026-09-30)."
+        },
+        {
+          "id": "N42-18",
+          "title": "Campus Fiber Uplink Upgrade Notice",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-16",
+          "text": "Core switch patching in the central server room is scheduled for Sunday 01:00 AM to 03:30 AM IST. VPN and hostel Wi-Fi may restart briefly."
+        },
+        {
+          "id": "N42-19",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        },
+        {
+          "id": "TPO-4224",
+          "title": "Offer Ledger — Ishita Kulkarni (STU-2023-1804)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-14",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Ishita Kulkarni (STU-2023-1804): holds exactly 1 prior accepted full-time offer — Oakline IT Services, Graduate Engineer Trainee, CTC 6.5 LPA (accepted 2026-09-28)."
+        },
+        {
+          "id": "N42-20",
+          "title": "Used Textbook Swap Table",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-21",
+          "text": "Bring engineering reference books or novels to exchange near the Main Quad pergola this Thursday between 12:00 PM and 4:00 PM."
+        },
+        {
+          "id": "N42-21",
+          "title": "Colloquium: Grid-Scale Battery Storage",
+          "category": "Seminar",
+          "source": "Electrical Engineering Dept",
+          "date": "2026-11-17",
+          "text": "Prof. K. Ranganathan will discuss solid-state electrolyte degradation and substation storage economics on Dec 4 at 3:30 PM in Auditorium B."
+        },
+        {
+          "id": "TPO-4227",
+          "title": "Offer Ledger — Kshitij Verma (STU-2023-1888)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-16",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Kshitij Verma (STU-2023-1888): holds 2 prior accepted full-time offers (5.0 LPA and 5.2 LPA)."
+        },
+        {
+          "id": "N42-22",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        }
+      ]
+    }
+  },
+  {
+    "name": "43-post-deadline-backlog-clearance",
+    "category": "temporal_cutoff",
+    "notes": "Policy requires 0 active backlogs as of registration cutoff Nov 15, 2026. Post-cutoff transcript shows 0 active backlogs as of Nov 25, but official CoE record proves 1 active backlog on Nov 15 cleared only on Nov 22 -> ineligible with [policy, backlog_doc].",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "TPO-4311",
+        "COE-4323"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-43",
+      "question": "Is Naman Agarwal (STU-2023-1923) eligible for the VantageLink Networking Firmware Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N43-01",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        },
+        {
+          "id": "N43-02",
+          "title": "Bicycle Registration Sticker Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-17",
+          "text": "Unregistered bicycles parked outside Academic Block D will be tagged on Nov 15. Collect free reflective frame stickers at Gate 2 between 10 AM and 4 PM."
+        },
+        {
+          "id": "N43-03",
+          "title": "Electronics Hobby Club PCB Workshop",
+          "category": "Student Clubs",
+          "source": "Circuitry Guild",
+          "date": "2026-11-06",
+          "text": "Hands-on KiCad schematic capture and two-layer Gerber export session on Saturday in Lab 208. Seating is capped at 30 participants."
+        },
+        {
+          "id": "DRF-4302",
+          "title": "VantageLink Networking 2027 — Draft Timeline Memo",
+          "category": "Draft Policy",
+          "source": "Student Placement Coordinator",
+          "date": "2026-10-20",
+          "status": "draft",
+          "text": "DRAFT — NOT APPROVED. Tentative schedule proposed evaluating backlog clearance as of Nov 30, 2026 for VantageLink Networking."
+        },
+        {
+          "id": "N43-04",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        },
+        {
+          "id": "N43-05",
+          "title": "Unrelated Drive: HarborWave Maritime Operations",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "final",
+          "text": "HarborWave Maritime invites B.Tech Mechanical and Civil 2027 students for Port Logistics Trainee positions. Minimum CGPA 6.50 with 0 active backlogs."
+        },
+        {
+          "id": "N43-06",
+          "title": "Unrelated Drive: LumaFrame Interaction Design",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "final",
+          "text": "LumaFrame Studio is accepting B.Des 2027 portfolio links for Product Designer roles. Submissions close Nov 28 via the design cell portal."
+        },
+        {
+          "id": "REG-4306",
+          "title": "Current Grade Snapshot — Naman Agarwal (STU-2023-1923)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-25",
+          "status": "official_verified",
+          "text": "Registrar grade snapshot for Naman Agarwal (STU-2023-1923) as of November 25, 2026: B.Tech ECE, graduating cohort 2027, CGPA 8.05, 0 currently active backlogs as of Nov 25, 2026. Historical backlog status as of specific registration cutoffs is maintained solely by the Controller of Examinations."
+        },
+        {
+          "id": "N43-07",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        },
+        {
+          "id": "N43-08",
+          "title": "Unrelated Transcript: Pallavi Deshpande (STU-2023-3119)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Pallavi Deshpande (STU-2023-3119), B.Tech Mechanical Engineering, cohort 2026, CGPA 8.64, 0 active backlogs."
+        },
+        {
+          "id": "N43-09",
+          "title": "Unrelated Offer Record: Akash Tiwari (STU-2023-3142)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Offer ledger entry for Akash Tiwari (STU-2023-3142): holds 1 accepted full-time offer from CedarGrid Automation (accepted 2026-09-22, 9.0 LPA)."
+        },
+        {
+          "id": "N43-10",
+          "title": "Swimming Pool Winter Filtration Schedule",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-13",
+          "text": "Morning lap sessions operate 6:30 AM to 8:30 AM through December. The pool remains closed on Mondays for chlorine balancing and filter backwashing."
+        },
+        {
+          "id": "TPO-4311",
+          "title": "VantageLink Networking Firmware Engineer 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for VantageLink Networking Firmware Engineer (2027 Drive): Branch must be B.Tech ECE, EEE, or CSE; graduating cohort 2027; CGPA >= 7.00; 0 active backlogs as of the registration cutoff date of November 15, 2026 (backlogs cleared after November 15, 2026 do NOT satisfy eligibility for this drive); 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N43-11",
+          "title": "Theatre Society Audition Call",
+          "category": "Student Clubs",
+          "source": "Dramatics Club",
+          "date": "2026-10-27",
+          "text": "Open auditions for the spring stage production take place Friday at 5:30 PM in the Open Air Theatre rehearsal room. Prepare a two-minute monologue."
+        },
+        {
+          "id": "N43-12",
+          "title": "Minor Elective Mid-Term Answer Script Viewing",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-14",
+          "text": "Students enrolled in Economics and Sociology minor courses may review evaluated answer scripts in LHC Room 109 between 2 PM and 5 PM on Tuesday."
+        },
+        {
+          "id": "N43-13",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        },
+        {
+          "id": "COE-4315",
+          "title": "CoE Backlog Clearance Certificate — Naman Agrawal (STU-2023-1932)",
+          "category": "Student Record",
+          "source": "Controller of Examinations",
+          "date": "2026-11-12",
+          "status": "official_verified",
+          "text": "Controller of Examinations certifies that Naman Agrawal (STU-2023-1932) cleared EC302 on November 10, 2026, holding 0 active backlogs as of November 15, 2026."
+        },
+        {
+          "id": "N43-14",
+          "title": "LaTeX Thesis Formatting Clinic",
+          "category": "Workshop",
+          "source": "Research Scholars Forum",
+          "date": "2026-11-05",
+          "text": "Drop-in troubleshooting session for BibTeX citations, figure placement, and institute thesis templates on Wednesday at 4:00 PM in Seminar Room C."
+        },
+        {
+          "id": "N43-15",
+          "title": "Campus Fiber Uplink Upgrade Notice",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-16",
+          "text": "Core switch patching in the central server room is scheduled for Sunday 01:00 AM to 03:30 AM IST. VPN and hostel Wi-Fi may restart briefly."
+        },
+        {
+          "id": "N43-16",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        },
+        {
+          "id": "TPO-4318",
+          "title": "Offer Ledger — Naman Agarwal (STU-2023-1923)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-24",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Naman Agarwal (STU-2023-1923): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N43-17",
+          "title": "Used Textbook Swap Table",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-21",
+          "text": "Bring engineering reference books or novels to exchange near the Main Quad pergola this Thursday between 12:00 PM and 4:00 PM."
+        },
+        {
+          "id": "N43-18",
+          "title": "Colloquium: Grid-Scale Battery Storage",
+          "category": "Seminar",
+          "source": "Electrical Engineering Dept",
+          "date": "2026-11-17",
+          "text": "Prof. K. Ranganathan will discuss solid-state electrolyte degradation and substation storage economics on Dec 4 at 3:30 PM in Auditorium B."
+        },
+        {
+          "id": "N43-19",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        },
+        {
+          "id": "COE-4323",
+          "title": "Official CoE Cutoff-Date Backlog Record — Naman Agarwal (STU-2023-1923)",
+          "category": "Student Record",
+          "source": "Controller of Examinations",
+          "date": "2026-11-24",
+          "status": "official_verified",
+          "text": "Official backlog and supplementary exam record for Naman Agarwal (STU-2023-1923): On November 15, 2026 (registration cutoff date), the student had 1 active backlog in EC304 (Digital Signal Processing). The student appeared for the supplementary examination on November 19, 2026, and the passing clearance result was officially published on November 22, 2026 (active backlogs reduced from 1 to 0 only after November 22, 2026)."
+        },
+        {
+          "id": "N43-20",
+          "title": "Hostel Guest Room Booking Reminder",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-14",
+          "text": "Visiting parents wishing to stay in Hostel Guest Suites during December must submit booking requests at least seven days ahead through the student portal."
+        },
+        {
+          "id": "N43-21",
+          "title": "Music Club Acoustic Evening",
+          "category": "Student Clubs",
+          "source": "Acoustics Society",
+          "date": "2026-11-07",
+          "text": "An unplugged open-mic night is scheduled for Saturday at 7:00 PM outside the Student Activity Center. Acoustic guitars and cajon will be provided."
+        },
+        {
+          "id": "N43-22",
+          "title": "Botanical Trail Guided Walk",
+          "category": "Campus Life",
+          "source": "Eco Club",
+          "date": "2026-10-31",
+          "text": "Meet at Gate 3 at 06:15 AM on Sunday for a 90-minute walk cataloguing native tree species along the eastern lakefront path."
+        },
+        {
+          "id": "MSG-4326",
+          "title": "Unofficial Telegram Note — Possible Cutoff Extension",
+          "category": "Student Rumor",
+          "source": "Student Channel",
+          "date": "2026-11-23",
+          "status": "unofficial",
+          "text": "Unverified chat message: 'A few students asked TPO to shift the VantageLink backlog cutoff to Nov 25, maybe they'll approve it soon.' No official extension exists."
+        },
+        {
+          "id": "N43-23",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        }
+      ]
+    }
+  },
+  {
+    "name": "44-strict-inequality-greater-than",
+    "category": "strict_inequality",
+    "notes": "Policy requires CGPA strictly > 7.50 AND active backlogs strictly < 2. Student has CGPA exactly 7.50 (FAILS > 7.50) and 1 active backlog (PASSES < 2). Draft memo inverts both clauses (>= 7.50 and 0 backlogs).",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "TPO-4407",
+        "REG-4419"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-44",
+      "question": "Is Advaith Joshi (STU-2023-2015) eligible for the HelixGrid Systems Backend Platform Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N44-01",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        },
+        {
+          "id": "N44-02",
+          "title": "Unrelated Drive: HarborWave Maritime Operations",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "final",
+          "text": "HarborWave Maritime invites B.Tech Mechanical and Civil 2027 students for Port Logistics Trainee positions. Minimum CGPA 6.50 with 0 active backlogs."
+        },
+        {
+          "id": "DRF-4403",
+          "title": "HelixGrid Systems 2027 — Draft Criteria Sheet",
+          "category": "Draft Policy",
+          "source": "Placement Coordinator Notes",
+          "date": "2026-11-02",
+          "status": "draft",
+          "text": "DRAFT ONLY — NOT APPROVED. Preliminary sheet listed CGPA >= 7.50 (inclusive) and 0 active backlogs for HelixGrid Systems."
+        },
+        {
+          "id": "N44-03",
+          "title": "Unrelated Drive: LumaFrame Interaction Design",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "final",
+          "text": "LumaFrame Studio is accepting B.Des 2027 portfolio links for Product Designer roles. Submissions close Nov 28 via the design cell portal."
+        },
+        {
+          "id": "N44-04",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        },
+        {
+          "id": "N44-05",
+          "title": "Unrelated Transcript: Pallavi Deshpande (STU-2023-3119)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Pallavi Deshpande (STU-2023-3119), B.Tech Mechanical Engineering, cohort 2026, CGPA 8.64, 0 active backlogs."
+        },
+        {
+          "id": "N44-06",
+          "title": "Unrelated Offer Record: Akash Tiwari (STU-2023-3142)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Offer ledger entry for Akash Tiwari (STU-2023-3142): holds 1 accepted full-time offer from CedarGrid Automation (accepted 2026-09-22, 9.0 LPA)."
+        },
+        {
+          "id": "N44-07",
+          "title": "Swimming Pool Winter Filtration Schedule",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-13",
+          "text": "Morning lap sessions operate 6:30 AM to 8:30 AM through December. The pool remains closed on Mondays for chlorine balancing and filter backwashing."
+        },
+        {
+          "id": "TPO-4407",
+          "title": "HelixGrid Systems Backend Platform Engineer 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-16",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for HelixGrid Systems Backend Platform Engineer (2027 Drive): Branch must be B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA strictly greater than 7.50 (> 7.50; exactly 7.50 does NOT qualify); strictly fewer than 2 active backlogs (< 2, meaning 0 or 1 active backlog is permitted); at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "N44-08",
+          "title": "Theatre Society Audition Call",
+          "category": "Student Clubs",
+          "source": "Dramatics Club",
+          "date": "2026-10-27",
+          "text": "Open auditions for the spring stage production take place Friday at 5:30 PM in the Open Air Theatre rehearsal room. Prepare a two-minute monologue."
+        },
+        {
+          "id": "N44-09",
+          "title": "Minor Elective Mid-Term Answer Script Viewing",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-14",
+          "text": "Students enrolled in Economics and Sociology minor courses may review evaluated answer scripts in LHC Room 109 between 2 PM and 5 PM on Tuesday."
+        },
+        {
+          "id": "N44-10",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        },
+        {
+          "id": "TPO-4411",
+          "title": "FluxCore Analytics 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-12",
+          "status": "FINAL APPROVED",
+          "text": "Official criteria for FluxCore Analytics Data Engineer (2027 Drive): B.Tech CSE/IT/ECE, cohort 2027, CGPA >= 7.50 (inclusive), 0 active backlogs."
+        },
+        {
+          "id": "N44-11",
+          "title": "LaTeX Thesis Formatting Clinic",
+          "category": "Workshop",
+          "source": "Research Scholars Forum",
+          "date": "2026-11-05",
+          "text": "Drop-in troubleshooting session for BibTeX citations, figure placement, and institute thesis templates on Wednesday at 4:00 PM in Seminar Room C."
+        },
+        {
+          "id": "N44-12",
+          "title": "Campus Fiber Uplink Upgrade Notice",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-16",
+          "text": "Core switch patching in the central server room is scheduled for Sunday 01:00 AM to 03:30 AM IST. VPN and hostel Wi-Fi may restart briefly."
+        },
+        {
+          "id": "FAQ-4414",
+          "title": "Unofficial Student Wiki — Rounding Rules",
+          "category": "Student Rumor",
+          "source": "Peer Placement Blog",
+          "date": "2026-11-17",
+          "status": "unofficial",
+          "text": "Student tip: 'Most recruiters treat 7.50 as passing whenever they mention a 7.5 threshold, so don't worry about strict signs.' Unofficial opinion, not endorsed by TPO."
+        },
+        {
+          "id": "N44-13",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        },
+        {
+          "id": "N44-14",
+          "title": "Used Textbook Swap Table",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-21",
+          "text": "Bring engineering reference books or novels to exchange near the Main Quad pergola this Thursday between 12:00 PM and 4:00 PM."
+        },
+        {
+          "id": "N44-15",
+          "title": "Colloquium: Grid-Scale Battery Storage",
+          "category": "Seminar",
+          "source": "Electrical Engineering Dept",
+          "date": "2026-11-17",
+          "text": "Prof. K. Ranganathan will discuss solid-state electrolyte degradation and substation storage economics on Dec 4 at 3:30 PM in Auditorium B."
+        },
+        {
+          "id": "REG-4419",
+          "title": "Official Transcript — Advaith Joshi (STU-2023-2015)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-18",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Advaith Joshi (STU-2023-2015): B.Tech CSE, graduating cohort 2027, CGPA 7.50, 1 active backlog (CS308)."
+        },
+        {
+          "id": "N44-16",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        },
+        {
+          "id": "N44-17",
+          "title": "Hostel Guest Room Booking Reminder",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-14",
+          "text": "Visiting parents wishing to stay in Hostel Guest Suites during December must submit booking requests at least seven days ahead through the student portal."
+        },
+        {
+          "id": "N44-18",
+          "title": "Music Club Acoustic Evening",
+          "category": "Student Clubs",
+          "source": "Acoustics Society",
+          "date": "2026-11-07",
+          "text": "An unplugged open-mic night is scheduled for Saturday at 7:00 PM outside the Student Activity Center. Acoustic guitars and cajon will be provided."
+        },
+        {
+          "id": "REG-4422",
+          "title": "Official Transcript — Advait Joshi (STU-2023-2051)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-18",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Advait Joshi (STU-2023-2051): B.Tech CSE, graduating cohort 2027, CGPA 7.51, 1 active backlog (CS314)."
+        },
+        {
+          "id": "N44-19",
+          "title": "Botanical Trail Guided Walk",
+          "category": "Campus Life",
+          "source": "Eco Club",
+          "date": "2026-10-31",
+          "text": "Meet at Gate 3 at 06:15 AM on Sunday for a 90-minute walk cataloguing native tree species along the eastern lakefront path."
+        },
+        {
+          "id": "N44-20",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        },
+        {
+          "id": "N44-21",
+          "title": "Hostel Mess Menu Revision — November",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-10-29",
+          "text": "Starting Nov 1, dinner on Tuesdays will include dal makhani and jeera rice in Hostels A through F. Allergen tags are displayed beside each serving counter."
+        },
+        {
+          "id": "TPO-4425",
+          "title": "Offer Ledger — Advaith Joshi (STU-2023-2015)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-18",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Advaith Joshi (STU-2023-2015): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N44-22",
+          "title": "Annual Sports Meet Volunteer Registration",
+          "category": "Student Clubs",
+          "source": "Sports Council",
+          "date": "2026-10-19",
+          "text": "Students willing to help with track timing, logistics, or first-aid coordination during Spardha 2026 should sign up at the Pavilion office before Nov 12."
+        },
+        {
+          "id": "N44-23",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        }
+      ]
+    }
+  },
+  {
+    "name": "45-ghost-student-zero-mentions",
+    "category": "missing_student",
+    "notes": "Packet has an official final policy for Northstar Photonics plus records for other students with similar roll prefixes, but literally ZERO documents mention Shreya, Chakraborty, or 2198 -> insufficient_info citing only the final policy.",
+    "expected": {
+      "decision": "insufficient_info",
+      "evidence": [
+        "TPO-4513"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-45",
+      "question": "Is Shreya Chakraborty (STU-2023-2198) eligible for the Northstar Photonics Optical Software Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N45-01",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        },
+        {
+          "id": "N45-02",
+          "title": "Unrelated Transcript: Pallavi Deshpande (STU-2023-3119)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Pallavi Deshpande (STU-2023-3119), B.Tech Mechanical Engineering, cohort 2026, CGPA 8.64, 0 active backlogs."
+        },
+        {
+          "id": "N45-03",
+          "title": "Unrelated Offer Record: Akash Tiwari (STU-2023-3142)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Offer ledger entry for Akash Tiwari (STU-2023-3142): holds 1 accepted full-time offer from CedarGrid Automation (accepted 2026-09-22, 9.0 LPA)."
+        },
+        {
+          "id": "DRF-4504",
+          "title": "Northstar Photonics 2027 — Draft Discussion Note",
+          "category": "Draft Policy",
+          "source": "Placement Coordinator Notes",
+          "date": "2026-10-30",
+          "status": "draft",
+          "text": "DRAFT — NOT APPROVED. Early proposal suggested CGPA >= 8.00 and ECE only for Northstar Photonics Optical Software Engineer 2027."
+        },
+        {
+          "id": "N45-04",
+          "title": "Swimming Pool Winter Filtration Schedule",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-13",
+          "text": "Morning lap sessions operate 6:30 AM to 8:30 AM through December. The pool remains closed on Mondays for chlorine balancing and filter backwashing."
+        },
+        {
+          "id": "N45-05",
+          "title": "Theatre Society Audition Call",
+          "category": "Student Clubs",
+          "source": "Dramatics Club",
+          "date": "2026-10-27",
+          "text": "Open auditions for the spring stage production take place Friday at 5:30 PM in the Open Air Theatre rehearsal room. Prepare a two-minute monologue."
+        },
+        {
+          "id": "N45-06",
+          "title": "Minor Elective Mid-Term Answer Script Viewing",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-14",
+          "text": "Students enrolled in Economics and Sociology minor courses may review evaluated answer scripts in LHC Room 109 between 2 PM and 5 PM on Tuesday."
+        },
+        {
+          "id": "REG-4508",
+          "title": "Official Transcript — Sneha Chatterjee (STU-2023-2190)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-15",
+          "status": "official_verified",
+          "text": "Registrar-verified transcript for Sneha Chatterjee (STU-2023-2190): B.Tech ECE, cohort 2027, CGPA 8.42, 0 active backlogs."
+        },
+        {
+          "id": "N45-07",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        },
+        {
+          "id": "N45-08",
+          "title": "LaTeX Thesis Formatting Clinic",
+          "category": "Workshop",
+          "source": "Research Scholars Forum",
+          "date": "2026-11-05",
+          "text": "Drop-in troubleshooting session for BibTeX citations, figure placement, and institute thesis templates on Wednesday at 4:00 PM in Seminar Room C."
+        },
+        {
+          "id": "N45-09",
+          "title": "Campus Fiber Uplink Upgrade Notice",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-16",
+          "text": "Core switch patching in the central server room is scheduled for Sunday 01:00 AM to 03:30 AM IST. VPN and hostel Wi-Fi may restart briefly."
+        },
+        {
+          "id": "N45-10",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        },
+        {
+          "id": "TPO-4513",
+          "title": "Northstar Photonics Optical Software Engineer 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-14",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for Northstar Photonics Optical Software Engineer (2027 Drive): Branch must be B.Tech CSE, ECE, or Engineering Physics; graduating cohort 2027; CGPA >= 7.25; 0 active backlogs; 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N45-11",
+          "title": "Used Textbook Swap Table",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-21",
+          "text": "Bring engineering reference books or novels to exchange near the Main Quad pergola this Thursday between 12:00 PM and 4:00 PM."
+        },
+        {
+          "id": "N45-12",
+          "title": "Colloquium: Grid-Scale Battery Storage",
+          "category": "Seminar",
+          "source": "Electrical Engineering Dept",
+          "date": "2026-11-17",
+          "text": "Prof. K. Ranganathan will discuss solid-state electrolyte degradation and substation storage economics on Dec 4 at 3:30 PM in Auditorium B."
+        },
+        {
+          "id": "N45-13",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        },
+        {
+          "id": "REG-4517",
+          "title": "Official Transcript — Sanya Choudhary (STU-2023-2195)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-15",
+          "status": "official_verified",
+          "text": "Registrar-verified transcript for Sanya Choudhary (STU-2023-2195): B.Tech Engineering Physics, cohort 2027, CGPA 7.91, 0 active backlogs."
+        },
+        {
+          "id": "N45-14",
+          "title": "Hostel Guest Room Booking Reminder",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-14",
+          "text": "Visiting parents wishing to stay in Hostel Guest Suites during December must submit booking requests at least seven days ahead through the student portal."
+        },
+        {
+          "id": "N45-15",
+          "title": "Music Club Acoustic Evening",
+          "category": "Student Clubs",
+          "source": "Acoustics Society",
+          "date": "2026-11-07",
+          "text": "An unplugged open-mic night is scheduled for Saturday at 7:00 PM outside the Student Activity Center. Acoustic guitars and cajon will be provided."
+        },
+        {
+          "id": "N45-16",
+          "title": "Botanical Trail Guided Walk",
+          "category": "Campus Life",
+          "source": "Eco Club",
+          "date": "2026-10-31",
+          "text": "Meet at Gate 3 at 06:15 AM on Sunday for a 90-minute walk cataloguing native tree species along the eastern lakefront path."
+        },
+        {
+          "id": "TPO-4521",
+          "title": "Offer Ledger — Sneha Chatterjee (STU-2023-2190)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-16",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Sneha Chatterjee (STU-2023-2190): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N45-17",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        },
+        {
+          "id": "N45-18",
+          "title": "Hostel Mess Menu Revision — November",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-10-29",
+          "text": "Starting Nov 1, dinner on Tuesdays will include dal makhani and jeera rice in Hostels A through F. Allergen tags are displayed beside each serving counter."
+        },
+        {
+          "id": "N45-19",
+          "title": "Annual Sports Meet Volunteer Registration",
+          "category": "Student Clubs",
+          "source": "Sports Council",
+          "date": "2026-10-19",
+          "text": "Students willing to help with track timing, logistics, or first-aid coordination during Spardha 2026 should sign up at the Pavilion office before Nov 12."
+        },
+        {
+          "id": "REG-4525",
+          "title": "Official Transcript — Rhea Banerjee (STU-2023-2189)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-15",
+          "status": "official_verified",
+          "text": "Registrar-verified transcript for Rhea Banerjee (STU-2023-2189): B.Tech CSE, cohort 2027, CGPA 7.05, 1 active backlog (CS302)."
+        },
+        {
+          "id": "N45-20",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        },
+        {
+          "id": "N45-21",
+          "title": "Campus Shuttle Route 4 Stop Update",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-26",
+          "text": "Effective Monday, Shuttle S4 departs North Gate at 07:50 AM and skips the Old Auditorium bay due to resurfacing work near the east roundabout."
+        },
+        {
+          "id": "N45-22",
+          "title": "Alumni Seminar: Transitioning to Product Analytics",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "Join 2018 graduate Nikhila Rao on Thursday at 6:30 PM IST for an online Q&A on SQL portfolios, experimentation design, and analytics interviews."
+        },
+        {
+          "id": "MSG-4528",
+          "title": "Unofficial Student Post — Northstar Interview Tips",
+          "category": "Student Rumor",
+          "source": "Student Placement Forum",
+          "date": "2026-11-17",
+          "status": "unofficial",
+          "text": "Unverified note: 'Expect photonics simulation trivia and C++ memory layout questions in Northstar Photonics round 1.' No candidate eligibility list included."
+        },
+        {
+          "id": "N45-23",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        }
+      ]
+    }
+  },
+  {
+    "name": "46-metadata-only-status-and-date",
+    "category": "metadata_precedence",
+    "notes": "Two policies for QuarryBit Labs have identical neutral title/category/source and NO status or date words in text. Only JSON metadata fields distinguish Doc A (POL-4605: status='draft', date='2026-10-01', CGPA >= 8.50, placed later in array) from Doc B (POL-4619: status='final', date='2026-11-10', CGPA >= 7.00, placed earlier). Student has CGPA 7.60 -> eligible citing POL-4619.",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "POL-4619",
+        "REG-4612",
+        "TPO-4626"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-46",
+      "question": "Is Vedant Bhandari (STU-2023-2244) eligible for the QuarryBit Labs Distributed Storage Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N46-01",
+          "title": "Swimming Pool Winter Filtration Schedule",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-13",
+          "text": "Morning lap sessions operate 6:30 AM to 8:30 AM through December. The pool remains closed on Mondays for chlorine balancing and filter backwashing."
+        },
+        {
+          "id": "N46-02",
+          "title": "Theatre Society Audition Call",
+          "category": "Student Clubs",
+          "source": "Dramatics Club",
+          "date": "2026-10-27",
+          "text": "Open auditions for the spring stage production take place Friday at 5:30 PM in the Open Air Theatre rehearsal room. Prepare a two-minute monologue."
+        },
+        {
+          "id": "CMP-4602",
+          "title": "BitVault Storage Systems — Eligibility Policy",
+          "category": "Placement Policy",
+          "source": "Training & Placement Office",
+          "status": "final",
+          "date": "2026-11-03",
+          "text": "Eligibility criteria for the BitVault Storage Systems Core Engineer 2027 placement drive: B.Tech CSE or IT; graduating cohort 2027; CGPA >= 8.50; 0 active backlogs; 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N46-03",
+          "title": "Minor Elective Mid-Term Answer Script Viewing",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-14",
+          "text": "Students enrolled in Economics and Sociology minor courses may review evaluated answer scripts in LHC Room 109 between 2 PM and 5 PM on Tuesday."
+        },
+        {
+          "id": "N46-04",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        },
+        {
+          "id": "N46-05",
+          "title": "LaTeX Thesis Formatting Clinic",
+          "category": "Workshop",
+          "source": "Research Scholars Forum",
+          "date": "2026-11-05",
+          "text": "Drop-in troubleshooting session for BibTeX citations, figure placement, and institute thesis templates on Wednesday at 4:00 PM in Seminar Room C."
+        },
+        {
+          "id": "POL-4619",
+          "title": "QuarryBit Labs Distributed Storage Engineer 2027 — Eligibility Policy",
+          "category": "Placement Policy",
+          "source": "Training & Placement Office",
+          "status": "final",
+          "date": "2026-11-10",
+          "text": "Eligibility criteria for the QuarryBit Labs Distributed Storage Engineer 2027 placement drive: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.00; 0 active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "N46-06",
+          "title": "Campus Fiber Uplink Upgrade Notice",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-16",
+          "text": "Core switch patching in the central server room is scheduled for Sunday 01:00 AM to 03:30 AM IST. VPN and hostel Wi-Fi may restart briefly."
+        },
+        {
+          "id": "N46-07",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        },
+        {
+          "id": "N46-08",
+          "title": "Used Textbook Swap Table",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-21",
+          "text": "Bring engineering reference books or novels to exchange near the Main Quad pergola this Thursday between 12:00 PM and 4:00 PM."
+        },
+        {
+          "id": "N46-09",
+          "title": "Colloquium: Grid-Scale Battery Storage",
+          "category": "Seminar",
+          "source": "Electrical Engineering Dept",
+          "date": "2026-11-17",
+          "text": "Prof. K. Ranganathan will discuss solid-state electrolyte degradation and substation storage economics on Dec 4 at 3:30 PM in Auditorium B."
+        },
+        {
+          "id": "N46-10",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        },
+        {
+          "id": "REG-4612",
+          "title": "Official Transcript — Vedant Bhandari (STU-2023-2244)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Vedant Bhandari (STU-2023-2244): B.Tech IT, graduating cohort 2027, CGPA 7.60, 0 active backlogs."
+        },
+        {
+          "id": "N46-11",
+          "title": "Hostel Guest Room Booking Reminder",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-14",
+          "text": "Visiting parents wishing to stay in Hostel Guest Suites during December must submit booking requests at least seven days ahead through the student portal."
+        },
+        {
+          "id": "N46-12",
+          "title": "Music Club Acoustic Evening",
+          "category": "Student Clubs",
+          "source": "Acoustics Society",
+          "date": "2026-11-07",
+          "text": "An unplugged open-mic night is scheduled for Saturday at 7:00 PM outside the Student Activity Center. Acoustic guitars and cajon will be provided."
+        },
+        {
+          "id": "N46-13",
+          "title": "Botanical Trail Guided Walk",
+          "category": "Campus Life",
+          "source": "Eco Club",
+          "date": "2026-10-31",
+          "text": "Meet at Gate 3 at 06:15 AM on Sunday for a 90-minute walk cataloguing native tree species along the eastern lakefront path."
+        },
+        {
+          "id": "N46-14",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        },
+        {
+          "id": "REG-4615",
+          "title": "Official Transcript — Vedant Bhandarkar (STU-2023-2245)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Vedant Bhandarkar (STU-2023-2245): B.Tech IT, graduating cohort 2027, CGPA 8.62, 0 active backlogs."
+        },
+        {
+          "id": "N46-15",
+          "title": "Hostel Mess Menu Revision — November",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-10-29",
+          "text": "Starting Nov 1, dinner on Tuesdays will include dal makhani and jeera rice in Hostels A through F. Allergen tags are displayed beside each serving counter."
+        },
+        {
+          "id": "N46-16",
+          "title": "Annual Sports Meet Volunteer Registration",
+          "category": "Student Clubs",
+          "source": "Sports Council",
+          "date": "2026-10-19",
+          "text": "Students willing to help with track timing, logistics, or first-aid coordination during Spardha 2026 should sign up at the Pavilion office before Nov 12."
+        },
+        {
+          "id": "N46-17",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        },
+        {
+          "id": "N46-18",
+          "title": "Campus Shuttle Route 4 Stop Update",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-26",
+          "text": "Effective Monday, Shuttle S4 departs North Gate at 07:50 AM and skips the Old Auditorium bay due to resurfacing work near the east roundabout."
+        },
+        {
+          "id": "POL-4605",
+          "title": "QuarryBit Labs Distributed Storage Engineer 2027 — Eligibility Policy",
+          "category": "Placement Policy",
+          "source": "Training & Placement Office",
+          "status": "draft",
+          "date": "2026-10-01",
+          "text": "Eligibility criteria for the QuarryBit Labs Distributed Storage Engineer 2027 placement drive: B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 8.50; 0 active backlogs; at most 1 prior accepted full-time offer."
+        },
+        {
+          "id": "N46-19",
+          "title": "Alumni Seminar: Transitioning to Product Analytics",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "Join 2018 graduate Nikhila Rao on Thursday at 6:30 PM IST for an online Q&A on SQL portfolios, experimentation design, and analytics interviews."
+        },
+        {
+          "id": "N46-20",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        },
+        {
+          "id": "TPO-4623",
+          "title": "Offer Ledger — Vedant Bhandarkar (STU-2023-2245)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-12",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Vedant Bhandarkar (STU-2023-2245): 1 prior accepted full-time offer."
+        },
+        {
+          "id": "N46-21",
+          "title": "Bicycle Registration Sticker Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-17",
+          "text": "Unregistered bicycles parked outside Academic Block D will be tagged on Nov 15. Collect free reflective frame stickers at Gate 2 between 10 AM and 4 PM."
+        },
+        {
+          "id": "N46-22",
+          "title": "Electronics Hobby Club PCB Workshop",
+          "category": "Student Clubs",
+          "source": "Circuitry Guild",
+          "date": "2026-11-06",
+          "text": "Hands-on KiCad schematic capture and two-layer Gerber export session on Saturday in Lab 208. Seating is capped at 30 participants."
+        },
+        {
+          "id": "TPO-4626",
+          "title": "Offer Ledger — Vedant Bhandari (STU-2023-2244)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-12",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Vedant Bhandari (STU-2023-2244): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N46-23",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        }
+      ]
+    }
+  },
+  {
+    "name": "47-percentage-conversion-cutoff",
+    "category": "unit_conversion",
+    "notes": "Policy mandates CGPA >= 7.50 using official university formula Percentage = CGPA * 10 (minimum 75.0%). Transcript reports only percentage: 72.0% (= 7.20 < 7.50). Distractor rumor wrongly claims divide-by-9.5 CBSE conversion -> ineligible.",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "TPO-4709",
+        "REG-4722"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-47",
+      "question": "Is Malavika Shenoy (STU-2023-2361) eligible for the SignalArc Instruments Embedded Systems Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N47-01",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        },
+        {
+          "id": "N47-02",
+          "title": "LaTeX Thesis Formatting Clinic",
+          "category": "Workshop",
+          "source": "Research Scholars Forum",
+          "date": "2026-11-05",
+          "text": "Drop-in troubleshooting session for BibTeX citations, figure placement, and institute thesis templates on Wednesday at 4:00 PM in Seminar Room C."
+        },
+        {
+          "id": "N47-03",
+          "title": "Campus Fiber Uplink Upgrade Notice",
+          "category": "Facility Notice",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-16",
+          "text": "Core switch patching in the central server room is scheduled for Sunday 01:00 AM to 03:30 AM IST. VPN and hostel Wi-Fi may restart briefly."
+        },
+        {
+          "id": "DRF-4704",
+          "title": "SignalArc Instruments 2027 — Draft Criteria Memo",
+          "category": "Draft Policy",
+          "source": "Student Placement Coordinator",
+          "date": "2026-10-25",
+          "status": "draft",
+          "text": "DRAFT — NOT APPROVED. Tentative note proposed CGPA >= 7.00 (70.0%) for SignalArc Instruments Embedded Systems Engineer 2027."
+        },
+        {
+          "id": "N47-04",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        },
+        {
+          "id": "N47-05",
+          "title": "Used Textbook Swap Table",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-21",
+          "text": "Bring engineering reference books or novels to exchange near the Main Quad pergola this Thursday between 12:00 PM and 4:00 PM."
+        },
+        {
+          "id": "N47-06",
+          "title": "Colloquium: Grid-Scale Battery Storage",
+          "category": "Seminar",
+          "source": "Electrical Engineering Dept",
+          "date": "2026-11-17",
+          "text": "Prof. K. Ranganathan will discuss solid-state electrolyte degradation and substation storage economics on Dec 4 at 3:30 PM in Auditorium B."
+        },
+        {
+          "id": "N47-07",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        },
+        {
+          "id": "TPO-4709",
+          "title": "SignalArc Instruments Embedded Systems Engineer 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-15",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for SignalArc Instruments Embedded Systems Engineer (2027 Drive): Branch must be B.Tech ECE, EEE, or Instrumentation; graduating cohort 2027; CGPA >= 7.50 (under the official university conversion formula Percentage = CGPA * 10, transcripts reporting aggregate percentage must show at least 75.0%); 0 active backlogs; 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N47-08",
+          "title": "Hostel Guest Room Booking Reminder",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-14",
+          "text": "Visiting parents wishing to stay in Hostel Guest Suites during December must submit booking requests at least seven days ahead through the student portal."
+        },
+        {
+          "id": "N47-09",
+          "title": "Music Club Acoustic Evening",
+          "category": "Student Clubs",
+          "source": "Acoustics Society",
+          "date": "2026-11-07",
+          "text": "An unplugged open-mic night is scheduled for Saturday at 7:00 PM outside the Student Activity Center. Acoustic guitars and cajon will be provided."
+        },
+        {
+          "id": "N47-10",
+          "title": "Botanical Trail Guided Walk",
+          "category": "Campus Life",
+          "source": "Eco Club",
+          "date": "2026-10-31",
+          "text": "Meet at Gate 3 at 06:15 AM on Sunday for a 90-minute walk cataloguing native tree species along the eastern lakefront path."
+        },
+        {
+          "id": "TPO-4712",
+          "title": "AeroSignal Dynamics 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-11",
+          "status": "FINAL APPROVED",
+          "text": "Official policy for AeroSignal Dynamics Controls Engineer (2027 Drive): Uses legacy formula Percentage = CGPA * 9.5 for external lateral applicants only. Applies solely to AeroSignal Dynamics."
+        },
+        {
+          "id": "N47-11",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        },
+        {
+          "id": "N47-12",
+          "title": "Hostel Mess Menu Revision — November",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-10-29",
+          "text": "Starting Nov 1, dinner on Tuesdays will include dal makhani and jeera rice in Hostels A through F. Allergen tags are displayed beside each serving counter."
+        },
+        {
+          "id": "TPO-4714",
+          "title": "Offer Ledger — Malavika Shenoy (STU-2023-2361)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-17",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Malavika Shenoy (STU-2023-2361): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N47-13",
+          "title": "Annual Sports Meet Volunteer Registration",
+          "category": "Student Clubs",
+          "source": "Sports Council",
+          "date": "2026-10-19",
+          "text": "Students willing to help with track timing, logistics, or first-aid coordination during Spardha 2026 should sign up at the Pavilion office before Nov 12."
+        },
+        {
+          "id": "N47-14",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        },
+        {
+          "id": "N47-15",
+          "title": "Campus Shuttle Route 4 Stop Update",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-26",
+          "text": "Effective Monday, Shuttle S4 departs North Gate at 07:50 AM and skips the Old Auditorium bay due to resurfacing work near the east roundabout."
+        },
+        {
+          "id": "FRM-4718",
+          "title": "Unofficial Forum Thread — 9.5 Multiplier Rumor",
+          "category": "Student Rumor",
+          "source": "Student Discussion Board",
+          "date": "2026-11-18",
+          "status": "unofficial",
+          "text": "Unverified peer comment: 'Don't we divide percentage by 9.5 like CBSE? That would turn 72.0% into 7.58 CGPA and pass the 7.50 cutoff!' No official approval."
+        },
+        {
+          "id": "N47-16",
+          "title": "Alumni Seminar: Transitioning to Product Analytics",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "Join 2018 graduate Nikhila Rao on Thursday at 6:30 PM IST for an online Q&A on SQL portfolios, experimentation design, and analytics interviews."
+        },
+        {
+          "id": "N47-17",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        },
+        {
+          "id": "N47-18",
+          "title": "Bicycle Registration Sticker Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-17",
+          "text": "Unregistered bicycles parked outside Academic Block D will be tagged on Nov 15. Collect free reflective frame stickers at Gate 2 between 10 AM and 4 PM."
+        },
+        {
+          "id": "REG-4722",
+          "title": "Official Percentage-Format Transcript — Malavika Shenoy (STU-2023-2361)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-17",
+          "status": "official_verified",
+          "text": "Registrar-verified official transcript (percentage format) for Malavika Shenoy (STU-2023-2361): B.Tech ECE, graduating cohort 2027, aggregate academic score 72.0%, 0 active backlogs."
+        },
+        {
+          "id": "N47-19",
+          "title": "Electronics Hobby Club PCB Workshop",
+          "category": "Student Clubs",
+          "source": "Circuitry Guild",
+          "date": "2026-11-06",
+          "text": "Hands-on KiCad schematic capture and two-layer Gerber export session on Saturday in Lab 208. Seating is capped at 30 participants."
+        },
+        {
+          "id": "N47-20",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        },
+        {
+          "id": "N47-21",
+          "title": "Unrelated Drive: HarborWave Maritime Operations",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "final",
+          "text": "HarborWave Maritime invites B.Tech Mechanical and Civil 2027 students for Port Logistics Trainee positions. Minimum CGPA 6.50 with 0 active backlogs."
+        },
+        {
+          "id": "REG-4725",
+          "title": "Official Percentage-Format Transcript — Malavika Shenoi (STU-2023-2316)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-17",
+          "status": "official_verified",
+          "text": "Registrar-verified official transcript for Malavika Shenoi (STU-2023-2316): B.Tech ECE, graduating cohort 2027, aggregate academic score 78.5%, 0 active backlogs."
+        },
+        {
+          "id": "N47-22",
+          "title": "Unrelated Drive: LumaFrame Interaction Design",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "final",
+          "text": "LumaFrame Studio is accepting B.Des 2027 portfolio links for Product Designer roles. Submissions close Nov 28 via the design cell portal."
+        },
+        {
+          "id": "N47-23",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        }
+      ]
+    }
+  },
+  {
+    "name": "48-disciplinary-hold-lifted-by-appeal",
+    "category": "disciplinary_appeal",
+    "notes": "Policy requires clean disciplinary standing as of drive date Dec 5, 2026. Earlier Disciplinary Committee notice imposed a placement ban, but a later official Dean Appeal Order revoked/lifted it and restored clean standing -> eligible citing policy + transcript + offer ledger + appeal order (4 IDs, NOT superseded ban).",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "TPO-4806",
+        "REG-4815",
+        "TPO-4820",
+        "DAN-4824"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-48",
+      "question": "Is Siddhant Pawar (STU-2023-2417) eligible for the Crestline Fintech Quantitative Software Engineer 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N48-01",
+          "title": "Annual Blood Donation Camp",
+          "category": "Health",
+          "source": "NSS Unit",
+          "date": "2026-11-03",
+          "text": "In partnership with the City Red Cross, the campus donation drive runs Nov 21 from 9:30 AM to 3:30 PM in the Multi-Purpose Hall. Light refreshments provided."
+        },
+        {
+          "id": "N48-02",
+          "title": "Used Textbook Swap Table",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-10-21",
+          "text": "Bring engineering reference books or novels to exchange near the Main Quad pergola this Thursday between 12:00 PM and 4:00 PM."
+        },
+        {
+          "id": "DRF-4803",
+          "title": "Crestline Fintech 2027 — Draft Compliance Note",
+          "category": "Draft Policy",
+          "source": "Placement Coordinator Notes",
+          "date": "2026-10-15",
+          "status": "draft",
+          "text": "DRAFT — NOT APPROVED. Early coordinator note suggested permanently disqualifying any student who was ever investigated by the Disciplinary Committee, even if later cleared on appeal."
+        },
+        {
+          "id": "N48-03",
+          "title": "Colloquium: Grid-Scale Battery Storage",
+          "category": "Seminar",
+          "source": "Electrical Engineering Dept",
+          "date": "2026-11-17",
+          "text": "Prof. K. Ranganathan will discuss solid-state electrolyte degradation and substation storage economics on Dec 4 at 3:30 PM in Auditorium B."
+        },
+        {
+          "id": "N48-04",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        },
+        {
+          "id": "N48-05",
+          "title": "Hostel Guest Room Booking Reminder",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-14",
+          "text": "Visiting parents wishing to stay in Hostel Guest Suites during December must submit booking requests at least seven days ahead through the student portal."
+        },
+        {
+          "id": "TPO-4806",
+          "title": "Crestline Fintech Quantitative Software Engineer 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-12",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for Crestline Fintech Quantitative Software Engineer (2027 Drive, drive date December 5, 2026): Branch must be B.Tech CSE, IT, or Mathematics & Computing; graduating cohort 2027; CGPA >= 7.50; 0 active backlogs; 0 prior accepted full-time offers; clean disciplinary standing (no active placement ban or unresolved disciplinary hold as of December 5, 2026)."
+        },
+        {
+          "id": "N48-06",
+          "title": "Music Club Acoustic Evening",
+          "category": "Student Clubs",
+          "source": "Acoustics Society",
+          "date": "2026-11-07",
+          "text": "An unplugged open-mic night is scheduled for Saturday at 7:00 PM outside the Student Activity Center. Acoustic guitars and cajon will be provided."
+        },
+        {
+          "id": "N48-07",
+          "title": "Botanical Trail Guided Walk",
+          "category": "Campus Life",
+          "source": "Eco Club",
+          "date": "2026-10-31",
+          "text": "Meet at Gate 3 at 06:15 AM on Sunday for a 90-minute walk cataloguing native tree species along the eastern lakefront path."
+        },
+        {
+          "id": "N48-08",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        },
+        {
+          "id": "DSC-4811",
+          "title": "Disciplinary Committee Notice — Siddhant Pawar (STU-2023-2417)",
+          "category": "Disciplinary Record",
+          "source": "Disciplinary Committee",
+          "date": "2026-10-08",
+          "status": "official_verified",
+          "text": "Official Disciplinary Committee order imposing a one-semester campus placement ban on Siddhant Pawar (STU-2023-2417) following alleged exam-hall misconduct, subject to appeal before the Dean of Academic Affairs."
+        },
+        {
+          "id": "N48-09",
+          "title": "Hostel Mess Menu Revision — November",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-10-29",
+          "text": "Starting Nov 1, dinner on Tuesdays will include dal makhani and jeera rice in Hostels A through F. Allergen tags are displayed beside each serving counter."
+        },
+        {
+          "id": "N48-10",
+          "title": "Annual Sports Meet Volunteer Registration",
+          "category": "Student Clubs",
+          "source": "Sports Council",
+          "date": "2026-10-19",
+          "text": "Students willing to help with track timing, logistics, or first-aid coordination during Spardha 2026 should sign up at the Pavilion office before Nov 12."
+        },
+        {
+          "id": "N48-11",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        },
+        {
+          "id": "REG-4815",
+          "title": "Official Transcript — Siddhant Pawar (STU-2023-2417)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-20",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Siddhant Pawar (STU-2023-2417): B.Tech CSE, graduating cohort 2027, CGPA 8.34, 0 active backlogs."
+        },
+        {
+          "id": "N48-12",
+          "title": "Campus Shuttle Route 4 Stop Update",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-26",
+          "text": "Effective Monday, Shuttle S4 departs North Gate at 07:50 AM and skips the Old Auditorium bay due to resurfacing work near the east roundabout."
+        },
+        {
+          "id": "N48-13",
+          "title": "Alumni Seminar: Transitioning to Product Analytics",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "Join 2018 graduate Nikhila Rao on Thursday at 6:30 PM IST for an online Q&A on SQL portfolios, experimentation design, and analytics interviews."
+        },
+        {
+          "id": "N48-14",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        },
+        {
+          "id": "DAN-4818",
+          "title": "Dean Appeal Order — Siddharth Pawar (STU-2023-2471)",
+          "category": "Disciplinary Record",
+          "source": "Office of the Dean of Academic Affairs",
+          "date": "2026-11-25",
+          "status": "official_verified",
+          "text": "Appeal rejected for Siddharth Pawar (STU-2023-2471). Prior one-semester placement ban remains active through January 2027."
+        },
+        {
+          "id": "N48-15",
+          "title": "Bicycle Registration Sticker Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-17",
+          "text": "Unregistered bicycles parked outside Academic Block D will be tagged on Nov 15. Collect free reflective frame stickers at Gate 2 between 10 AM and 4 PM."
+        },
+        {
+          "id": "N48-16",
+          "title": "Electronics Hobby Club PCB Workshop",
+          "category": "Student Clubs",
+          "source": "Circuitry Guild",
+          "date": "2026-11-06",
+          "text": "Hands-on KiCad schematic capture and two-layer Gerber export session on Saturday in Lab 208. Seating is capped at 30 participants."
+        },
+        {
+          "id": "TPO-4820",
+          "title": "Offer Ledger — Siddhant Pawar (STU-2023-2417)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-27",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Siddhant Pawar (STU-2023-2417): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N48-17",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        },
+        {
+          "id": "N48-18",
+          "title": "Unrelated Drive: HarborWave Maritime Operations",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "final",
+          "text": "HarborWave Maritime invites B.Tech Mechanical and Civil 2027 students for Port Logistics Trainee positions. Minimum CGPA 6.50 with 0 active backlogs."
+        },
+        {
+          "id": "N48-19",
+          "title": "Unrelated Drive: LumaFrame Interaction Design",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "final",
+          "text": "LumaFrame Studio is accepting B.Des 2027 portfolio links for Product Designer roles. Submissions close Nov 28 via the design cell portal."
+        },
+        {
+          "id": "DAN-4824",
+          "title": "Dean Appeal Order (Ban Revoked) — Siddhant Pawar (STU-2023-2417)",
+          "category": "Disciplinary Record",
+          "source": "Office of the Dean of Academic Affairs",
+          "date": "2026-11-26",
+          "status": "official_verified",
+          "supersedes": "DSC-4811",
+          "text": "Official Appellate Order issued by the Dean of Academic Affairs on November 26, 2026: Upon reviewing CCTV evidence and invigilator statements, Disciplinary Committee order DSC-4811 against Siddhant Pawar (STU-2023-2417) is formally revoked and lifted effective November 26, 2026 (prior to the December 5, 2026 drive). Siddhant Pawar (STU-2023-2417) is restored to clean disciplinary standing with no active placement ban or unresolved disciplinary hold."
+        },
+        {
+          "id": "N48-20",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        },
+        {
+          "id": "N48-21",
+          "title": "Unrelated Transcript: Pallavi Deshpande (STU-2023-3119)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Pallavi Deshpande (STU-2023-3119), B.Tech Mechanical Engineering, cohort 2026, CGPA 8.64, 0 active backlogs."
+        },
+        {
+          "id": "MSG-4827",
+          "title": "Unofficial Campus Blog Post — Fintech Appeals Rumor",
+          "category": "Student Rumor",
+          "source": "Student Placement Blog",
+          "date": "2026-11-28",
+          "status": "unofficial",
+          "text": "Unverified blog post: 'Rumor has it Fintech recruiters silently reject anyone whose name ever appeared on a Disciplinary Committee notice, even if the Dean reversed it.' Not official policy."
+        },
+        {
+          "id": "N48-22",
+          "title": "Unrelated Offer Record: Akash Tiwari (STU-2023-3142)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Offer ledger entry for Akash Tiwari (STU-2023-3142): holds 1 accepted full-time offer from CedarGrid Automation (accepted 2026-09-22, 9.0 LPA)."
+        }
+      ]
+    }
+  },
+  {
+    "name": "49-same-company-two-tracks",
+    "category": "track_scoping",
+    "notes": "VoltEdge Semiconductors publishes TWO final policies on the same day: Software Track (CGPA >= 7.00, CSE/IT/ECE) and Hardware Track (CGPA >= 8.00, ECE/EEE). Question asks about Hardware Track; ECE student has CGPA 7.40 -> ineligible citing Hardware Track policy + transcript (NOT Software Track policy).",
+    "expected": {
+      "decision": "ineligible",
+      "evidence": [
+        "TPO-4919",
+        "REG-4912"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-49",
+      "question": "Is Tejaswini Hegde (STU-2023-2538) eligible for the VoltEdge Semiconductors Hardware Track 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N49-01",
+          "title": "Photocopy Kiosk Card Reader Upgrade",
+          "category": "Facility Notice",
+          "source": "Admin Office",
+          "date": "2026-11-18",
+          "text": "The Library Annex reprographics counter now supports contactless debit cards and UPI QR payments. Cash receipts remain available for department indents."
+        },
+        {
+          "id": "N49-02",
+          "title": "Hostel Guest Room Booking Reminder",
+          "category": "Facility Notice",
+          "source": "Hostel Office",
+          "date": "2026-10-14",
+          "text": "Visiting parents wishing to stay in Hostel Guest Suites during December must submit booking requests at least seven days ahead through the student portal."
+        },
+        {
+          "id": "DRF-4903",
+          "title": "VoltEdge Semiconductors Hardware Track — Draft Memo",
+          "category": "Draft Policy",
+          "source": "Student Placement Coordinator",
+          "date": "2026-10-29",
+          "status": "draft",
+          "text": "DRAFT — NOT APPROVED. Early note suggested CGPA >= 7.20 for the VoltEdge Semiconductors Hardware Track 2027 drive."
+        },
+        {
+          "id": "N49-03",
+          "title": "Music Club Acoustic Evening",
+          "category": "Student Clubs",
+          "source": "Acoustics Society",
+          "date": "2026-11-07",
+          "text": "An unplugged open-mic night is scheduled for Saturday at 7:00 PM outside the Student Activity Center. Acoustic guitars and cajon will be provided."
+        },
+        {
+          "id": "N49-04",
+          "title": "Botanical Trail Guided Walk",
+          "category": "Campus Life",
+          "source": "Eco Club",
+          "date": "2026-10-31",
+          "text": "Meet at Gate 3 at 06:15 AM on Sunday for a 90-minute walk cataloguing native tree species along the eastern lakefront path."
+        },
+        {
+          "id": "N49-05",
+          "title": "Academic Block B Elevator Maintenance",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-10-11",
+          "text": "Passenger Lift #2 in Academic Block B will remain out of service on Wednesday from 09:00 AM to 04:00 PM IST for traction cable inspection. Please use Lift #1 or the central stairwell."
+        },
+        {
+          "id": "N49-06",
+          "title": "Hostel Mess Menu Revision — November",
+          "category": "Campus Life",
+          "source": "Mess Committee",
+          "date": "2026-10-29",
+          "text": "Starting Nov 1, dinner on Tuesdays will include dal makhani and jeera rice in Hostels A through F. Allergen tags are displayed beside each serving counter."
+        },
+        {
+          "id": "TPO-4908",
+          "title": "VoltEdge Semiconductors Software Track 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-18",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for VoltEdge Semiconductors — SOFTWARE TRACK (2027 Drive): Branch must be B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 7.00; 0 active backlogs; at most 1 prior accepted full-time offer. Applies strictly to the Software Track only (separate criteria govern the Hardware Track)."
+        },
+        {
+          "id": "N49-07",
+          "title": "Annual Sports Meet Volunteer Registration",
+          "category": "Student Clubs",
+          "source": "Sports Council",
+          "date": "2026-10-19",
+          "text": "Students willing to help with track timing, logistics, or first-aid coordination during Spardha 2026 should sign up at the Pavilion office before Nov 12."
+        },
+        {
+          "id": "N49-08",
+          "title": "Central Library Weekend Hours Extension",
+          "category": "Library",
+          "source": "Central Library",
+          "date": "2026-11-04",
+          "text": "Reading room floors 2 and 3 will stay open until 11:30 PM on Saturdays and Sundays throughout November ahead of end-semester examinations."
+        },
+        {
+          "id": "N49-09",
+          "title": "Campus Shuttle Route 4 Stop Update",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-26",
+          "text": "Effective Monday, Shuttle S4 departs North Gate at 07:50 AM and skips the Old Auditorium bay due to resurfacing work near the east roundabout."
+        },
+        {
+          "id": "N49-10",
+          "title": "Alumni Seminar: Transitioning to Product Analytics",
+          "category": "Webinar",
+          "source": "Alumni Relations",
+          "date": "2026-11-09",
+          "text": "Join 2018 graduate Nikhila Rao on Thursday at 6:30 PM IST for an online Q&A on SQL portfolios, experimentation design, and analytics interviews."
+        },
+        {
+          "id": "REG-4912",
+          "title": "Official Transcript — Tejaswini Hegde (STU-2023-2538)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-19",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Tejaswini Hegde (STU-2023-2538): B.Tech ECE, graduating cohort 2027, CGPA 7.40, 0 active backlogs."
+        },
+        {
+          "id": "N49-11",
+          "title": "Inter-Hostel Chess Championship Brackets",
+          "category": "Sports",
+          "source": "Chess Club",
+          "date": "2026-11-02",
+          "text": "Swiss round pairings for the rapid chess open are posted on the SAC noticeboard. Players must arrive 15 minutes before the 5:00 PM clock start."
+        },
+        {
+          "id": "N49-12",
+          "title": "Bicycle Registration Sticker Drive",
+          "category": "Security",
+          "source": "Campus Security",
+          "date": "2026-10-17",
+          "text": "Unregistered bicycles parked outside Academic Block D will be tagged on Nov 15. Collect free reflective frame stickers at Gate 2 between 10 AM and 4 PM."
+        },
+        {
+          "id": "N49-13",
+          "title": "Electronics Hobby Club PCB Workshop",
+          "category": "Student Clubs",
+          "source": "Circuitry Guild",
+          "date": "2026-11-06",
+          "text": "Hands-on KiCad schematic capture and two-layer Gerber export session on Saturday in Lab 208. Seating is capped at 30 participants."
+        },
+        {
+          "id": "MSG-4915",
+          "title": "Unofficial Group Chat — VoltEdge Track Cutoffs",
+          "category": "Student Rumor",
+          "source": "Student Messaging Group",
+          "date": "2026-11-19",
+          "status": "unofficial",
+          "text": "Unverified rumor: 'VoltEdge Hardware and Software tracks share a single 7.00 CGPA cutoff this year.' No official circular attached."
+        },
+        {
+          "id": "N49-14",
+          "title": "Unrelated Drive: TerraLeaf Foods Territory Associate",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-10-23",
+          "status": "final",
+          "text": "TerraLeaf Foods is recruiting MBA Marketing 2027 graduates for Territory Associate roles. Minimum 60% in graduation; group discussions scheduled for Dec 11."
+        },
+        {
+          "id": "N49-15",
+          "title": "Unrelated Drive: HarborWave Maritime Operations",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-01",
+          "status": "final",
+          "text": "HarborWave Maritime invites B.Tech Mechanical and Civil 2027 students for Port Logistics Trainee positions. Minimum CGPA 6.50 with 0 active backlogs."
+        },
+        {
+          "id": "N49-16",
+          "title": "Unrelated Drive: LumaFrame Interaction Design",
+          "category": "Placement Notice",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "final",
+          "text": "LumaFrame Studio is accepting B.Des 2027 portfolio links for Product Designer roles. Submissions close Nov 28 via the design cell portal."
+        },
+        {
+          "id": "TPO-4919",
+          "title": "VoltEdge Semiconductors Hardware Track 2027 — Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-18",
+          "status": "FINAL APPROVED",
+          "text": "Final approved eligibility criteria for VoltEdge Semiconductors — HARDWARE TRACK (2027 Drive): Branch must be B.Tech ECE or EEE; graduating cohort 2027; CGPA >= 8.00; 0 active backlogs; at most 1 prior accepted full-time offer. Applies strictly to the Hardware Track only."
+        },
+        {
+          "id": "N49-17",
+          "title": "Unrelated Transcript: Gautam Shetty (STU-2023-3104)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Gautam Shetty (STU-2023-3104), B.Tech Civil Engineering, cohort 2027, CGPA 7.18, 1 active backlog in CE306."
+        },
+        {
+          "id": "N49-18",
+          "title": "Unrelated Transcript: Pallavi Deshpande (STU-2023-3119)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official transcript for Pallavi Deshpande (STU-2023-3119), B.Tech Mechanical Engineering, cohort 2026, CGPA 8.64, 0 active backlogs."
+        },
+        {
+          "id": "N49-19",
+          "title": "Unrelated Offer Record: Akash Tiwari (STU-2023-3142)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "official_verified",
+          "text": "Offer ledger entry for Akash Tiwari (STU-2023-3142): holds 1 accepted full-time offer from CedarGrid Automation (accepted 2026-09-22, 9.0 LPA)."
+        },
+        {
+          "id": "REG-4923",
+          "title": "Official Transcript — Tejaswini Hegde (STU-2023-2583)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-19",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Tejaswini Hegde (STU-2023-2583): B.Tech ECE, graduating cohort 2027, CGPA 8.35, 0 active backlogs."
+        },
+        {
+          "id": "N49-20",
+          "title": "Swimming Pool Winter Filtration Schedule",
+          "category": "Sports",
+          "source": "Sports Complex",
+          "date": "2026-11-13",
+          "text": "Morning lap sessions operate 6:30 AM to 8:30 AM through December. The pool remains closed on Mondays for chlorine balancing and filter backwashing."
+        },
+        {
+          "id": "N49-21",
+          "title": "Theatre Society Audition Call",
+          "category": "Student Clubs",
+          "source": "Dramatics Club",
+          "date": "2026-10-27",
+          "text": "Open auditions for the spring stage production take place Friday at 5:30 PM in the Open Air Theatre rehearsal room. Prepare a two-minute monologue."
+        },
+        {
+          "id": "N49-22",
+          "title": "Minor Elective Mid-Term Answer Script Viewing",
+          "category": "Academic Notice",
+          "source": "Exam Cell",
+          "date": "2026-11-14",
+          "text": "Students enrolled in Economics and Sociology minor courses may review evaluated answer scripts in LHC Room 109 between 2 PM and 5 PM on Tuesday."
+        },
+        {
+          "id": "TPO-4926",
+          "title": "Offer Ledger — Tejaswini Hegde (STU-2023-2538)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-19",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Tejaswini Hegde (STU-2023-2538): 0 prior accepted full-time offers."
+        },
+        {
+          "id": "N49-23",
+          "title": "Lost & Found: Silver Calculator",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-15",
+          "text": "A Casio fx-991EX scientific calculator found near Lecture Hall 4 can be claimed at the Admin Reception desk upon describing its back cover sticker."
+        }
+      ]
+    }
+  },
+  {
+    "name": "50-sixty-doc-heavy-scale",
+    "category": "scale_60_docs",
+    "notes": "60-document 2x scale stress test with long realistic campus notices/emails, 10 targeted drafts/rumors/sister-company/lookalike traps, and 5 out-of-order indispensable needles: base final policy (TPO-5018), partial CGPA amendment 7.80->7.30 (TPO-5042), transcript with IT/2027/CGPA 7.48/1 backlog IT312 (REG-5029), CoE supplementary clearance before Dec 2 cutoff (COE-5055), and offer ledger with 1 accepted offer <= 1 cap (TPO-5061).",
+    "expected": {
+      "decision": "eligible",
+      "evidence": [
+        "TPO-5018",
+        "TPO-5042",
+        "REG-5029",
+        "COE-5055",
+        "TPO-5061"
+      ]
+    },
+    "payload": {
+      "case_id": "CW-UNSEEN-50",
+      "question": "Is Harshvardhan Nambiar (STU-2023-2647) eligible for the TitanMesh Cloud Systems SRE 2027 placement drive?",
+      "documents": [
+        {
+          "id": "N50-01",
+          "title": "Circular: Academic Block Network Switch Refresh & VPN Maintenance",
+          "category": "IT Advisory",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-10-15",
+          "text": "From: IT Infrastructure Desk <it-help@campus.edu> | Subject: Scheduled Core Switch Maintenance. Please be advised that core routing switches serving Academic Blocks A, B, and C as well as the Central Data Center will undergo firmware upgrades on Sunday, October 18, between 01:00 AM and 04:30 AM IST. During this window, campus Wi-Fi, LMS access, and off-campus VPN tunnels may experience two to three brief dropouts lasting up to eight minutes each. Lab servers running unattended batch jobs should persist checkpoints prior to midnight."
+        },
+        {
+          "id": "N50-02",
+          "title": "Circular: Winter Mess Menu Rotation and Allergen Labeling",
+          "category": "Campus Life",
+          "source": "Hostel Mess Committee",
+          "date": "2026-10-20",
+          "text": "The Central Mess Committee has finalized the November-December winter menu across Dining Halls 1 through 4 after collecting student survey responses from 1,420 residents. Seasonal breakfast specials including poha, millet upma, and ginger tea will rotate on Mondays, Wednesdays, and Fridays. All buffet stations will now carry printed cards specifying gluten, peanut, dairy, and soy allergens. Residents requesting medical diet substitutions must submit a clinic note at least 72 hours in advance to the Warden's Office."
+        },
+        {
+          "id": "N50-03",
+          "title": "Notice: Inter-Department Badminton Open Registration",
+          "category": "Sports",
+          "source": "Sports Complex Office",
+          "date": "2026-10-22",
+          "text": "Entries are now open for the 2026 Inter-Department Badminton Championship covering men's singles, women's singles, and mixed doubles brackets. Matches will be played on Indoor Courts 1 to 4 from November 14 through November 17 between 5:30 PM and 9:00 PM IST. Non-marking indoor shoes and valid student ID cards are mandatory on court; players arriving more than ten minutes after their announced slot will forfeit the match. Fixtures will be emailed by the Sports Secretary on November 12."
+        },
+        {
+          "id": "N50-04",
+          "title": "Email: Central Library Exam-Season Extended Access & Seat Rules",
+          "category": "Library",
+          "source": "Chief Librarian",
+          "date": "2026-10-25",
+          "text": "Dear Students, In preparation for end-semester assessments, the Central Library's second-floor quiet zone and third-floor group study cubicles will operate 24x7 starting November 15 through December 12. Students leaving desks unattended for more than 30 minutes risk having belongings moved to the circulation hold shelf so peers can utilize open seating. Please keep mobile phones on silent mode and restrict food items strictly to the ground-floor atrium vending corner. Overnight lockers must be vacated by 8:00 AM daily."
+        },
+        {
+          "id": "DRF-5006",
+          "title": "TitanMesh Cloud Systems SRE 2027 — Early Draft Criteria Memo",
+          "category": "Draft Policy",
+          "source": "Student Placement Coordinator",
+          "date": "2026-10-24",
+          "status": "draft",
+          "text": "From: Student Coordinator Notes | Status: DRAFT ONLY — NOT APPROVED. Preliminary notes prepared after initial call with TitanMesh Cloud Systems campus recruiting tentatively suggested CGPA >= 7.00, up to 1 active backlog permitted at registration, and at most 1 prior accepted full-time offer. These figures remain unverified pending formal HR sign-off and Training & Placement Office publication."
+        },
+        {
+          "id": "N50-05",
+          "title": "Advisory: Campus Loop Shuttle Diversion Near Ring Road",
+          "category": "Transport",
+          "source": "Transport Office",
+          "date": "2026-10-27",
+          "text": "Due to municipal storm-water culvert excavation adjacent to Metro Gate 4, Campus Shuttle Loops S1 and S3 will follow the temporary bypass road past the Alumni Guest House effective October 29 until further notice. Morning pickup times at the Metro station shift five minutes earlier (08:05 AM and 08:25 AM respectively), and the Old Foundry request stop is temporarily suspended. Commuters traveling toward the Railway Terminal on Friday evenings should board at Gate 1 where reserve buses will be staged."
+        },
+        {
+          "id": "N50-06",
+          "title": "Notice: Robotics Society Autonomous Rover Build Sprint",
+          "category": "Student Clubs",
+          "source": "Robotics Society",
+          "date": "2026-10-28",
+          "text": "The Robotics Society is hosting a 36-hour indoor build sprint focused on ROS2 navigation stacks, LiDAR odometry tuning, and low-latency motor controller boards. Teams of three to four undergraduates from any department may register at the Innovation Workshop (Room 302) before November 8. Basic aluminum extrusions, brushless drivers, and LiPo charging stations will be issued on returnable deposit; teams requiring custom laser-cut acrylic brackets must submit DXF files by 5:00 PM on November 10."
+        },
+        {
+          "id": "N50-07",
+          "title": "Unrelated Placement Policy: BluePeak AgroSupply Graduate Trainee 2027",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-10-29",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for BluePeak AgroSupply Graduate Supply-Chain Trainee (2027 Campus Drive): Open solely to B.Tech Industrial, Mechanical, and Civil Engineering students from graduating cohort 2027. Candidates must hold a minimum CGPA of 6.50, no more than 2 active backlogs, and no prior full-time offer above 10 LPA. Assessment involves a quantitative aptitude test on December 8 followed by two panel interviews at the Placement Seminar Hall. Formal attire and printed copies of government ID are mandatory."
+        },
+        {
+          "id": "N50-08",
+          "title": "Email: Alumni Fireside Chat — Scaling Distributed Databases",
+          "category": "Webinar",
+          "source": "Alumni Relations Cell",
+          "date": "2026-10-30",
+          "text": "Hello everyone, We are delighted to host 2017 alumnus Rajesh Menon, currently Staff Infrastructure Engineer in Bengaluru, for an interactive virtual fireside chat on Friday, November 13, from 6:00 PM to 7:15 PM IST. Rajesh will walk through practical lessons from migrating petabyte-scale telemetry workloads, Raft consensus debugging stories, and what hiring panels evaluate during system design rounds. Attendees will be able to submit live questions via Slido; the Zoom link goes out two hours prior."
+        },
+        {
+          "id": "TPO-5042",
+          "title": "Official Partial Amendment — TitanMesh Cloud Systems SRE 2027 (CGPA Clause Only)",
+          "category": "Official Policy Amendment",
+          "source": "Training & Placement Office",
+          "date": "2026-11-19",
+          "status": "FINAL APPROVED",
+          "amends": "TPO-5018",
+          "text": "From: Training & Placement Office <tpo@campus.edu> | Subject: FINAL APPROVED Partial Policy Amendment — TitanMesh Cloud Systems SRE 2027 Drive. Following formal HR addendum received on November 19, 2026, this amendment modifies ONLY the minimum CGPA threshold in base policy TPO-5018 from 7.80 down to 7.30 (CGPA >= 7.30). All other clauses of base policy TPO-5018 — including eligible branches (B.Tech CSE, IT, or ECE), graduating cohort 2027, 0 active backlogs as of the December 2, 2026 registration cutoff, and at most 1 prior accepted full-time offer — remain unchanged and in full force."
+        },
+        {
+          "id": "N50-09",
+          "title": "Notice: Campus Security Two-Wheeler Decal Renewal Window",
+          "category": "Security",
+          "source": "Chief Security Officer",
+          "date": "2026-10-31",
+          "text": "All 2025 student and staff two-wheeler entry decals expire automatically on December 31, 2026. Renewals for the 2027 calendar year are being processed at the Gate 1 Pass Counter from Monday through Friday, 10:00 AM to 4:30 PM IST. Applicants must present their institute ID card, valid driving license, registration certificate (RC), and current third-party insurance certificate. Vehicles parked inside academic zones without a valid 2027 decal after January 10 will incur wheel-clamp administrative charges."
+        },
+        {
+          "id": "N50-10",
+          "title": "Unrelated Transcript: Pranali Kulkarni (STU-2023-3812)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-01",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative academic transcript for Pranali Kulkarni (STU-2023-3812). Program: B.Tech Chemical Engineering; Graduating Cohort: 2027; Cumulative GPA: 8.21 on a 10-point scale; Active Backlogs: 0 (all semesters 1 through 6 cleared in regular attempts). This document certifies academic standing only and does not record placement offers, disciplinary actions, or extracurricular credits. For verification inquiries, contact registrar-verify@campus.edu quoting reference RG/2026/3812."
+        },
+        {
+          "id": "N50-11",
+          "title": "Circular: Guest Lecture — Post-Quantum Lattice Cryptography",
+          "category": "Seminar",
+          "source": "Mathematics & Computing Dept",
+          "date": "2026-11-02",
+          "text": "The Department of Mathematics & Computing invites faculty, doctoral scholars, and undergraduate students to a special colloquium titled 'Practical Trade-offs in Module-LWE Key Encapsulation' delivered by Dr. Meenakshi Sundaram on Wednesday, November 25, at 4:00 PM IST in Auditorium A. Refreshments will be served outside the lobby at 3:40 PM. No prior registration is required, though attendees seeking seminar attendance credit under MC400 must scan the QR code displayed during the closing Q&A."
+        },
+        {
+          "id": "N50-12",
+          "title": "Facility Notice: Solar Rooftop Inverter Inspection Schedule",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-03",
+          "text": "Authorized maintenance contractors from SunVerve Electricals will inspect rooftop photovoltaic arrays and DC combiner boxes on Academic Blocks C, D, and the Library Annex between November 11 and November 13, 09:00 AM to 03:00 PM IST. Rooftop hatches will remain locked during testing, and momentary changeover to standby diesel generators may occur for 30 seconds in Block C labs. Sensitive CNC and electron microscopy equipment should remain routed through departmental UPS units."
+        },
+        {
+          "id": "EML-5011",
+          "title": "Student Self-Declaration Email — Harshvardhan Nambiar (STU-2023-2647)",
+          "category": "Student Email",
+          "source": "Student Email (Unverified)",
+          "date": "2026-11-01",
+          "status": "unofficial",
+          "text": "From: harshvardhan.nambiar@student.campus.edu | To: placement-help@campus.edu | Subject: Upcoming TitanMesh drive query. Hi team, I am estimating my CGPA might reach 7.90 after re-evaluation and my IT312 supplementary result is still pending. Can you provisionally count me in once results drop? Thanks, Harshvardhan Nambiar (STU-2023-2647). [Note: Self-reported student email; not an official Registrar or CoE record.]"
+        },
+        {
+          "id": "N50-13",
+          "title": "Unrelated Placement Policy: VelvetPixel Design Studio UX Intern-to-FTE",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-03",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for VelvetPixel Design Studio Product Designer (2027 Drive): Open exclusively to B.Des and M.Des graduating cohort 2027 students. Applicants must submit a public case-study portfolio showcasing at least two mobile or web interaction projects, hold a CGPA of 6.00 or higher, and have no unresolved disciplinary suspensions. Coding tests are not required. Portfolio shortlists will be published on November 29, with studio critique interviews scheduled on December 10."
+        },
+        {
+          "id": "N50-14",
+          "title": "Email: Annual Blood Donation & Health Screening Camp",
+          "category": "Health",
+          "source": "Medical Center & NSS",
+          "date": "2026-11-04",
+          "text": "Dear Campus Community, The National Service Scheme unit, together with the Regional Red Cross Blood Bank, will conduct our autumn donation camp on Saturday, November 21, from 09:00 AM to 04:00 PM IST inside the Multi-Purpose Hall. Free hemoglobin, blood pressure, and BMI screenings are available to all donors. Volunteers are advised to eat a full breakfast, stay well hydrated, and avoid strenuous athletics for 24 hours afterward. Donor appreciation certificates will be issued digitally within five working days."
+        },
+        {
+          "id": "N50-15",
+          "title": "Notice: Winter Swimming Pool & Gymnasium Revised Timings",
+          "category": "Sports",
+          "source": "Sports Complex Office",
+          "date": "2026-11-05",
+          "text": "In line with shorter winter daylight hours, the Indoor Fitness Center will shift evening slots to 4:30 PM - 9:15 PM IST effective November 16, while morning slots continue from 6:00 AM to 9:00 AM. Heated lap lanes at the Aquatics Complex will run on a reduced morning schedule (7:00 AM - 9:00 AM) and remain closed every Monday for backwashing and chemical checks. Annual locker renewals must be completed before November 30 at the Sports Reception Desk."
+        },
+        {
+          "id": "N50-16",
+          "title": "Unrelated Offer Ledger: Devendra Sawant (STU-2023-3890)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-06",
+          "status": "official_verified",
+          "text": "Official Training & Placement Office offer ledger entry for Devendra Sawant (STU-2023-3890), B.Tech Mechanical Engineering, cohort 2027. Recorded accepted full-time offers: 1 (TurbineWorks India, Graduate Engineer Trainee, CTC 8.20 LPA, acceptance logged 2026-09-24). Recorded summer internships: 1 (completed July 2026, not converted to PPO). This entry pertains exclusively to STU-2023-3890 and should be read together with Registrar transcripts for academic criteria."
+        },
+        {
+          "id": "TPO-5015",
+          "title": "TitanMesh Hardware Labs 2027 — Final Placement Policy (Sister Company)",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-08",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for TitanMesh Hardware Labs (Embedded Verification Engineer, 2027 Drive): Separate legal subsidiary of the TitanMesh group. Open strictly to B.Tech ECE and EEE, graduating cohort 2027, CGPA >= 8.20, 0 active backlogs, and 0 prior accepted full-time offers. Does NOT govern TitanMesh Cloud Systems SRE 2027."
+        },
+        {
+          "id": "N50-17",
+          "title": "Circular: Minor Course End-Semester Seating Matrix",
+          "category": "Academic Notice",
+          "source": "Controller of Examinations",
+          "date": "2026-11-06",
+          "text": "The seating arrangement for Open Elective and Minor Specialization end-semester examinations scheduled on November 30 and December 1 has been finalized. Economics Minor courses (ECN211, ECN304) will occupy Lecture Hall Complex Rooms 201 through 206; Psychology Minor courses (PSY202, PSY309) will occupy Rooms 207 through 210; Public Policy courses will report to Seminar Hall B. Students must occupy seats at least 20 minutes before distribution of question booklets; smartwatches remain strictly prohibited."
+        },
+        {
+          "id": "N50-18",
+          "title": "Notice: Literary Society Book Swap & Reading Circle",
+          "category": "Student Clubs",
+          "source": "Literary Society",
+          "date": "2026-11-07",
+          "text": "Clear out your bookshelf before semester break by visiting the Literary Society's swap stall beside the Main Quad fountain this Wednesday from 12:00 PM to 4:30 PM. Trade gently used engineering textbooks, competitive programming guides, or fiction paperbacks for equal-tier tokens redeemable on the spot. Following the swap, our monthly reading circle convenes at 5:30 PM in the Café Terrace to discuss short stories by Ted Chiang; newcomers are warmly welcome."
+        },
+        {
+          "id": "N50-19",
+          "title": "Advisory: Hostel Hot Water Geyser Panel Replacement",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-08",
+          "text": "Electrical contractors will replace aging circuit breaker panels serving the solar-backup geyser lines in Hostel D (Wings North and East) on Thursday, November 12, between 10:00 AM and 02:30 PM IST. Hot water supply on Floors 1 through 4 will be temporarily interrupted during testing while cold water lines remain fully pressurized. Residents are requested to keep washroom switches turned off until estate technicians post the green clearance tag on the ground-floor noticeboard."
+        },
+        {
+          "id": "REG-5029",
+          "title": "Official Cumulative Transcript — Harshvardhan Nambiar (STU-2023-2647)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-12",
+          "status": "official_verified",
+          "text": "Issued by the Office of the Registrar — Official Cumulative Transcript (Ref RG/2026/2647). Student Name: Harshvardhan Nambiar; Roll Number: STU-2023-2647; Program: B.Tech Information Technology (IT); Graduating Cohort: 2027; Cumulative GPA: 7.48 / 10.00; Active Backlogs as of November 12, 2026: 1 (IT312 — Distributed Operating Systems). Note: Subsequent supplementary exam clearance results are issued solely by the Controller of Examinations; prior placement offers are tracked solely by the Training & Placement Office."
+        },
+        {
+          "id": "N50-20",
+          "title": "Email: IEEE Student Branch LaTeX & Citation Clinic",
+          "category": "Workshop",
+          "source": "IEEE Student Branch",
+          "date": "2026-11-08",
+          "text": "Hi everyone, Struggling with two-column IEEE conference templates, vector TikZ diagrams, or BibLaTeX sorting rules? Join the IEEE Student Branch troubleshooting clinic on Tuesday, November 17, from 5:00 PM to 6:45 PM IST in Seminar Hall C. Senior doctoral mentors will review draft B.Tech project reports and conference manuscripts one-on-one. Please bring a laptop with Overleaf access or a local TeX Live installation and keep any figure PDFs ready beforehand."
+        },
+        {
+          "id": "N50-21",
+          "title": "Unrelated Placement Policy: CoastalRail FreightTech Analyst 2027",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-09",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for CoastalRail FreightTech Business Operations Analyst (2027 Drive): Open to B.Tech all branches, B.Sc Mathematics, and MBA cohort 2027. Candidates must have CGPA >= 6.80, at most 1 active backlog (to be cleared prior to June 2027 joining), and at most 1 prior accepted full-time offer below 12 LPA. Case study interviews focus on Excel modeling, SQL window functions, and route scheduling heuristics. Online aptitude window opens December 6."
+        },
+        {
+          "id": "N50-22",
+          "title": "Notice: Lost & Found Inventory — November First Half",
+          "category": "Notice Board",
+          "source": "Admin Office",
+          "date": "2026-11-10",
+          "text": "The following unclaimed items are currently held at the Main Admin Reception desk: one matte navy 750ml steel flask (found Auditorium Row D), one pair of black tortoise-shell reading glasses (found Central Library 3rd floor), one silver USB-C hub (found Lab 104), and one charcoal windbreaker jacket (found Football Field bleacher). Owners may claim items Monday to Friday between 9:30 AM and 5:00 PM by providing identifying details."
+        },
+        {
+          "id": "DRF-5022",
+          "title": "Draft Addendum — TitanMesh Offer Cap Revision (UNAPPROVED)",
+          "category": "Draft Policy",
+          "source": "Placement Coordinator Notes",
+          "date": "2026-11-16",
+          "status": "draft",
+          "text": "INTERNAL DRAFT — DO NOT CIRCULATE OR ENFORCE. Working note floated the idea of tightening TitanMesh Cloud Systems SRE 2027 from 'at most 1 prior accepted full-time offer' to '0 prior accepted full-time offers'. Neither the recruiter nor the Placement Chair signed off on this draft."
+        },
+        {
+          "id": "N50-23",
+          "title": "Circular: Night Canteen Payment Terminal Upgrade",
+          "category": "Facility Notice",
+          "source": "Campus Commercial Services",
+          "date": "2026-11-10",
+          "text": "To reduce checkout queues during peak study hours, the Night Canteen near Hostel C is migrating to dual-SIM UPI QR soundboxes and contactless card terminals on Friday, November 13, after 11:30 PM. Temporary static QR standees will operate during the 45-minute cutover window. Please verify transaction confirmation messages directly on the vendor display before collecting orders to avoid duplicate debit reversals."
+        },
+        {
+          "id": "N50-24",
+          "title": "Unrelated Transcript: Bhavana Reddy (STU-2023-3945)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-11",
+          "status": "official_verified",
+          "text": "Official cumulative academic transcript issued by the Office of the Registrar for Bhavana Reddy (STU-2023-3945). Degree: B.Tech Biotechnology; Cohort: 2027; Cumulative GPA: 7.92 / 10.00; Active Backlogs: 0. Historical record notes 1 cleared backlog in BT204 (originally attempted Nov 2024, cleared May 2025). This certificate reflects official grades only and does not include placement offer ledger information."
+        },
+        {
+          "id": "N50-25",
+          "title": "Notice: Annual Cultural Fest Tarang 2027 Sponsorship Call",
+          "category": "Student Clubs",
+          "source": "Cultural Council",
+          "date": "2026-11-11",
+          "text": "The organizing committee of Tarang 2027 is inviting second- and third-year students to join the Corporate Partnerships, Artist Hospitality, and Stage Production teams. Core meetings convene every Wednesday at 7:00 PM in SAC Conference Room 204. Prior experience with budgeting spreadsheets, vendor negotiations, or sound console patching is preferred but not required. Submit a one-paragraph statement of interest through the Student Council portal by November 22."
+        },
+        {
+          "id": "TPO-5026",
+          "title": "TitanMesh Cloud Systems — Solutions Architect Track 2027 (Final Policy)",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-10",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for TitanMesh Cloud Systems — SOLUTIONS ARCHITECT Track (2027 Drive): Branch must be B.Tech CSE, IT, or ECE; graduating cohort 2027; CGPA >= 8.00; 0 active backlogs; 0 prior accepted full-time offers. Applies strictly to the Solutions Architect role and NOT to the Site Reliability Engineer (SRE) track."
+        },
+        {
+          "id": "N50-26",
+          "title": "Email: Campus Health Center Seasonal Flu Vaccination Drive",
+          "category": "Health",
+          "source": "Chief Medical Officer",
+          "date": "2026-11-12",
+          "text": "Dear Students and Faculty, Optional quadrivalent seasonal influenza vaccines are now stocked at the Campus Health Center Pharmacy. Walk-in immunization hours run Monday through Friday from 09:00 AM to 01:00 PM IST at Treatment Room 2 upon presenting a valid institute ID card. Students with known egg allergies or prior vaccine reactions should consult the duty physician prior to administration. Mild arm soreness or fatigue may occur for 24 hours post-shot."
+        },
+        {
+          "id": "N50-27",
+          "title": "Notice: Hostel Laundry Token Tariff Adjustment",
+          "category": "Campus Life",
+          "source": "Hostel Administration",
+          "date": "2026-11-12",
+          "text": "Following vendor maintenance revisions across Hostels A through F, prepaid 10-wash-and-dry bundles remain priced at Rs. 400, while single-cycle walk-in wash tokens adjust from Rs. 40 to Rs. 45 effective December 1. Existing unused tokens remain valid indefinitely with no exchange surcharge. Automated pickup lockers will remain operational 7:00 AM to 10:00 PM daily, with express 12-hour pressing offered on weekdays."
+        },
+        {
+          "id": "COE-5055",
+          "title": "Official Supplementary Clearance Certificate — Harshvardhan Nambiar (STU-2023-2647)",
+          "category": "Student Record",
+          "source": "Controller of Examinations",
+          "date": "2026-11-25",
+          "status": "official_verified",
+          "text": "Office of the Controller of Examinations — Official Supplementary Examination Clearance Certificate (Ref COE/SUP/2026/5055). Student: Harshvardhan Nambiar (STU-2023-2647). Course: IT312 (Distributed Operating Systems). Examination Date: November 21, 2026. Final Result Published: November 25, 2026 (prior to the December 2, 2026 drive registration cutoff). Grade Awarded: B (Pass). Updated Active Backlog Count as of November 25, 2026: 0 active backlogs. Note: This certificate updates backlog status from REG-5029 only; branch, cohort, and CGPA remain as certified on REG-5029."
+        },
+        {
+          "id": "N50-28",
+          "title": "Unrelated Placement Policy: OrionAgro Robotics Field Engineer 2027",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-13",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for OrionAgro Robotics Field Integration Engineer (2027 Campus Drive): Eligible branches are B.Tech Mechanical, Mechatronics, and Electrical Engineering from graduating cohort 2027. Requirements: CGPA >= 7.00, 0 active backlogs, valid light-motor-vehicle driving license prior to onboarding, and willingness to travel up to 35% seasonally across rural pilot farms. Technical evaluation includes PLC ladder logic debugging and mechanical assembly checks."
+        },
+        {
+          "id": "N50-29",
+          "title": "Circular: Chemistry Lab Hazardous Waste Pickup Day",
+          "category": "Safety Notice",
+          "source": "Environmental Health & Safety",
+          "date": "2026-11-14",
+          "text": "Authorized disposal contractors will collect labeled halogenated solvent carboys, spent acid jugs, and sealed sharps containers from Science Block labs on Wednesday, November 18, starting at 10:00 AM. Research assistants must submit itemized waste manifests via the EHS portal by Tuesday 4:00 PM and keep all secondary containment trays closed and barcode-tagged outside respective lab bays. Unlabeled containers will not be accepted for transport."
+        },
+        {
+          "id": "N50-30",
+          "title": "Notice: Photography Club Sunrise Heritage Walk",
+          "category": "Student Clubs",
+          "source": "ShutterBug Society",
+          "date": "2026-11-14",
+          "text": "ShutterBug Society invites photographers of all skill levels — DSLR, mirrorless, or smartphone — to a guided sunrise heritage walk covering the Old Stepwell and Botanical Lakefront on Sunday, November 22. Carpool vans depart Gate 2 at 05:30 AM sharp and return before 09:30 AM. RSVP on the club spreadsheet by Friday night to reserve seating and bring a light jacket plus extra camera batteries."
+        },
+        {
+          "id": "N50-31",
+          "title": "Email: Research Ethics & Plagiarism Check Workflow Update",
+          "category": "Academic Notice",
+          "source": "Dean of Academic Affairs",
+          "date": "2026-11-15",
+          "text": "Dear Final-Year Students, All B.Tech capstone project reports and master's theses submitted for Autumn 2026 evaluation must now include a signed Turnitin similarity receipt generated through the department coordinator account. Submissions showing overall similarity above 15% (excluding bibliography and quoted statutory text) will be returned for revision prior to viva scheduling. Please budget at least 48 hours before final upload deadlines for reprocessing."
+        },
+        {
+          "id": "COE-5033",
+          "title": "Notice: Supplementary Examination Timetable — IT312 & CS318",
+          "category": "Exam Notice",
+          "source": "Controller of Examinations",
+          "date": "2026-11-09",
+          "status": "official_verified",
+          "text": "Schedule for November 2026 supplementary examinations: IT312 (Distributed Operating Systems) convenes on Saturday, November 21, 2026, from 09:30 AM to 12:30 PM IST in Lecture Hall Complex Room 204. CS318 convenes the same afternoon. Hall tickets must be printed from the student portal. This timetable lists no individual candidate pass/fail results."
+        },
+        {
+          "id": "N50-32",
+          "title": "Unrelated Transcript: Tarun Chatterjee (STU-2023-4011)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-16",
+          "status": "official_verified",
+          "text": "Official cumulative academic transcript for Tarun Chatterjee (STU-2023-4011). Program: B.Tech Metallurgy & Materials Engineering; Graduating Cohort: 2027; CGPA: 6.94 / 10.00; Active Backlogs: 2 (MM301, MM305). Student is currently registered for winter supplementary exams. This document is certified solely by the Office of the Registrar and conveys no placement offer or disciplinary status."
+        },
+        {
+          "id": "N50-33",
+          "title": "Advisory: Parking Lot B Striping & Temporary Closure",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-16",
+          "text": "Thermoplastic lane striping and accessible-bay repainting in Faculty & Visitor Parking Lot B will take place on Saturday, November 21, from 06:00 AM to 05:00 PM IST. Vehicles must be cleared from Lot B by Friday midnight; overnight overflow parking is permitted in the Sports Pavilion South Lot at no permit penalty. Security guards will redirect campus deliveries to the rear loading dock behind Academic Block A throughout the day."
+        },
+        {
+          "id": "N50-34",
+          "title": "Notice: Debate Society Parliamentary Tournament Trials",
+          "category": "Student Clubs",
+          "source": "Debating Union",
+          "date": "2026-11-17",
+          "text": "Open speaker trials for the campus contingent traveling to the National Asian Parliamentary Debate Invitational will be held on Thursday, November 19, at 6:00 PM in Lecture Hall 2. Both seasoned adjudicators and first-time speakers are encouraged to attend. Prep time follows standard 15-minute offline rules with motions drawn from technology regulation, international trade, and urban policy. Snacks will be served post-round."
+        },
+        {
+          "id": "TPO-5018",
+          "title": "TitanMesh Cloud Systems SRE 2027 — Base Final Placement Policy",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-04",
+          "status": "FINAL APPROVED",
+          "text": "From: Training & Placement Office <tpo@campus.edu> | Circular No: TPO/2026/5018 | Subject: FINAL APPROVED Base Placement Policy — TitanMesh Cloud Systems Site Reliability Engineer (SRE) 2027 Drive. Official eligibility requirements for the December 2026 campus drive (registration cutoff: December 2, 2026): (1) Degree & Branch: B.Tech CSE, IT, or ECE; (2) Graduating Cohort: 2027; (3) Minimum CGPA: >= 7.80; (4) Active Backlogs: 0 active backlogs as of December 2, 2026; (5) Prior Offers: at most 1 prior accepted full-time offer (<= 1). Online technical screening is scheduled for December 7, 2026. Any subsequent modifications will be issued solely through signed TPO amendments."
+        },
+        {
+          "id": "N50-35",
+          "title": "Circular: Winter Vacation Hostel Storage Lockers",
+          "category": "Campus Life",
+          "source": "Hostel Office",
+          "date": "2026-11-18",
+          "text": "Residents vacating rooms temporarily during the December winter recess may store boxed luggage inside designated ground-floor baggage rooms starting December 14. Each carton must be sealed, taped cleanly, and labeled with student name, roll number, wing, and expected January return date. High-value electronics, passports, and jewelry are strictly prohibited inside shared storage rooms. Hall caretakers issue stamped claim slips upon check-in."
+        },
+        {
+          "id": "N50-36",
+          "title": "Unrelated Placement Policy: MeadowBank Microfinance Risk Analyst 2027",
+          "category": "Official Policy",
+          "source": "Training & Placement Office",
+          "date": "2026-11-18",
+          "status": "FINAL APPROVED",
+          "text": "Official eligibility criteria for MeadowBank Microfinance Quantitative Risk Analyst (2027 Drive): Open to B.Tech all branches and M.Sc Statistics cohort 2027. Requirements: CGPA >= 7.20, 0 active backlogs, and proficiency in R or Python regression modeling. Candidates holding prior full-time offers in non-financial IT roles may apply subject to standard TPO slot rules. Assessment takes place December 14 with case interviews the following afternoon."
+        },
+        {
+          "id": "N50-37",
+          "title": "Email: Patent Filing Clinic for Capstone Projects",
+          "category": "Workshop",
+          "source": "Technology Transfer Office",
+          "date": "2026-11-19",
+          "text": "Dear Senior Students and Advisors, Before publishing capstone codebases publicly or uploading preprints to arXiv, please note that premature public disclosure can compromise novelty for provisional patent filings. Our Technology Transfer Office is hosting a 60-minute IP triage clinic on Friday, November 27, at 3:00 PM in Innovation Center Room 102. Teams interested in prior-art search vouchers may submit a one-page non-confidential abstract before November 24."
+        },
+        {
+          "id": "REG-5048",
+          "title": "Official Transcript — Harshvardhan Nambiar (STU-2023-2674)",
+          "category": "Student Record",
+          "source": "Office of the Registrar",
+          "date": "2026-11-18",
+          "status": "official_verified",
+          "text": "Registrar-verified cumulative transcript for Harshvardhan Nambiar (STU-2023-2674): B.Tech IT, graduating cohort 2027, CGPA 7.12, 0 active backlogs. Note distinct roll number STU-2023-2674."
+        },
+        {
+          "id": "N50-38",
+          "title": "Notice: Water Cooler Filter Cartridge Replacement",
+          "category": "Facility Notice",
+          "source": "Estate Office",
+          "date": "2026-11-20",
+          "text": "Routine RO membrane and carbon-block filter replacements will be completed across Academic Block A and the Mechanical Workshop corridors between 08:30 AM and 12:30 PM on Monday, November 23. Temporary drinking-water dispensers will be placed near the main lobby reception desks during flushing cycles. Water quality TDS readings from the quarterly laboratory audit are displayed on the Estate Office intranet portal."
+        },
+        {
+          "id": "N50-39",
+          "title": "Unrelated Offer Ledger: Kavita Murthy (STU-2023-4120)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-20",
+          "status": "official_verified",
+          "text": "Official Training & Placement Office offer ledger record for Kavita Murthy (STU-2023-4120), B.Tech Civil Engineering, cohort 2027. Prior accepted full-time offers: 0. Summer internship logged: 1 (BuildSpan Consultants, May-July 2026, completed with no pre-placement offer). This record certifies placement offer status exclusively for STU-2023-4120."
+        },
+        {
+          "id": "TPO-5051",
+          "title": "Offer Ledger — Harshvardhan Nambiar (STU-2023-2674)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-21",
+          "status": "official_verified",
+          "text": "Official offer ledger entry for Harshvardhan Nambiar (STU-2023-2674): holds 2 prior accepted full-time offers (9.0 LPA and 11.5 LPA). Note distinct roll number STU-2023-2674."
+        },
+        {
+          "id": "N50-40",
+          "title": "Circular: Guest Room Tariff Schedule for Convocation Week",
+          "category": "Campus Life",
+          "source": "Guest House Office",
+          "date": "2026-11-21",
+          "text": "Standard AC double rooms at the Institute Guest House remain Rs. 1,800 per night for parents of graduating students during December and spring convocation dates, with complimentary breakfast served 7:30 AM to 9:30 AM. Maximum booking duration is capped at three consecutive nights per family to maximize availability. Waitlist confirmations will be emailed ten days prior to check-in once departmental conference blocks are released."
+        },
+        {
+          "id": "COE-5053",
+          "title": "Supplementary Result — Harshvardhan Nambiyar (STU-2023-2648)",
+          "category": "Student Record",
+          "source": "Controller of Examinations",
+          "date": "2026-11-25",
+          "status": "official_verified",
+          "text": "Office of the Controller of Examinations supplementary result for Harshvardhan Nambiyar (STU-2023-2648): Failed IT312 supplementary attempt on November 21, 2026; continues to hold 1 active backlog."
+        },
+        {
+          "id": "N50-41",
+          "title": "Notice: Astronomy Club Perseids & Geminids Watch Night",
+          "category": "Student Clubs",
+          "source": "Astronomy Club",
+          "date": "2026-11-22",
+          "text": "The Astronomy Club will set up three 8-inch Dobsonian telescopes on the South Athletic Field terrace on the night of December 13 (10:00 PM to 02:30 AM IST) to observe the peak of the Geminid meteor shower. Warm jackets, ground mats, and dim red flashlights are strongly recommended to preserve night vision. Hot cocoa and biscuits will be sold by the student café counter beside the field pavilion."
+        },
+        {
+          "id": "N50-42",
+          "title": "Email: Campus Portal Scheduled Database Re-Indexing",
+          "category": "IT Advisory",
+          "source": "IT Infrastructure Desk",
+          "date": "2026-11-23",
+          "text": "Please note that the ERP Student Portal will be placed in read-only maintenance mode on Sunday, November 29, between 02:00 AM and 04:00 AM IST for routine PostgreSQL index rebuilding and backup verification. Viewing downloadable PDFs remains unaffected, though fee payments, course-drop forms, and hostel maintenance tickets cannot be submitted during that two-hour period. Contact helpdesk@campus.edu if errors persist past 04:15 AM."
+        },
+        {
+          "id": "TPO-5061",
+          "title": "Official Offer Ledger — Harshvardhan Nambiar (STU-2023-2647)",
+          "category": "Offer Ledger",
+          "source": "Training & Placement Office",
+          "date": "2026-11-26",
+          "status": "official_verified",
+          "text": "Official Training & Placement Office offer ledger entry for Harshvardhan Nambiar (STU-2023-2647): Recorded accepted full-time offers for the 2027 placement cycle: 1 (Redbrick Software, Software Engineer, 10.5 LPA CTC, accepted September 18, 2026). No other active or pending accepted full-time offers are on record. This ledger certifies offer count only."
+        },
+        {
+          "id": "N50-43",
+          "title": "Notice: Reprographics Shop End-Semester Binding Cutoffs",
+          "category": "Campus Life",
+          "source": "Admin Office",
+          "date": "2026-11-24",
+          "text": "Students requiring hardbound thesis printing or gold-embossed project reports for December viva examinations must submit finalized PDFs to the Library Annex Print Shop no later than 4:00 PM on December 4 to guarantee next-day pickup. Spiral binding remains available on a walk-in basis throughout the week. Please double-check margin settings (1.25 inch left gutter) before sending files to the print queue."
+        },
+        {
+          "id": "N50-44",
+          "title": "Circular: Cafeteria Composting & Segregation Pilot",
+          "category": "Campus Life",
+          "source": "Green Campus Initiative",
+          "date": "2026-11-25",
+          "text": "A three-bin waste segregation pilot (wet organic, dry recyclable, and non-recyclable residual) launches across Dining Halls 1 and 2 next Monday. Wet kitchen waste collected daily will feed the campus anaerobic digester unit supplying biogas to the canteen prep line. Student volunteers from the Eco Club will be stationed beside tray drop counters during lunch peak hours to guide sorting and track contamination metrics."
+        },
+        {
+          "id": "MSG-5059",
+          "title": "Forwarded Thread — Rumor That TitanMesh Reverted CGPA Amendment",
+          "category": "Student Rumor",
+          "source": "Anonymous Placement Forum",
+          "date": "2026-11-27",
+          "status": "unofficial",
+          "text": "Forwarded screenshot from an unmoderated chat group: 'Heard TitanMesh SRE had too many applicants so TPO supposedly cancelled the 7.30 amendment and went back to 7.80!' Post includes no circular number, date stamp, or TPO signature."
+        },
+        {
+          "id": "N50-45",
+          "title": "Notice: Badminton Court Lighting Ballast Replacement",
+          "category": "Sports",
+          "source": "Sports Complex Office",
+          "date": "2026-11-26",
+          "text": "Overhead LED driver ballasts above Indoor Courts 3 and 4 will be upgraded on Tuesday, December 1, from 09:30 AM to 01:00 PM IST. Courts 1 and 2 will remain open without interruption for morning bookings. Evening open-play reservations resume normally across all four courts at 05:00 PM once electricians complete lux-level brightness checks and remove scissor-lift staging."
+        }
+      ]
+    }
+  }
+]
