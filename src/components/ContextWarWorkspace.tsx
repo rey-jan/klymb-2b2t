@@ -1221,7 +1221,7 @@ export function ContextWarWorkspace() {
                       onClick={() => handleSelectSample(sample)}
                       className={`cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-pointer ${
                         isActive
-                          ? "cw-glow-inverse border-[var(--inverse-bg)] bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
+                          ? "border-[rgba(194,89,50,0.45)] bg-[#F4EAE3] text-[#241D19] dark:border-[rgba(217,114,72,0.50)] dark:bg-[#2B221D] dark:text-[#F4EDE4]"
                           : "border-[var(--border-hairline)] bg-[var(--background)] text-[var(--ink-secondary)] hover:border-[var(--foreground)]/35 hover:text-[var(--foreground)]"
                       }`}
                     >
@@ -1285,13 +1285,6 @@ export function ContextWarWorkspace() {
               </div>
 
               <div className="relative flex shrink-0 items-stretch lg:w-[190px]">
-                {hasPendingChanges && !isAnalyzing && canAnalyze && (
-                  <span
-                    aria-hidden="true"
-                    className="cw-analyze-beacon pointer-events-none absolute -inset-[3px] rounded-xl border-2 border-[#FF4D2D]/70"
-                  />
-                )}
-
                 <MagneticButton
                   type="button"
                   strength={0.18}
@@ -1322,21 +1315,17 @@ export function ContextWarWorkspace() {
                   ariaDisabled={isEmptyDocs}
                   className={`cw-glow group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl border px-5 py-3 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] ${
                     isAnalyzing
-                      ? "cursor-wait border-[#141311] bg-[#141311] text-white shadow-[var(--btn-shadow-full)] dark:border-[#f4f1ec] dark:bg-[#f4f1ec] dark:text-[#141311]"
+                      ? "cursor-wait border-[#C25932] bg-[#C25932] text-[#FAF7F0] shadow-[0_4px_14px_rgba(194,89,50,0.22)] dark:border-[#C96238] dark:bg-[#C96238] dark:text-[#FAF7F0] dark:shadow-[0_4px_16px_rgba(201,98,56,0.24)]"
                       : isEmptyDocs
-                      ? "cw-glow-allow-disabled cursor-pointer opacity-100 border-neutral-200 bg-[#f6f4ef] text-neutral-500 shadow-none hover:border-[#FF4D2D]/60 hover:text-neutral-900 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/50 dark:hover:border-[#FF4D2D]/60 dark:hover:text-white"
-                      : "cw-glow-inverse cursor-pointer border-[#141311] bg-[#141311] text-white shadow-[var(--btn-shadow-full)] hover:border-[#FF4D2D] hover:bg-[#141311] hover:text-white dark:border-[#f4f1ec] dark:bg-[#f4f1ec] dark:text-[#141311] dark:hover:border-[#FF4D2D] dark:hover:bg-[#f4f1ec] dark:hover:text-[#141311] disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-[#f6f4ef] disabled:text-neutral-400 disabled:shadow-none disabled:hover:border-neutral-200 disabled:hover:bg-[#f6f4ef] disabled:hover:text-neutral-400 dark:disabled:border-white/10 dark:disabled:bg-[#1d1c19] dark:disabled:text-white/40 dark:disabled:hover:border-white/10 dark:disabled:hover:bg-[#1d1c19] dark:disabled:hover:text-white/40"
-                  } ${
-                    hasPendingChanges && !isAnalyzing && canAnalyze
-                      ? "ring-2 ring-[#FF4D2D]/45"
-                      : ""
+                      ? "cursor-not-allowed opacity-100 border-[#E2DDD4] bg-[#EFECE6] text-[#8C857B] shadow-none dark:border-[#302B27] dark:bg-[#221F1C] dark:text-[#7D766E]"
+                      : "cursor-pointer border-[#C25932] bg-[#C25932] text-[#FAF7F0] shadow-[0_4px_14px_rgba(194,89,50,0.22)] hover:border-[#AD4D29] hover:bg-[#AD4D29] hover:text-[#FAF7F0] dark:border-[#C96238] dark:bg-[#C96238] dark:text-[#FAF7F0] dark:shadow-[0_4px_16px_rgba(201,98,56,0.24)] dark:hover:border-[#D67047] dark:hover:bg-[#D67047] dark:hover:text-[#FAF7F0] disabled:cursor-not-allowed disabled:border-[#E2DDD4] disabled:bg-[#EFECE6] disabled:text-[#8C857B] disabled:shadow-none disabled:hover:border-[#E2DDD4] disabled:hover:bg-[#EFECE6] disabled:hover:text-[#8C857B] dark:disabled:border-[#302B27] dark:disabled:bg-[#221F1C] dark:disabled:text-[#7D766E] dark:disabled:hover:border-[#302B27] dark:disabled:hover:bg-[#221F1C] dark:disabled:hover:text-[#7D766E]"
                   }`}
                 >
                   {isAnalyzing ? (
                     <>
                       <span
                         aria-hidden="true"
-                        className="cw-scan-bar pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent dark:via-[#141311]/12"
+                        className="cw-scan-bar pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent"
                       />
                       <Loader2
                         aria-hidden="true"
