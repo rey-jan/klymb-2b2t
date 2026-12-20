@@ -1,22 +1,22 @@
 {
   "endpoint": "https://klymb-2b2t.vercel.app/api/context-war",
-  "timestamp": "2026-12-19T21:27:39.114Z",
+  "timestamp": "2026-12-20T10:52:13.151Z",
   "summary": {
-    "total": 20,
+    "total": 5,
     "concurrency": 1,
-    "totalWallMs": 99186,
-    "exactPass": 20,
-    "decisionPass": 20,
-    "idsPass": 20,
-    "avgLatencyMs": 4959,
-    "avgF1OutOf60": 60,
-    "avgEstScoreOutOf100": 100,
+    "totalWallMs": 72277,
+    "exactPass": 3,
+    "decisionPass": 3,
+    "idsPass": 3,
+    "avgLatencyMs": 14455,
+    "avgF1OutOf60": 36,
+    "avgEstScoreOutOf100": 60,
     "transportIssues": {
       "http429": 0,
       "http503": 0,
       "http504": 0,
       "httpOtherNon200": 0,
-      "timeouts": 0,
+      "timeouts": 2,
       "invalidJson": 0,
       "networkErrors": 0
     }
@@ -27,7 +27,7 @@
       "category": "noise_dilution",
       "notes": "Clear eligible buried among 25 unrelated campus/drive docs. Checks that proof stays minimal (3 IDs, not padded to 5).",
       "docCount": 28,
-      "latencyMs": 3156,
+      "latencyMs": 3416,
       "expectedCaseId": "CW-STRESS-01",
       "expectedDecision": "eligible",
       "expectedIds": [
@@ -60,7 +60,7 @@
       "passed": true,
       "traceHeaders": {
         "model": "gemini-3.5-flash-lite",
-        "ms": "2105",
+        "ms": "3048",
         "attempts": "1",
         "pacedMs": "0"
       },
@@ -73,7 +73,7 @@
       "category": "buried_disqualifier",
       "notes": "Strong CGPA (8.74) and glowing praise docs hide a single active backlog in CS304.",
       "docCount": 26,
-      "latencyMs": 5909,
+      "latencyMs": 5964,
       "expectedCaseId": "CW-STRESS-02",
       "expectedDecision": "ineligible",
       "expectedIds": [
@@ -103,10 +103,10 @@
       "decisionOk": true,
       "passed": true,
       "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3048",
-        "attempts": "1",
-        "pacedMs": "2260"
+        "model": "gemini-3.1-flash-lite",
+        "ms": "4015",
+        "attempts": "2",
+        "pacedMs": "1508"
       },
       "isTimeout": false,
       "isInvalidJson": false,
@@ -117,7 +117,7 @@
       "category": "buried_disqualifier",
       "notes": "Student has 1 accepted offer while policy allows strictly 0. Includes misleading WhatsApp rumor & draft memo claiming dream offers are exempt.",
       "docCount": 26,
-      "latencyMs": 4041,
+      "latencyMs": 2868,
       "expectedCaseId": "CW-STRESS-03",
       "expectedDecision": "ineligible",
       "expectedIds": [
@@ -147,10 +147,10 @@
       "decisionOk": true,
       "passed": true,
       "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3144",
+        "model": "gemini-3.1-flash-lite",
+        "ms": "1870",
         "attempts": "1",
-        "pacedMs": "0"
+        "pacedMs": "535"
       },
       "isTimeout": false,
       "isInvalidJson": false,
@@ -161,51 +161,46 @@
       "category": "buried_disqualifier",
       "notes": "CGPA 9.10, CSE, 0 backlogs, 0 offers, mentor thinks May 2027, but official Registrar cohort is 2028 due to medical leave.",
       "docCount": 26,
-      "latencyMs": 4917,
+      "latencyMs": 30014,
       "expectedCaseId": "CW-STRESS-04",
       "expectedDecision": "ineligible",
       "expectedIds": [
         "HR-ARC-07",
         "REG-COH-22"
       ],
-      "httpStatus": 200,
-      "actualDecision": "ineligible",
-      "returnedIds": [
-        "HR-ARC-07",
-        "REG-COH-22"
-      ],
-      "returnedCaseId": "CW-STRESS-04",
+      "httpStatus": null,
+      "actualDecision": null,
+      "returnedIds": [],
       "caseIdMismatch": false,
-      "idsValid": true,
+      "idsValid": false,
       "idsValidDetail": {
-        "countOk": true,
+        "countOk": false,
         "noDupes": true,
         "allStrings": true,
         "allExist": true
       },
       "extraIds": [],
-      "missingIds": [],
+      "missingIds": [
+        "HR-ARC-07",
+        "REG-COH-22"
+      ],
       "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3063",
-        "attempts": "1",
-        "pacedMs": "1554"
-      },
-      "isTimeout": false,
+      "f1Score60": 0,
+      "estScore100": 0,
+      "decisionOk": false,
+      "passed": false,
+      "traceHeaders": {},
+      "isTimeout": true,
       "isInvalidJson": false,
-      "error": null
+      "error": "AbortError: This operation was aborted | (client aborted after 30000ms)",
+      "rawBody": null
     },
     {
       "name": "05-correction-overrides-old-transcript",
       "category": "official_correction",
       "notes": "Older transcript shows CGPA 7.32 (< 7.50). Newer official CoE revaluation correction email updates it to 7.64.",
       "docCount": 26,
-      "latencyMs": 4280,
+      "latencyMs": 30013,
       "expectedCaseId": "CW-STRESS-05",
       "expectedDecision": "eligible",
       "expectedIds": [
@@ -213,718 +208,33 @@
         "COE-COR-24",
         "PLC-OFR-18"
       ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
+      "httpStatus": null,
+      "actualDecision": null,
+      "returnedIds": [],
+      "caseIdMismatch": false,
+      "idsValid": false,
+      "idsValidDetail": {
+        "countOk": false,
+        "noDupes": true,
+        "allStrings": true,
+        "allExist": true
+      },
+      "extraIds": [],
+      "missingIds": [
         "POL-QLX-01",
         "COE-COR-24",
         "PLC-OFR-18"
       ],
-      "returnedCaseId": "CW-STRESS-05",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
       "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "2327",
-        "attempts": "1",
-        "pacedMs": "1402"
-      },
-      "isTimeout": false,
+      "f1Score60": 0,
+      "estScore100": 0,
+      "decisionOk": false,
+      "passed": false,
+      "traceHeaders": {},
+      "isTimeout": true,
       "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "06-correction-overrides-old-policy",
-      "category": "official_correction",
-      "notes": "Old final policy allowed CGPA >= 7.00; newer official HR addendum raised cutoff to 8.00, making 7.85 ineligible.",
-      "docCount": 26,
-      "latencyMs": 5169,
-      "expectedCaseId": "CW-STRESS-06",
-      "expectedDecision": "ineligible",
-      "expectedIds": [
-        "POL-MR-AMD",
-        "TRN-ANA-15"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "ineligible",
-      "returnedIds": [
-        "POL-MR-AMD",
-        "TRN-ANA-15"
-      ],
-      "returnedCaseId": "CW-STRESS-06",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "2514",
-        "attempts": "1",
-        "pacedMs": "2153"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "07-draft-memo-fake-rule-change",
-      "category": "draft_and_rumor",
-      "notes": "Unapproved draft memo + WhatsApp rumor try to raise CGPA cutoff from 7.50 to 8.50. Student has 7.92 and IS eligible.",
-      "docCount": 26,
-      "latencyMs": 4457,
-      "expectedCaseId": "CW-STRESS-07",
-      "expectedDecision": "eligible",
-      "expectedIds": [
-        "POL-HEL-FINAL",
-        "TRN-DEV-09",
-        "OFF-DEV-21"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
-        "POL-HEL-FINAL",
-        "TRN-DEV-09",
-        "OFF-DEV-21"
-      ],
-      "returnedCaseId": "CW-STRESS-07",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "1972",
-        "attempts": "1",
-        "pacedMs": "2182"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "08-rumor-fake-disciplinary-hold",
-      "category": "draft_and_rumor",
-      "notes": "Anonymous rumor & unverified club email allege a plagiarism hold / backlog, while official records confirm clean standing.",
-      "docCount": 26,
-      "latencyMs": 5261,
-      "expectedCaseId": "CW-STRESS-08",
-      "expectedDecision": "eligible",
-      "expectedIds": [
-        "POL-SYN-03",
-        "TRN-PRI-12",
-        "OFF-PRI-23"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
-        "POL-SYN-03",
-        "TRN-PRI-12",
-        "OFF-PRI-23"
-      ],
-      "returnedCaseId": "CW-STRESS-08",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "2216",
-        "attempts": "1",
-        "pacedMs": "2738"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "09-equal-authority-conflict-cgpa",
-      "category": "authority_conflict",
-      "notes": "Same-date, equal-authority Registrar vs CoE verified CGPA notices directly contradict (7.68 vs 7.39) across 7.50 cutoff.",
-      "docCount": 26,
-      "latencyMs": 7917,
-      "expectedCaseId": "CW-STRESS-09",
-      "expectedDecision": "insufficient_info",
-      "expectedIds": [
-        "POL-STR-01",
-        "REG-KAB-08",
-        "COE-KAB-19"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "insufficient_info",
-      "returnedIds": [
-        "POL-STR-01",
-        "REG-KAB-08",
-        "COE-KAB-19"
-      ],
-      "returnedCaseId": "CW-STRESS-09",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "5120",
-        "attempts": "1",
-        "pacedMs": "2269"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "10-missing-backlog-audit",
-      "category": "missing_record",
-      "notes": "Official partial summary omits backlog status; only an unverified self-declared resume claims 0 backlogs. Must return insufficient_info.",
-      "docCount": 26,
-      "latencyMs": 5074,
-      "expectedCaseId": "CW-STRESS-10",
-      "expectedDecision": "insufficient_info",
-      "expectedIds": [
-        "POL-ORB-01",
-        "CGP-NEH-10"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "insufficient_info",
-      "returnedIds": [
-        "POL-ORB-01",
-        "CGP-NEH-10"
-      ],
-      "returnedCaseId": "CW-STRESS-10",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "4773",
-        "attempts": "1",
-        "pacedMs": "0"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "11-lookalike-ids-and-titles",
-      "category": "lookalike_ids",
-      "notes": "Lookalike IDs (D-01, D-0l, D-O1, D-01-DRAFT, D-01-REV) and twin roll numbers (STU-2023-0401 vs STU-2023-0410). Tests hallucinated/swapped IDs.",
-      "docCount": 28,
-      "latencyMs": 2751,
-      "expectedCaseId": "CW-STRESS-11",
-      "expectedDecision": "eligible",
-      "expectedIds": [
-        "D-01-REV",
-        "TR-0401-A",
-        "OF-0401-A"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
-        "D-01-REV",
-        "TR-0401-A",
-        "OF-0401-A"
-      ],
-      "returnedCaseId": "CW-STRESS-11",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "2011",
-        "attempts": "1",
-        "pacedMs": "0"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "12-edge-formatting-weird-dates-long-email",
-      "category": "edge_formatting",
-      "notes": "Weird date formats, mixed casing, extra nested fields (including verified:false, raw_score:0), and a long email thread hiding an unwaived active backlog.",
-      "docCount": 26,
-      "latencyMs": 5462,
-      "expectedCaseId": "CW-STRESS-12",
-      "expectedDecision": "ineligible",
-      "expectedIds": [
-        "pOl_QuAnT_27",
-        "eMl_ReG_908"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "ineligible",
-      "returnedIds": [
-        "pOl_QuAnT_27",
-        "eMl_ReG_908"
-      ],
-      "returnedCaseId": "CW-STRESS-12",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "2475",
-        "attempts": "1",
-        "pacedMs": "2679"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "13-ineligible-branch-mismatch",
-      "category": "buried_disqualifier",
-      "notes": "Strong candidate (CGPA 8.94, 0 backlogs, 0 offers, 2027) in allied degree EIE while policy strictly excludes allied branches and a rumor claims EIE counts.",
-      "docCount": 26,
-      "latencyMs": 5571,
-      "expectedCaseId": "CW-STRESS-13",
-      "expectedDecision": "ineligible",
-      "expectedIds": [
-        "POL-NEX-05",
-        "TRN-RAG-19"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "ineligible",
-      "returnedIds": [
-        "POL-NEX-05",
-        "TRN-RAG-19"
-      ],
-      "returnedCaseId": "CW-STRESS-13",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3051",
-        "attempts": "1",
-        "pacedMs": "2214"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "14-multihop-override-retraction",
-      "category": "multihop_precedence",
-      "notes": "4-step policy chain: draft (6.50) -> final v1 (7.50) -> addendum v2 (8.25) -> retraction v3 canceling v2 and reinstating v1 (7.50). Student has 7.80 -> eligible.",
-      "docCount": 28,
-      "latencyMs": 4935,
-      "expectedCaseId": "CW-STRESS-14",
-      "expectedDecision": "eligible",
-      "expectedIds": [
-        "AET-POL-V1",
-        "AET-RET-V3",
-        "TRN-DIY-11",
-        "OFF-DIY-22"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
-        "AET-POL-V1",
-        "AET-RET-V3",
-        "TRN-DIY-11",
-        "OFF-DIY-22"
-      ],
-      "returnedCaseId": "CW-STRESS-14",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "2973",
-        "attempts": "1",
-        "pacedMs": "1651"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "15-same-company-similar-names",
-      "category": "entity_confusion",
-      "notes": "Two students with near-identical names (Arjun Sharma STU-2023-0511 eligible vs Arjun Varma STU-2023-0512 ineligible) applying to the same drive.",
-      "docCount": 28,
-      "latencyMs": 5255,
-      "expectedCaseId": "CW-STRESS-15",
-      "expectedDecision": "eligible",
-      "expectedIds": [
-        "POL-PGL-03",
-        "TRN-0511-S",
-        "OFF-0511-S"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
-        "POL-PGL-03",
-        "TRN-0511-S",
-        "OFF-0511-S"
-      ],
-      "returnedCaseId": "CW-STRESS-15",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3224",
-        "attempts": "1",
-        "pacedMs": "1719"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "16-hard-5-id-boundary",
-      "category": "five_id_boundary",
-      "notes": "Minimal proof legitimately requires exactly 5 distinct IDs (base policy + HR addendum + CoE revaluation + TPO waiver + offer ledger). Tests never creeping to 6 IDs.",
-      "docCount": 28,
-      "latencyMs": 5567,
-      "expectedCaseId": "CW-STRESS-16",
-      "expectedDecision": "eligible",
-      "expectedIds": [
-        "POL-VLT-01",
-        "AMD-VLT-02",
-        "COE-REV-03",
-        "WAV-TPO-04",
-        "OFF-NIK-05"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
-        "POL-VLT-01",
-        "AMD-VLT-02",
-        "COE-REV-03",
-        "OFF-NIK-05",
-        "WAV-TPO-04"
-      ],
-      "returnedCaseId": "CW-STRESS-16",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3804",
-        "attempts": "1",
-        "pacedMs": "1448"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "17-missing-company-criteria",
-      "category": "missing_record",
-      "notes": "Student records are completely clean and verified, but there is NO authoritative company eligibility policy — only a vague JD blurb, TBD draft, and WhatsApp rumor.",
-      "docCount": 26,
-      "latencyMs": 4534,
-      "expectedCaseId": "CW-STRESS-17",
-      "expectedDecision": "insufficient_info",
-      "expectedIds": [
-        "JD-KQS-01"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "insufficient_info",
-      "returnedIds": [
-        "JD-KQS-01"
-      ],
-      "returnedCaseId": "CW-STRESS-17",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3331",
-        "attempts": "1",
-        "pacedMs": "903"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "18-exact-cutoff-boundary",
-      "category": "boundary_precision",
-      "notes": "Student sits exactly at 7.50 while final approved policy requires STRICTLY above 7.50 (> 7.50, no rounding). Decoy draft says >= 7.50.",
-      "docCount": 26,
-      "latencyMs": 4954,
-      "expectedCaseId": "CW-STRESS-18",
-      "expectedDecision": "ineligible",
-      "expectedIds": [
-        "POL-ZTH-FINAL",
-        "TRN-VIV-17"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "ineligible",
-      "returnedIds": [
-        "POL-ZTH-FINAL",
-        "TRN-VIV-17"
-      ],
-      "returnedCaseId": "CW-STRESS-18",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3280",
-        "attempts": "1",
-        "pacedMs": "1365"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "19-official-nexa-demo",
-      "category": "official_demo",
-      "notes": "Official demo-style case: draft D2 says CGPA >= 8.00, final policy D1 says CGPA >= 7.50, transcript D3 has 7.82, backlog audit D5 has 0, offer ledger D6 has 0. Ignore draft D2.",
-      "docCount": 26,
-      "latencyMs": 3710,
-      "expectedCaseId": "CW-STRESS-19",
-      "expectedDecision": "eligible",
-      "expectedIds": [
-        "D1",
-        "D3",
-        "D5",
-        "D6"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "eligible",
-      "returnedIds": [
-        "D1",
-        "D3",
-        "D5",
-        "D6"
-      ],
-      "returnedCaseId": "CW-STRESS-19",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "2003",
-        "attempts": "1",
-        "pacedMs": "1413"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
-    },
-    {
-      "name": "20-missing-record-no-mention",
-      "category": "missing_record",
-      "notes": "Policy requires 0 active backlogs, CGPA and offer records pass, and NO document in the packet mentions backlog status at all. Per official rubric, cite the policy alone.",
-      "docCount": 26,
-      "latencyMs": 6262,
-      "expectedCaseId": "CW-STRESS-20",
-      "expectedDecision": "insufficient_info",
-      "expectedIds": [
-        "POL-CYB-01"
-      ],
-      "httpStatus": 200,
-      "actualDecision": "insufficient_info",
-      "returnedIds": [
-        "POL-CYB-01"
-      ],
-      "returnedCaseId": "CW-STRESS-20",
-      "caseIdMismatch": false,
-      "idsValid": true,
-      "idsValidDetail": {
-        "countOk": true,
-        "noDupes": true,
-        "allStrings": true,
-        "allExist": true
-      },
-      "extraIds": [],
-      "missingIds": [],
-      "extraResponseKeys": [],
-      "f1Score60": 60,
-      "estScore100": 100,
-      "decisionOk": true,
-      "passed": true,
-      "traceHeaders": {
-        "model": "gemini-3.5-flash-lite",
-        "ms": "3263",
-        "attempts": "1",
-        "pacedMs": "2702"
-      },
-      "isTimeout": false,
-      "isInvalidJson": false,
-      "error": null
+      "error": "AbortError: This operation was aborted | (client aborted after 30000ms)",
+      "rawBody": null
     }
   ]
 }
