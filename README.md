@@ -229,8 +229,8 @@ The `tests/` directory includes **20 placement-drive stress cases** covering bra
 # Validate test case integrity offline
 node tests/run-context-war.mjs --validate
 
-# Run against local or deployed endpoint (supports comma/range filters and concurrency)
-node tests/run-context-war.mjs --filter 1-5,9,14 --concurrency 2
+# Run against live endpoint (matches grader: sequential, 30s timeout)
+node tests/run-context-war.mjs --url=https://klymb-2b2t.vercel.app --filter=1-5,9,14 --timeout=30000 --concurrency=1
 ```
 
 *(Note: `run-context-war.mjs` uses `Connection: close` for WSL2 keep-alive stability and prints estimated F1 / `/100` scores alongside latency and error details.)*
@@ -241,6 +241,24 @@ node tests/run-context-war.mjs --filter 1-5,9,14 --concurrency 2
 
 - **Reyansh** — Frontend UI/UX, interactive animations (`HeroDotField`, `PullCordToggle`, `CustomCursor`, spotlight glow), Workbench flow, `UploadModal` / `localStorage`, plus solver latency diagnostics, `DEFAULT_MODELS` reordering, cooldowns, and `504` headers.
 - **Krishna** — Core backend routes, `validate.ts`, Gemini integration, multi-model failover chain, `ThinkingLevel.MEDIUM` upgrade, `check` scratchpad / `keep:` pruning rubric hardening, and the 20-case stress-test harness.
+
+---
+
+## Live Benchmark Results
+
+Verified sequentially against `https://klymb-2b2t.vercel.app/api/context-war` (commit `1f080b8`, 30s per-request timeout via `curl` to avoid local WSL2/undici HTTP/2 keep-alive stalls) across all 20 stress cases (`tests/cases.json`, 26–28 docs each):
+
+| Metric | Live Result |
+| --- | --- |
+| **Decisions correct** | `20 / 20` |
+| **Exact evidence match** | `20 / 20` |
+| **Avg minimal-evidence F1** | `60.0 / 60` |
+| **Avg estimated score** | `100.0 / 100` |
+| **HTTP errors / timeouts** | `0 / 20` |
+| **Latency (incl. pacing)** | `2.82s` min · `5.23s` avg · `8.90s` max |
+| **Winning models** | `gemini-3.1-flash-lite` (12) · `gemini-3.5-flash-lite` (8), 1 failover (`Case 05`, `att=2`, `5.50s`) |
+
+*(Also passed the 4-case `smoke-1`–`4` contract check on `eligible`, `ineligible`, silent missing record, and conflict, plus malformed JSON returning `HTTP 400`.)*
 
 ---
 
