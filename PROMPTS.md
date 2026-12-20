@@ -461,3 +461,13 @@ EOF
   - **Phase 2 (Senior Auditor Tie-Breaker):** On Phase 1 disagreement with `>= 4,500ms` remaining, calls `AUDITOR_MODELS` (`gemini-3.8-flash` LOW 8s → `gemini-3.5-flash-lite` MEDIUM 9s → `gemini-3.1-flash-lite` MEDIUM 9s) with `AUDITOR_SYSTEM_INSTRUCTION` (`CORE_RUBRIC` + independent raw-doc verification and no-merge rule for separate valid minimal proofs) and `AUDITOR_RESPONSE_SCHEMA` (`check <= 80` words), falling back safely to Candidate A (`mode: "consensus_budget_primary"` / `"auditor_fallback_primary"`).
   - **Observability:** Added `mode?: string` to `ContextWarDiagnostics`, structured `[context-war] consensus` trace logging, `x-cw-mode` response header, and `mode` in `[context-war] response` log without altering pacing, `TOTAL_CALL_BUDGET_MS`, or the JSON body contract.
 - **Verification:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` all passed cleanly (exit code 0); `git diff --stat` confirmed only `src/lib/solver.ts`, `src/app/api/context-war/route.ts`, and `PROMPTS.md` changed.
+
+### 2026-12-20 13:09 UTC — Add Navbar with logo and swap browser tab icon
+- **What I asked:** Make a navbar/header component with `<img src="/logo.png" alt="Logo" className="h-8 w-auto" />`, copy `public/logo.png` to `src/app/icon.png`, and delete `src/app/favicon.ico` without touching `src/lib/`, `src/app/api/`, or `package.json`.
+- **Files changed:** `src/components/Navbar.tsx` (new), `src/components/ContextWarWorkspace.tsx`, `src/app/icon.png` (new), `src/app/favicon.ico` (deleted), `PROMPTS.md`
+- **What I tested / next fix:** 
+
+### 2026-12-20 13:13 UTC — Remove logo from Navbar
+- **What I asked:** Remove the `<img src="/logo.png" alt="Logo" className="h-8 w-auto" />` and its wrapping link from the navbar while keeping the `How it works` and `Workbench` links and alignment intact.
+- **Files changed:** `src/components/Navbar.tsx`, `PROMPTS.md`
+- **What I tested / next fix:** 
