@@ -15,6 +15,7 @@ interface MagneticButtonProps {
   role?: string;
   ariaSelected?: boolean;
   ariaPressed?: boolean;
+  ariaDisabled?: boolean;
   ariaLabel?: string;
   ariaDescribedBy?: string;
 }
@@ -32,6 +33,7 @@ export function MagneticButton({
   role,
   ariaSelected,
   ariaPressed,
+  ariaDisabled,
   ariaLabel,
   ariaDescribedBy,
 }: MagneticButtonProps) {
@@ -106,6 +108,7 @@ export function MagneticButton({
       role={role}
       aria-selected={ariaSelected}
       aria-pressed={ariaPressed}
+      aria-disabled={ariaDisabled || undefined}
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
       onClick={onClick}

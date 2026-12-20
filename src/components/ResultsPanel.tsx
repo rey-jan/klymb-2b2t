@@ -14,7 +14,6 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
-  Upload,
 } from "lucide-react";
 import { getDocChipLabel } from "./docGrouping";
 import { MagneticButton } from "./MagneticButton";
@@ -42,7 +41,6 @@ interface ResultsPanelProps {
   hoveredDocId: string | null;
   onHoverDoc: (id: string | null) => void;
   onSelectDoc?: (id: string) => void;
-  onOpenUploadModal?: () => void;
   inputSnapshot?: ResultsInputSnapshot;
 }
 
@@ -236,7 +234,6 @@ export function ResultsPanel({
   hoveredDocId,
   onHoverDoc,
   onSelectDoc,
-  onOpenUploadModal,
   inputSnapshot,
 }: ResultsPanelProps) {
   const [copied, setCopied] = useState(false);
@@ -400,20 +397,8 @@ export function ResultsPanel({
           </div>
 
           <div
-            role="button"
-            tabIndex={0}
-            aria-label="Open Add docs modal to upload files"
             aria-live="polite"
-            data-cursor="UPLOAD"
-            onClick={() => onOpenUploadModal?.()}
-            onKeyDown={(e) => {
-              if (e.target !== e.currentTarget) return;
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onOpenUploadModal?.();
-              }
-            }}
-            className="cw-glow relative flex min-h-[220px] flex-1 cursor-pointer flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--background)]/55 p-6 transition-colors duration-200 hover:border-[#FF4D2D]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/50"
+            className="cw-glow relative flex min-h-[220px] flex-1 flex-col justify-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--background)]/55 px-6 py-8 sm:px-8"
           >
             <div className="flex items-start gap-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--foreground)]">
@@ -421,27 +406,12 @@ export function ResultsPanel({
               </div>
               <div>
                 <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--foreground)]">
-                  Drop docs to start
+                  No verdict yet
                 </h3>
                 <p className="mt-1 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
-                  Add a student file and a company rule, or pick a sample case.
+                  Add docs on the left, then click Check Answer.
                 </p>
               </div>
-            </div>
-
-            <div className="pl-[54px] pt-1">
-              <button
-                type="button"
-                data-cursor="UPLOAD"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenUploadModal?.();
-                }}
-                className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--foreground)] transition-colors hover:border-[#FF4D2D]/60 cursor-pointer"
-              >
-                <Upload aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Upload docs</span>
-              </button>
             </div>
           </div>
         </section>
@@ -453,8 +423,8 @@ export function ResultsPanel({
         aria-live="polite"
         className={`cw-glow relative flex min-h-[210px] flex-col justify-center gap-4 overflow-hidden rounded-2xl border border-dashed bg-[var(--background)]/55 p-6 transition-colors duration-200 ${
           inputSnapshot?.hasPendingChanges
-            ? "border-[#FF4D2D]/50"
-            : "border-[var(--border-strong)]"
+            ? "border-[#EA580C]/55 hover:border-[#EA580C]/75"
+            : "border-[var(--border-strong)] hover:border-[#EA580C]/60"
         }`}
       >
         <div className="flex items-start gap-3.5">

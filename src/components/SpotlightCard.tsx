@@ -11,6 +11,10 @@ interface SpotlightCardProps {
   onKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
   onMouseEnter?: (e: React.MouseEvent<HTMLElement>) => void;
   onMouseLeave?: (e: React.MouseEvent<HTMLElement>) => void;
+  onDragEnter?: (e: React.DragEvent<HTMLElement>) => void;
+  onDragOver?: (e: React.DragEvent<HTMLElement>) => void;
+  onDragLeave?: (e: React.DragEvent<HTMLElement>) => void;
+  onDrop?: (e: React.DragEvent<HTMLElement>) => void;
   role?: string;
   tabIndex?: number;
   ariaExpanded?: boolean;
@@ -28,6 +32,10 @@ export function SpotlightCard({
   onKeyDown,
   onMouseEnter,
   onMouseLeave,
+  onDragEnter,
+  onDragOver,
+  onDragLeave,
+  onDrop,
   role,
   tabIndex,
   ariaExpanded,
@@ -61,6 +69,10 @@ export function SpotlightCard({
         onMouseMove={handleMouseMove}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
+        onDragEnter={onDragEnter}
+        onDragOver={onDragOver}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
         onClick={onClick}
         onKeyDown={onKeyDown}
         role={role}
@@ -85,6 +97,10 @@ export function SpotlightCard({
       onMouseMove={handleMouseMove}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onDragEnter={onDragEnter}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
       onClick={onClick}
       onKeyDown={onKeyDown}
       role={role}

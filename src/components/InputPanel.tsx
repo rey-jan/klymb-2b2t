@@ -5,11 +5,9 @@ import {
   AlertCircle,
   BookOpen,
   ChevronDown,
-  FileCode2,
   FileMinus2,
   GraduationCap,
   Inbox,
-  LayoutGrid,
   Sparkles,
   Tag,
   Upload,
@@ -38,14 +36,13 @@ export interface RecentlyHighlightedDocs {
 }
 
 interface InputPanelProps {
-  jsonText: string;
-  onJsonTextChange: (val: string) => void;
   jsonError: string | null;
   documents: DocumentRecord[];
   manualGroupTags: Record<string, DocGroupTag>;
   onChangeDocGroup: (docId: string, tag: DocGroupTag) => void;
   onRemoveDoc: (docId: string) => void;
   onOpenUploadModal: () => void;
+  onDropFiles?: (files: File[]) => void;
   onSmartFillQuestion: (suggested: string, force?: boolean) => void;
   removedDocs?: DocumentRecord[];
   activeTwistDocIds?: Set<string>;
@@ -60,8 +57,6 @@ interface InputPanelProps {
   onHoverDoc: (id: string | null) => void;
   questionMatchedIds?: Set<string>;
 }
-
-type PoolViewMode = "cards" | "json";
 
 function DocChip({
   record,
@@ -158,14 +153,13 @@ function DocChip({
 }
 
 export function InputPanel({
-  jsonText,
-  onJsonTextChange,
   jsonError,
   documents,
   manualGroupTags,
   onChangeDocGroup,
   onRemoveDoc,
   onOpenUploadModal,
+  onDropFiles,
   onSmartFillQuestion,
   removedDocs = [],
   activeTwistDocIds,
@@ -180,12 +174,69 @@ export function InputPanel({
   onHoverDoc,
   questionMatchedIds,
 }: InputPanelProps) {
-  const [poolView, setPoolView] = useState<PoolViewMode>("cards");
   const [otherOpen, setOtherOpen] = useState(false);
   const [lastStudentId, setLastStudentId] = useState<string | null>(null);
   const [lastCompanyId, setLastCompanyId] = useState<string | null>(null);
+  const [isAddMoreDragOver, setIsAddMoreDragOver] = useState(false);
   const fillClickRef = useRef(0);
   const trayRef = useRef<HTMLDivElement | null>(null);
+  const addMoreDragDepthRef = useRef(0);
+
+  useEffect(() => {
+    const clearDrag = () => {
+      addMoreDragDepthRef.current = 0;
+      setIsAddMoreDragOver(false);
+    };
+    window.addEventListener("dragend", clearDrag);
+    window.addEventListener("drop", clearDrag);
+    window.addEventListener("blur", clearDrag);
+    return () => {
+      window.removeEventListener("dragend", clearDrag);
+      window.removeEventListener("drop", clearDrag);
+      window.removeEventListener("blur", clearDrag);
+    };
+  }, []);
+
+  const hasDraggedFiles = (e: React.DragEvent<HTMLElement>) =>
+    Array.from(e.dataTransfer.types ?? []).includes("Files");
+
+  const handleAddMoreDragEnter = (e: React.DragEvent<HTMLElement>) => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    addMoreDragDepthRef.current += 1;
+    setIsAddMoreDragOver(true);
+  };
+
+  const handleAddMoreDragOver = (e: React.DragEvent<HTMLElement>) => {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    if (!isAddMoreDragOver) setIsAddMoreDragOver(true);
+  };
+
+  const handleAddMoreDragLeave = (e: React.DragEvent<HTMLElement>) => {
+    if (!hasDraggedFiles(e)) return;
+    addMoreDragDepthRef.current = Math.max(0, addMoreDragDepthRef.current - 1);
+    if (
+      addMoreDragDepthRef.current === 0 ||
+      !e.currentTarget.contains(e.relatedTarget as Node | null)
+    ) {
+      addMoreDragDepthRef.current = 0;
+      setIsAddMoreDragOver(false);
+    }
+  };
+
+  const handleAddMoreDrop = (e: React.DragEvent<HTMLElement>) => {
+    addMoreDragDepthRef.current = 0;
+    setIsAddMoreDragOver(false);
+    if (!e.dataTransfer.files?.length) return;
+    e.preventDefault();
+    const dropped = Array.from(e.dataTransfer.files);
+    if (onDropFiles) {
+      onDropFiles(dropped);
+    } else {
+      onOpenUploadModal();
+    }
+  };
 
   const hasQuestionMatches = Boolean(
     questionMatchedIds && questionMatchedIds.size > 0
@@ -350,53 +401,25 @@ export function InputPanel({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {poolView === "cards" && (
-            <button
-              type="button"
-              disabled={!canSuggestQuestion}
-              onClick={handleFillQuestionShortcut}
-              title={
-                canSuggestQuestion
-                  ? "Fill a natural question from your Student & Company docs (click again to cycle)"
-                  : "Add at least one student and one company/rule doc to auto-fill"
-              }
-              className="cw-glow cw-glow-sm inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--background)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[#FF4D2D]/50 hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-[var(--border-hairline)] disabled:hover:text-[var(--ink-secondary)] cursor-pointer"
-            >
-              <Sparkles
-                aria-hidden="true"
-                className={`h-3 w-3 ${
-                  canSuggestQuestion ? "text-[#FF4D2D]" : "text-[var(--ink-muted)]"
-                }`}
-              />
-              <span>Fill question</span>
-            </button>
-          )}
-
+        <div className="flex items-center">
           <button
             type="button"
-            aria-pressed={poolView === "json"}
-            onClick={() =>
-              setPoolView((prev) => (prev === "cards" ? "json" : "cards"))
-            }
+            disabled={!canSuggestQuestion}
+            onClick={handleFillQuestionShortcut}
             title={
-              poolView === "cards"
-                ? "Inspect or edit raw JSON"
-                : "Back to Workspace Tray"
+              canSuggestQuestion
+                ? "Fill a natural question from your Student & Company docs (click again to cycle)"
+                : "Add at least one student and one company/rule doc to auto-fill"
             }
-            className="cw-glow cw-glow-sm inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:bg-[var(--background)] hover:text-[var(--foreground)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] cursor-pointer"
+            className="cw-glow cw-glow-sm inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--background)] px-2.5 py-1.5 text-[11px] font-medium leading-none text-[var(--ink-secondary)] transition-colors hover:border-[#FF4D2D]/50 hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-[var(--border-hairline)] disabled:hover:text-[var(--ink-secondary)] cursor-pointer"
           >
-            {poolView === "cards" ? (
-              <>
-                <FileCode2 aria-hidden="true" className="h-3 w-3" />
-                <span>View JSON</span>
-              </>
-            ) : (
-              <>
-                <LayoutGrid aria-hidden="true" className="h-3 w-3" />
-                <span>Tray</span>
-              </>
-            )}
+            <Sparkles
+              aria-hidden="true"
+              className={`h-3 w-3 ${
+                canSuggestQuestion ? "text-[#FF4D2D]" : "text-[var(--ink-muted)]"
+              }`}
+            />
+            <span>Fill question</span>
           </button>
         </div>
       </div>
@@ -416,29 +439,21 @@ export function InputPanel({
         </p>
       )}
 
-      {poolView === "cards" ? (
-        <div
-          data-hover-zone="pool"
-          className="flex flex-1 flex-col gap-2.5"
-        >
-          {jsonError ? (
-            <div className="flex flex-col items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-200">
-              <div className="flex items-center gap-2 font-semibold">
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                <span>Could not read records JSON</span>
-              </div>
-              <p className="font-mono text-[11px] text-rose-700 dark:text-rose-300">
-                {jsonError}
-              </p>
-              <button
-                type="button"
-                onClick={() => setPoolView("json")}
-                className="mt-1 rounded-full border border-rose-300 bg-white px-3 py-1 text-[11px] font-medium text-rose-800 transition hover:bg-rose-100 cursor-pointer dark:border-rose-500/40 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/60"
-              >
-                Open JSON to fix
-              </button>
+      <div
+        data-hover-zone="pool"
+        className="flex flex-1 flex-col gap-2.5"
+      >
+        {jsonError ? (
+          <div className="flex flex-col items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-200">
+            <div className="flex items-center gap-2 font-semibold">
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span>Could not read records JSON</span>
             </div>
-          ) : documents.length === 0 && removedDocs.length === 0 ? (
+            <p className="font-mono text-[11px] text-rose-700 dark:text-rose-300">
+              {jsonError}
+            </p>
+          </div>
+        ) : documents.length === 0 && removedDocs.length === 0 ? (
             <SpotlightCard
               as="div"
               role="button"
@@ -453,42 +468,20 @@ export function InputPanel({
                   onOpenUploadModal();
                 }
               }}
-              className="flex min-h-[220px] flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--surface-subtle)] px-5 py-9 text-center transition-colors duration-200 hover:border-[#FF4D2D]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/50"
+              className="flex min-h-[220px] flex-1 cursor-pointer flex-col justify-center overflow-hidden rounded-2xl border border-dashed border-[var(--border-dashed)] bg-[var(--surface-subtle)] px-6 py-8 text-left transition-colors duration-200 hover:border-[#EA580C]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/50 sm:px-8"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-muted)]">
-                <Inbox className="h-5 w-5" />
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-[13px] font-medium text-[var(--foreground)]">
-                  No docs yet
-                </p>
-                <p className="text-[12px] text-[var(--ink-muted)]">
-                  Upload student &amp; company files, or load a sample case above.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <button
-                  type="button"
-                  data-cursor="UPLOAD"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpenUploadModal();
-                  }}
-                  className="cw-glow cw-glow-sm inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] px-3.5 py-1.5 text-[12px] font-semibold text-[var(--foreground)] transition-colors hover:border-[#FF4D2D]/60 cursor-pointer"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>Upload docs</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPoolView("json");
-                  }}
-                  className="text-[12px] font-medium text-[var(--ink-muted)] underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--foreground)] cursor-pointer"
-                >
-                  Paste JSON
-                </button>
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-muted)]">
+                  <Inbox aria-hidden="true" className="h-4.5 w-4.5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--foreground)]">
+                    Click to add docs
+                  </h3>
+                  <p className="mt-1 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+                    No docs yet — drop files or paste text
+                  </p>
+                </div>
               </div>
             </SpotlightCard>
           ) : (
@@ -798,39 +791,48 @@ export function InputPanel({
                   )}
                 </SpotlightCard>
               )}
+
+              {/* Compact Add more docs box (populated state only; default cursor + hover glow) */}
+              {documents.length > 0 && (
+                <SpotlightCard
+                  as="div"
+                  role="button"
+                  tabIndex={0}
+                  ariaLabel="Add more docs"
+                  onClick={onOpenUploadModal}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onOpenUploadModal();
+                    }
+                  }}
+                  onDragEnter={handleAddMoreDragEnter}
+                  onDragOver={handleAddMoreDragOver}
+                  onDragLeave={handleAddMoreDragLeave}
+                  onDrop={handleAddMoreDrop}
+                  className={`flex min-h-[168px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed px-6 py-8 text-center transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/50 ${
+                    isAddMoreDragOver
+                      ? "border-[#FF4D2D] bg-[var(--accent-soft)]"
+                      : "border-[var(--border-dashed)] bg-[var(--surface-subtle)] hover:border-[#EA580C]/60"
+                  }`}
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--ink-muted)]">
+                    <Upload aria-hidden="true" className="h-4 w-4" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[13px] font-medium text-[var(--foreground)]">
+                      Add more docs
+                    </p>
+                    <p className="text-[12px] text-[var(--ink-muted)]">
+                      Click or drop .txt, .md, .json, or .csv to append
+                    </p>
+                  </div>
+                </SpotlightCard>
+              )}
             </div>
           )}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="json-documents" className="sr-only">
-            Documents JSON
-          </label>
-          <textarea
-            id="json-documents"
-            data-smooth-scroll
-            rows={14}
-            spellCheck={false}
-            value={jsonText}
-            onChange={(e) => onJsonTextChange(e.target.value)}
-            placeholder='[ { "id": "DOC-01", "title": "Academic Transcript", "cgpa": 8.5 } ]'
-            className={`cw-scroll w-full resize-y overscroll-contain rounded-xl border bg-[var(--surface-subtle)] px-3.5 py-3 font-mono text-xs leading-relaxed text-[var(--foreground)] placeholder:text-[var(--ink-subtle)] transition-colors focus:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40 ${
-              jsonError
-                ? "border-rose-400 focus:border-rose-600 dark:border-rose-500/70 dark:focus:border-rose-400"
-                : "border-[var(--border-hairline)] focus:border-[var(--foreground)]"
-            }`}
-          />
-          {jsonError && (
-            <p className="flex items-start gap-1.5 text-xs text-rose-700 dark:text-rose-400">
-              <AlertCircle
-                aria-hidden="true"
-                className="mt-0.5 h-3.5 w-3.5 shrink-0"
-              />
-              <span>{jsonError}</span>
-            </p>
-          )}
-        </div>
-      )}
+      </div>
     </section>
   );
 }
