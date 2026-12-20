@@ -475,3 +475,8 @@ EOF
 - **Prompt / intent:** Freeze all code under `src/` and update `README.md` with the 2-phase Parallel Dual-Model Consensus + Senior Auditor architecture, official FAQ #3 amendment alignment, `--filter=...` CLI fix, and final 55-case live verification table.
 - **Files changed:** `README.md`, `PROMPTS.md` (`src/` untouched and frozen).
 - **Result & verification:** Live check against `https://klymb-2b2t.vercel.app/api/context-war` (`028846c`) passed **55/55 decisions, 54/55 exact, 99.78/100 avg score, 0 errors/timeouts, 4/4 API contract fuzz checks** (FAQ `5/5` 100.00, `01–20` `20/20` 100.00, `21–40` `20/20` / `19/20` exact 99.40, unseen `41–50` `10/10` 100.00 with live failover during transient primary cooldown).
+
+### 2026-12-20 13:39 UTC — Add equal-authority policy conflict rule for Case 35
+- **What I asked:** Add the equal-authority same-day conflicting final policies rule to `src/lib/solver.ts` (without changing model order, timeouts, schema, post-validator, UI, or `package.json`) to fix the single remaining failure on `35-conflicting-same-day-final-policies-between-cutoffs`.
+- **Files changed:** `src/lib/solver.ts`, `PROMPTS.md`
+- **What I tested / next fix:** 
