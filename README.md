@@ -1,21 +1,32 @@
 # Context War
 
-Campus placement eligibility checker built by **Team 2B2T** for the Klymb AI Hackathon.
+Campus placement eligibility checker built by **Team 2B2T** (Reyansh & Krishna) for the **Klymb AI Hackathon**.
 
-Given a question and a packet of campus records (policies, transcripts, corrections, drafts, and noise), it determines whether a student qualifies for a drive and cites the smallest set of 1–5 documents that prove the answer.
+Drop a question and a packet of campus records—policies, transcripts, late corrections, outdated drafts, and noise—and Context War decides whether a student qualifies for a drive while citing the smallest set of **1–5 documents** that prove the answer.
 
-**Live:** https://klymb-2b2t.vercel.app
+**Live:** https://klymb-2b2t.vercel.app  
+**AI Prompt & Iteration Log:** [`PROMPTS.md`](./PROMPTS.md) (77 documented iterations)
 
-## How it decides
+---
 
-- **Precedence:** Final policies override drafts. Official corrections override earlier records.
-- **Disqualifiers:** A single proven disqualifier is enough to mark a student `ineligible`.
-- **Uncertainty:** Missing facts or conflicting records of equal authority return `insufficient_info`.
-- **Minimal proof:** Returns 1–5 distinct document IDs that strictly prove the decision—unrelated citations hurt the F1 score.
+## How It Decides
 
-## API
+Context War wraps Gemini structured reasoning (`temperature: 0`) inside deterministic rubric and validation guardrails:
 
-### Grader endpoint — `POST /api/context-war`
+- **Authority & precedence:** Final policies override drafts. Official corrections override earlier records.
+- **Partial amendments vs. full replacements:** When an amendment updates only part of a policy, unmodified clauses in the base policy stay active for `eligible` verdicts; for `ineligible`, only the single breached policy doc is cited.
+- **Conflict before disqualifier:** Contradictory records of equal authority return `insufficient_info` rather than guessing.
+- **Retractions & gap notices:** Retracted addenda are ignored along the override chain, and missing required criteria return `insufficient_info` rather than assuming `eligible`.
+- **Single disqualifier:** One proven disqualifier is enough to mark a student `ineligible`.
+- **Minimal proof:** Returns **1–5 distinct input document IDs** that strictly prove the verdict—irrelevant citations hurt minimal-evidence F1.
+
+---
+
+## API Reference
+
+Both routes run on Next.js App Router and export `maxDuration = 60`.
+
+### 1. Grader Endpoint — `POST /api/context-war`
 
 Accepts a case ID, question, and list of documents:
 
@@ -32,7 +43,7 @@ Accepts a case ID, question, and list of documents:
 }
 ```
 
-Returns strictly `{ decision, evidence }`:
+Example response:
 
 ```json
 {
@@ -41,39 +52,174 @@ Returns strictly `{ decision, evidence }`:
 }
 ```
 
-- `decision` is always one of `"eligible"`, `"ineligible"`, or `"insufficient_info"`.
-- `evidence` is deduplicated, filtered against the input document IDs, and capped at 1–5 entries.
+**Contract & safeguards (`src/lib/validate.ts`, `src/lib/solver.ts`):**
+- `decision` is strictly one of `"eligible"`, `"ineligible"`, or `"insufficient_info"`.
+- `evidence` is post-validated (`postValidateGrader`): exact-case ID match against input docs, deduplicated, and bounded to **1–5 IDs** with safe fallback.
+- The internal `check` reasoning field is stripped before returning the response.
+- Timeouts return **HTTP 504** JSON with compact `x-cw-*` diagnostic headers (kept out of the JSON body).
 
-### Workbench endpoint — `POST /api/context-war/analyze`
+Quick smoke test:
 
-Used by the frontend UI. Returns the same decision and evidence along with a short explanation, superseded IDs, and per-document classifications (with a local mock fallback in the UI if the backend is unreachable).
+```bash
+curl -sS -X POST [https://klymb-2b2t.vercel.app/api/context-war](https://klymb-2b2t.vercel.app/api/context-war) \
+  -H "Content-Type: application/json" \
+  -d '{
+    "case_id": "demo-1",
+    "question": "Is Asha eligible for Nexa?",
+    "documents": [
+      { "id": "D1", "text": "Final policy: Nexa requires CGPA >= 7.0 and zero active backlogs." },
+      { "id": "D2", "text": "Draft policy: Nexa requires CGPA >= 7.5." },
+      { "id": "D3", "text": "Official transcript: Asha has a 7.2 CGPA." },
+      { "id": "D5", "text": "Backlog audit: Asha has no active backlogs." }
+    ]
+  }'
+```
 
-## Backend notes
+### 2. Workbench Endpoint — `POST /api/context-war/analyze`
 
-The solver (`src/lib/solver.ts`) uses `@google/genai` with a multi-model failover chain so transient `503`, `429`, or timeout spikes roll directly to the next available model:
+Powers the frontend UI. Returns the decision and minimal evidence alongside a short explanation, `superseded_ids`, `doc_classifications`, and optional `model_used` metadata (with a local mock fallback badge in the UI if the backend is unreachable).
 
-1. `gemini-helium`
-2. `gemini-4-hydrogen`
-3. `gemini-3.8-flash`
-4. `gemini-3.6-flash`
-5. `gemini-3.5-flash-lite`
-6. `gemini-3.1-flash-lite`
+---
 
-You can override this order with a comma-separated `GEMINI_MODELS` environment variable. Documents are compacted before prompting, temperature is pinned to `0`, and both API routes export `maxDuration = 60`.
+## Solver Architecture & Reliability
 
-## UI features
+Implemented in `src/lib/solver.ts` using `@google/genai`:
 
-- Visual document cards with a `Cards | Raw JSON` toggle and sample cases (`Eligible`, `Ineligible`, `Insufficient Info`).
-- Two-way hover linking between cited/filtered proof cards and the Context Pool (with auto-scroll when a linked card is out of view).
-- Strict `Grader JSON` tab alongside the visual breakdown.
-- Momentum scrolling, custom cursor, magnetic buttons, and a pull-cord light/dark mode toggle.
+- **Prioritized multi-model failover chain** (override via comma-separated `GEMINI_MODELS`):
+  1. `gemini-3.5-flash-lite`
+  2. `gemini-3.1-flash-lite`
+  3. `gemini-3.6-flash`
+  4. `gemini-3.8-flash`
+  5. `gemini-helium`
+  *(Dropped `gemini-4-hydrogen` after repeated empty responses during stress testing.)*
+- **Deterministic structured reasoning:**
+  - `temperature: 0` with `ThinkingLevel.MEDIUM` (`includeThoughts` omitted) and `4096` `maxOutputTokens` on both grader and analyze paths to prevent thought-token truncation.
+  - `extractResponseText` safely filters thought parts out of model output.
+  - Leading schema-ordered `check` scratchpad (`<= 55` words) pairs requirements to doc IDs or `MISSING`, ends with `keep:[exact IDs only]` pruning, and includes **5 rubric few-shot examples** (including partial amendments and explicit gap-notice cases).
+- **Latency budgets & failover safety:**
+  - Compacted document inputs (`compactValue`), reused SDK client, and `retryOptions: { attempts: 1 }` (no hidden SDK retries).
+  - `10s` per-model timeout (`REQUEST_TIMEOUT_MS`), `25s` overall budget (`3s` min remaining; `<= 26s` worst-case clearing a `30s` caller timeout), and `5s` request pacing.
+  - Caches `noThinkingModels` and model cooldowns—including `retryDelay` parsing for `429` daily-quota errors (capped at `6h`)—with a full-cooldown bypass safety net.
+  - Only fatal API-key errors abort the fallback chain immediately.
 
-## Local setup
+---
+
+## Frontend & Workbench Features
+
+- **Minimal interactive hero:** Full-bleed grid-aligned magnetic dot field (`HeroDotField`) using lightweight individual DOM dots that pull toward the cursor, catch fast swipes along the swept path, snap back quickly with a short trail, and drop to 0% idle CPU.
+- **How It Works walkthrough:** Three plain-English steps (*Drop it in one pile*, *Catch what counts*, *Return exact proof*) with flat, non-interactive UI snapshots mirroring the real workspace.
+- **Multi-file upload & workspace tray:**
+  - Clean empty default with aligned `Click to add docs` / read-only `No verdict yet` cards.
+  - Multi-file append modal (`.txt`, `.md`, `.json`, `.csv`) with role selector and paste tab, plus a dashed `Add more docs` dropzone beneath populated groups.
+  - Client-side auto-grouping into **Students**, **Companies & Rules**, and collapsible **Other** chips with ID deduplication and plain-English status tags (`Confirmed rule`, `Newer update`, `Verified record`, `Outdated draft`, `Unrelated`).
+- **Smart question workflow:**
+  - De-spoilered sample cases (`Case 1 · Aarav`, `Case 2 · Priya`, `Case 3 · Rohan`) with `Reset` and stackable `Add a twist:` toggles (`Late fix`, `Conflicting doc`, `Missing doc`, `Extra noise`).
+  - `Fill question` cycles `(student, company)` pairs using extracted names.
+  - Live client-side chip highlighting (`matchDocsInQuestion`) as you type while still sending the full `documents` packet to the API.
+  - Multi-entity detection shows inline notices with one-click `Check X only` quick-switch pills and a `Joint check` banner (still strictly 1 API call per check).
+- **Resilient feedback & persistence:**
+  - Clamped Step 1–3 analysis loader with elapsed-seconds counter and a `35s` client-side `AbortController` timeout + retry state.
+  - Verdict banner with `Cited Proof` / `Ignored` chips and a tucked `API JSON` link.
+  - Hydration-safe `localStorage` persistence (`klymb-context-war-workspace:v1`) with shape validation and `src/app/error.tsx` boundary.
+- **Visual craft & accessibility:** Editorial light (`#F6F5F1` / `#EA580C`) and warm espresso dark themes, spring-damped magnetic pull-cord toggle, compact centered circular morph custom cursor, hover-only border-first card spotlight glow, momentum scrolling, and reduced-motion/touch guards.
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── api/context-war/
+│   │   ├── route.ts               # Grader POST endpoint (maxDuration = 60)
+│   │   └── analyze/route.ts       # Workbench POST endpoint (maxDuration = 60)
+│   ├── error.tsx                  # App error boundary
+│   ├── globals.css                # Theme tokens, grid, spotlight & motion rules
+│   ├── layout.tsx
+│   └── page.tsx
+├── components/
+│   ├── ContextWarWorkspace.tsx    # Main workbench orchestration & API/timeout state
+│   ├── HeroSection.tsx            # Hero layout + single CTA
+│   ├── HeroDotField.tsx           # Full-bleed magnetic DOM dot field
+│   ├── HowItWorksSection.tsx      # 3-step plain-English walkthrough
+│   ├── InputPanel.tsx             # Empty dropzone, Workspace Tray & Add more docs
+│   ├── ResultsPanel.tsx           # Verdict, clamped Step 1–3 loader & API JSON
+│   ├── VerdictBanner.tsx
+│   ├── RecordCard.tsx
+│   ├── UploadModal.tsx            # Multi-file append + paste modal
+│   ├── docGrouping.ts             # Client-side grouping, name extraction & matching
+│   ├── twists.ts                  # Sample-case twist modifiers
+│   ├── workspaceStorage.ts        # Versioned localStorage persistence
+│   ├── PullCordToggle.tsx         # Spring-damped dark/light pull-cord toggle
+│   ├── CustomCursor.tsx           # Compact circular morph cursor
+│   ├── CursorGlowTracker.tsx      # Delegated hover-only card spotlight tracker
+│   ├── SmoothScroll.tsx           # Shared rAF momentum scrolling
+│   ├── MagneticButton.tsx
+│   ├── SpotlightCard.tsx
+│   └── ScrollProgressBar.tsx
+└── lib/
+    ├── solver.ts                  # Failover chain, rubric, check/keep pruning & post-validation
+    ├── validate.ts                # Request payload validation
+    └── types.ts
+tests/
+├── build-cases.mjs                # Generates the 20 placement-drive stress cases
+├── cases.json                     # 20 validated cases (~26–28 docs each)
+└── run-context-war.mjs            # Runner with --validate, --filter, --concurrency, --burst
+PROMPTS.md                         # Chronological AI usage & iterative steering log
+```
+
+---
+
+## Local Setup
+
+Install dependencies (Next.js 16, React, TypeScript, Tailwind CSS):
 
 ```bash
 npm install
 ```
 
-Add a `.env.local` file at the project root:
+Create `.env.local` at the project root:
 
 ```env
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# Optional: override the default model failover order (comma-separated)
+# GEMINI_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.8-flash,gemini-helium
+```
+
+Run the dev server:
+
+```bash
+npm run dev
+```
+
+Verify types, lint, and production build:
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+---
+
+## Running the Stress-Test Harness
+
+The `tests/` directory includes **20 placement-drive stress cases** covering branch mismatches, multi-hop overrides, retractions, similar student names, 5-ID citation boundaries, missing criteria, and exact cutoff checks.
+
+```bash
+# Validate test case integrity offline
+node tests/run-context-war.mjs --validate
+
+# Run against local or deployed endpoint (supports comma/range filters and concurrency)
+node tests/run-context-war.mjs --filter 1-5,9,14 --concurrency 2
+```
+
+*(Note: `run-context-war.mjs` uses `Connection: close` for WSL2 keep-alive stability and prints estimated F1 / `/100` scores alongside latency and error details.)*
+
+---
+
+## Team Split
+
+- **Reyansh** — Frontend UI/UX, interactive animations (`HeroDotField`, `PullCordToggle`, `CustomCursor`, spotlight glow), Workbench flow, `UploadModal` / `localStorage`, plus solver latency diagnostics, `DEFAULT_MODELS` reordering, cooldowns, and `504` headers.
+- **Krishna** — Core backend routes, `validate.ts`, Gemini integration, multi-model failover chain, `ThinkingLevel.MEDIUM` upgrade, `check` scratchpad / `keep:` pruning rubric hardening, and the 20-case stress-test harness.
