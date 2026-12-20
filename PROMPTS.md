@@ -471,3 +471,7 @@ EOF
 - **What I asked:** Remove the `<img src="/logo.png" alt="Logo" className="h-8 w-auto" />` and its wrapping link from the navbar while keeping the `How it works` and `Workbench` links and alignment intact.
 - **Files changed:** `src/components/Navbar.tsx`, `PROMPTS.md`
 - **What I tested / next fix:** 
+### 2026-12-20 13:20 UTC — Final 55/55 live validation on `028846c` & code freeze
+- **Prompt / intent:** Freeze all code under `src/` and update `README.md` with the 2-phase Parallel Dual-Model Consensus + Senior Auditor architecture, official FAQ #3 amendment alignment, `--filter=...` CLI fix, and final 55-case live verification table.
+- **Files changed:** `README.md`, `PROMPTS.md` (`src/` untouched and frozen).
+- **Result & verification:** Live check against `https://klymb-2b2t.vercel.app/api/context-war` (`028846c`) passed **55/55 decisions, 54/55 exact, 99.78/100 avg score, 0 errors/timeouts, 4/4 API contract fuzz checks** (FAQ `5/5` 100.00, `01–20` `20/20` 100.00, `21–40` `20/20` / `19/20` exact 99.40, unseen `41–50` `10/10` 100.00 with live failover during transient primary cooldown).
