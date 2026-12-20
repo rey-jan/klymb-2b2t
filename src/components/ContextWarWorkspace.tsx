@@ -1486,7 +1486,9 @@ export function ContextWarWorkspace() {
                   onViewModeChange={setViewMode}
                   hoveredDocId={hoveredDocId}
                   onHoverDoc={handleHoverFromResults}
-                  onSelectDoc={(id) => setFocusedDocId(id)}
+                  onSelectDoc={(id) =>
+                    setFocusedDocId((prev) => (prev === id ? null : id))
+                  }
                   inputSnapshot={{
                     docCount: documents.length,
                     activeTwistLabels,
