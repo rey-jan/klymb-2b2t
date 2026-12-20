@@ -372,6 +372,12 @@ Chronological record of how **Reyansh** and **Krishna** used AI coding tools (pa
 - **Files changed:** `src/components/HeroDotField.tsx`, `PROMPTS.md`
 - **Result & verification:** Cut wake hold (`85ms` → `25ms`), raised attack (`52`), and sped up release (`18` position/scale, `22` orange fade). Fast swipes stay crisp, trail clears cleanly, and idle CPU stays at 0%.
 
+### 2026-12-20 12:03 UTC — Revert Case 35 conflict-policy prompt patch back to `1f080b8`
+- **Why tested:** On the blind 20-case 30-doc holdout (`21–40`), `1f080b8` hit `20/20` decisions, `0` errors, and `18/20` raw exact matches (`97.9/100` raw avg; `19/20` adjusted after fixing Case 38's narrow single-disqualifier test). Case 35 missed `TRN-SGR-35` (`88.0/100`).
+- **What broke:** Adding the conflicting-final-policies rule + few-shot fixed Case 35 (`100.0/100`) but caused Case 22 (`disqualifier beats conflict`) to wobble on `gemini-3.5-flash-lite` — Run 1 returned `insufficient_info` (`24.0/100`, `10,013ms`), and Run 2 hit `HTTP 504 DEADLINE_EXCEEDED` at `9,972ms` before `gemini-3.1-flash-lite` failover recovered it (`3,884ms`, `100.0/100`).
+- **Decision & verification:** Net trade (`+12` vs `-76` + latency risk) was worse, so reverted `src/lib/solver.ts` cleanly to `1f080b8` while keeping Case 38's multi-set test fix in `tests/`. `npx tsc --noEmit`, `npm run lint`, and `npm run build` all passed cleanly.
+EOF
+
 ---
 
 ## 4. Krishna — Backend Solver, Failover & Stress-Test Harness (10 entries)
@@ -435,3 +441,8 @@ Chronological record of how **Reyansh** and **Krishna** used AI coding tools (pa
 - **Prompt / intent:** Fix the two findings on commit `1f080b8`: (1) Case 35 dropped `TRN-SGR-35` when two same-day final policies conflicted around the student's CGPA; (2) Case 38's test expectation only allowed one of three valid single-disqualifier pairs.
 - **Files changed:** `src/lib/solver.ts`, `tests/run-context-war.mjs`, `tests/cases-21-40.mjs`, `tests/cases.json`, `PROMPTS.md`
 - **Result & verification:** Tightened the `insufficient_info` conflict rule in `CORE_RUBRIC` and `keep:` guidance in `GRADER_SYSTEM_INSTRUCTION` / `GRADER_RESPONSE_SCHEMA.properties.check.description` to distinguish conflicting student records from conflicting final policies (student fails both -> `ineligible`, passes all under both -> `eligible`, falls between -> `insufficient_info` citing both policies + the single disputed-criterion student record, dropping unrelated passing docs and unanswered clarification emails), keeping silent-missing and gap-notice rules untouched and appending one neutral few-shot (`PA`/`PB`/`S1`/`O1`/`E1`). Added minimal optional `expected.accepted_evidence` support in `tests/run-context-war.mjs` and populated all 3 valid pairs on Case 38. `node tests/run-context-war.mjs --validate`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` all passed.
+
+### 2026-12-20 12:12 UTC — Align partial-amendment vs. full-replacement citation rule with Official FAQ #3
+- **Prompt / intent:** Official FAQ #3 confirmed that for a partial amendment/addendum (where unamended base clauses stay in effect), both the base policy and the amendment must be cited whenever an amended clause affects the decision — including for `ineligible` verdicts — while a full superseding replacement (such as Case 06 `POL-MR-AMD`) must still cite only the replacement policy.
+- **Files changed:** `src/lib/solver.ts`, `tests/cases-21-40.mjs`, `tests/cases.json`, `PROMPTS.md`
+- **Result & verification:** Updated `CORE_RUBRIC`, `GRADER_SYSTEM_INSTRUCTION`, and `GRADER_RESPONSE_SCHEMA.properties.check.description` to distinguish full superseding replacements (replacement only) from partial amendments/addenda affecting the decision (both base policy and amendment across `eligible`, `ineligible`, and `insufficient_info`), appended one neutral few-shot (`P1`/`A1`/`S1`/`B1` -> `ineligible`, `["P1","A1","S1"]`), and updated Case 25 (`25-partial-amendment-ineligible-amended-clause`) expected evidence from `["AMD-SLX-25","TRN-ZOY-25"]` to `["POL-SLX-25","AMD-SLX-25","TRN-ZOY-25"]` (and its note), leaving Case 06, Cases 1–20, existing few-shots, models, cooldowns, pacing, thinking/temp/tokens, routes, UI, and `package.json` untouched. `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `node tests/run-context-war.mjs --validate` all passed.
