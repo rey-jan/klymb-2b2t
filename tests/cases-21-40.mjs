@@ -313,10 +313,10 @@ export function buildCases21To40({ makeCampusNoise, insertAt }) {
       name: "25-partial-amendment-ineligible-amended-clause",
       category: "partial_amendment",
       notes:
-        "Partial amendment raises ONLY the CGPA cutoff from 7.00 to 8.00. Student has 7.65 (passes base policy, fails amended clause). Amendment alone already states the breached rule -> cite amendment + transcript only.",
+        "Partial amendment raises ONLY the CGPA cutoff from 7.00 to 8.00 while leaving all other POL-SLX-25 clauses in force. Student has 7.65 (passes base policy, fails amended clause). Per FAQ #3, cite base policy + partial amendment + transcript.",
       expected: {
         decision: "ineligible",
-        evidence: ["AMD-SLX-25", "TRN-ZOY-25"],
+        evidence: ["POL-SLX-25", "AMD-SLX-25", "TRN-ZOY-25"],
       },
       payload: {
         case_id: "CW-STRESS-25",
