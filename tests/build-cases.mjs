@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { buildCases21To40 } from "./cases-21-40.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -1720,9 +1721,17 @@ const cases = [
   },
 ];
 
+cases.push(...buildCases21To40({ makeCampusNoise, insertAt }));
+
 // Self-validate before writing
-for (const tc of cases) {
+for (let idx = 0; idx < cases.length; idx++) {
+  const tc = cases[idx];
   const { documents } = tc.payload;
+  if (idx >= 20 && documents.length !== 30) {
+    throw new Error(
+      `Case ${tc.name} has ${documents.length} documents (expected exactly 30).`
+    );
+  }
   if (documents.length < 25 || documents.length > 30) {
     throw new Error(
       `Case ${tc.name} has ${documents.length} documents (expected 25-30).`
