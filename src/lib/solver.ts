@@ -51,6 +51,8 @@ const AUDITOR_MODELS: readonly AuditorModelSpec[] = [
 ];
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const FALLBACK_MEDIUM_MAX_TIMEOUT_MS = 9_500;
+const FALLBACK_LOW_MAX_TIMEOUT_MS = 7_000;
 const TOTAL_DEADLINE_MS = 25_000;
 const MIN_ATTEMPT_REMAINING_MS = 3_000;
 const MIN_API_DEADLINE_MS = 10_000;
@@ -63,7 +65,7 @@ const AUDITOR_MIN_REMAINING_MS = 4_500;
 const MAX_CANDIDATE_CHECK_CHARS = 400;
 const MODEL_NOT_FOUND_COOLDOWN_MS = 60 * 60_000;
 const MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS = 6 * 60 * 60_000;
-const MODEL_TRANSIENT_COOLDOWN_MS = 60_000;
+const MODEL_TRANSIENT_COOLDOWN_MS = 20_000;
 const GRADER_MAX_OUTPUT_TOKENS = 4096;
 const ANALYZE_MAX_OUTPUT_TOKENS = 4096;
 const MAX_EVIDENCE_IDS = 5;
@@ -234,10 +236,21 @@ const ANALYSIS_RESPONSE_SCHEMA: Schema = {
   ],
 };
 
+interface ModelCooldownEntry {
+  until: number;
+  hard: boolean;
+}
+
+interface FallbackAttemptSpec {
+  model: string;
+  thinkingLevel: ThinkingLevel;
+  maxTimeoutMs: number;
+}
+
 let cachedClient: GoogleGenAI | null = null;
 let cachedApiKey: string | null = null;
 const noThinkingModels = new Set<string>();
-const modelCooldownUntil = new Map<string, number>();
+const modelCooldownUntil = new Map<string, ModelCooldownEntry>();
 
 export interface ContextWarDiagnostics {
   model?: string;
@@ -248,6 +261,7 @@ export interface ContextWarDiagnostics {
 
 interface AttemptTrace {
   model: string;
+  thinkingLevel?: ThinkingLevel;
   ms: number;
   status: string;
   reason?: string;
@@ -425,14 +439,17 @@ function isFatalApiKeyError(error: unknown): boolean {
 }
 
 export function isSolverTimeoutError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-  if (error.name === "AbortError" || error.name === "TimeoutError") {
+  if (getErrorStatus(error) === 504) {
     return true;
   }
-  return /\b(timed?\s*out|timeout|deadline exceeded|aborted)\b/i.test(
-    error.message
+  if (
+    error instanceof Error &&
+    (error.name === "AbortError" || error.name === "TimeoutError")
+  ) {
+    return true;
+  }
+  return /\b(timed?\s*out|timeout|deadline\s+(exceeded|expired)|aborted)\b/i.test(
+    getErrorMessageText(error)
   );
 }
 
@@ -492,9 +509,17 @@ function extractRetryDelayMs(message: string): number | undefined {
   return Math.ceil(seconds * 1_000);
 }
 
+function isHardCooled(model: string, now: number): boolean {
+  const entry = modelCooldownUntil.get(model);
+  return entry !== undefined && entry.hard && entry.until > now;
+}
+
 function recordModelFailure(model: string, error: unknown, now: number): string | undefined {
   if (isModelNotFoundError(error)) {
-    modelCooldownUntil.set(model, now + MODEL_NOT_FOUND_COOLDOWN_MS);
+    modelCooldownUntil.set(model, {
+      until: now + MODEL_NOT_FOUND_COOLDOWN_MS,
+      hard: true,
+    });
     return "cooldown_404_60m";
   }
   const status = getErrorStatus(error);
@@ -517,7 +542,10 @@ function recordModelFailure(model: string, error: unknown, now: number): string 
               Math.max(MODEL_TRANSIENT_COOLDOWN_MS, retryDelayMs)
             )
           : MODEL_DAILY_QUOTA_COOLDOWN_MAX_MS;
-      modelCooldownUntil.set(model, now + cooldownMs);
+      modelCooldownUntil.set(model, {
+        until: now + cooldownMs,
+        hard: true,
+      });
       return `cooldown_429_per_day_${Math.round(cooldownMs / 1000)}s`;
     }
 
@@ -525,15 +553,21 @@ function recordModelFailure(model: string, error: unknown, now: number): string 
       retryDelayMs !== undefined
         ? Math.min(120_000, Math.max(15_000, retryDelayMs))
         : MODEL_TRANSIENT_COOLDOWN_MS;
-    modelCooldownUntil.set(model, now + perMinuteCooldownMs);
+    modelCooldownUntil.set(model, {
+      until: now + perMinuteCooldownMs,
+      hard: false,
+    });
     return `cooldown_429_per_min_${Math.round(perMinuteCooldownMs / 1000)}s`;
   }
   if (
     isSolverTimeoutError(error) ||
     (status !== undefined && status >= 500 && status <= 599)
   ) {
-    modelCooldownUntil.set(model, now + MODEL_TRANSIENT_COOLDOWN_MS);
-    return "cooldown_transient_60s";
+    modelCooldownUntil.set(model, {
+      until: now + MODEL_TRANSIENT_COOLDOWN_MS,
+      hard: false,
+    });
+    return `cooldown_transient_${Math.round(MODEL_TRANSIENT_COOLDOWN_MS / 1000)}s`;
   }
   return undefined;
 }
@@ -767,23 +801,80 @@ async function generateJsonWithFallback(params: {
       : TOTAL_DEADLINE_MS;
   const deadline = startedAt + effectiveBudgetMs;
   const readyModels = allModels.filter(
-    (model) => (modelCooldownUntil.get(model) ?? 0) <= startedAt
+    (model) => (modelCooldownUntil.get(model)?.until ?? 0) <= startedAt
   );
-  const cooldownBypassed = readyModels.length === 0;
-  const candidateModels = cooldownBypassed ? allModels : readyModels;
+  const readySet = new Set(readyModels);
+  const nonHardModels = allModels.filter(
+    (model) => !isHardCooled(model, startedAt)
+  );
+  const cooldownBypassed = nonHardModels.length === 0;
+  const sortByCooldownUntil = (a: string, b: string) =>
+    (modelCooldownUntil.get(a)?.until ?? 0) -
+    (modelCooldownUntil.get(b)?.until ?? 0);
+
+  let attemptQueue: FallbackAttemptSpec[];
+  if (cooldownBypassed) {
+    attemptQueue = allModels.map((model) => ({
+      model,
+      thinkingLevel: ThinkingLevel.MEDIUM,
+      maxTimeoutMs: FALLBACK_MEDIUM_MAX_TIMEOUT_MS,
+    }));
+  } else {
+    const nonHardSet = new Set(nonHardModels);
+    const fastSet = new Set<string>(CONSENSUS_MODELS);
+    const eligibleFast = CONSENSUS_MODELS.filter((model) =>
+      nonHardSet.has(model)
+    );
+    const readyFast = eligibleFast.filter((model) => readySet.has(model));
+    const softFast = eligibleFast
+      .filter((model) => !readySet.has(model))
+      .sort(sortByCooldownUntil);
+    const orderedFast = [...readyFast, ...softFast];
+
+    const eligibleOther = nonHardModels.filter((model) => !fastSet.has(model));
+    const readyOther = eligibleOther.filter((model) => readySet.has(model));
+    const softOther = eligibleOther
+      .filter((model) => !readySet.has(model))
+      .sort(sortByCooldownUntil);
+    const orderedOther = [...readyOther, ...softOther];
+
+    attemptQueue = [
+      ...orderedFast.map((model) => ({
+        model,
+        thinkingLevel: ThinkingLevel.MEDIUM,
+        maxTimeoutMs: FALLBACK_MEDIUM_MAX_TIMEOUT_MS,
+      })),
+      ...orderedFast.map((model) => ({
+        model,
+        thinkingLevel: ThinkingLevel.LOW,
+        maxTimeoutMs: FALLBACK_LOW_MAX_TIMEOUT_MS,
+      })),
+      ...orderedOther.map((model) => ({
+        model,
+        thinkingLevel: ThinkingLevel.MEDIUM,
+        maxTimeoutMs: FALLBACK_MEDIUM_MAX_TIMEOUT_MS,
+      })),
+    ];
+  }
+
   const attempts: AttemptTrace[] = [];
   let lastError: unknown;
   let stoppedForBudget = false;
 
-  for (let i = 0; i < candidateModels.length; i++) {
-    const model = candidateModels[i];
-    const remaining = deadline - Date.now();
+  for (let i = 0; i < attemptQueue.length; i++) {
+    const spec = attemptQueue[i];
+    const { model, thinkingLevel } = spec;
+    const now = Date.now();
+    if (!cooldownBypassed && isHardCooled(model, now)) {
+      continue;
+    }
+    const remaining = deadline - now;
     if (remaining < MIN_ATTEMPT_REMAINING_MS) {
       stoppedForBudget = true;
       break;
     }
 
-    let attemptTimeoutMs = Math.min(REQUEST_TIMEOUT_MS, remaining);
+    let attemptTimeoutMs = Math.min(spec.maxTimeoutMs, remaining);
     const useThinkingConfig = !noThinkingModels.has(model);
     let attemptStart = Date.now();
 
@@ -793,12 +884,14 @@ async function generateJsonWithFallback(params: {
         model,
         params,
         useThinkingConfig,
-        attemptTimeoutMs
+        attemptTimeoutMs,
+        thinkingLevel
       );
       modelCooldownUntil.delete(model);
       const totalMs = Date.now() - startedAt;
       attempts.push({
         model,
+        thinkingLevel,
         ms: Date.now() - attemptStart,
         status: "ok",
       });
@@ -818,6 +911,7 @@ async function generateJsonWithFallback(params: {
         noThinkingModels.add(model);
         attempts.push({
           model,
+          thinkingLevel,
           ms: Date.now() - attemptStart,
           status: "400",
           reason: "thinking_config_unsupported_cached",
@@ -830,7 +924,7 @@ async function generateJsonWithFallback(params: {
           break;
         }
 
-        attemptTimeoutMs = Math.min(REQUEST_TIMEOUT_MS, retryRemaining);
+        attemptTimeoutMs = Math.min(spec.maxTimeoutMs, retryRemaining);
         attemptStart = Date.now();
         try {
           const data = await callModelOnce(
@@ -838,12 +932,14 @@ async function generateJsonWithFallback(params: {
             model,
             params,
             false,
-            attemptTimeoutMs
+            attemptTimeoutMs,
+            thinkingLevel
           );
           modelCooldownUntil.delete(model);
           const totalMs = Date.now() - startedAt;
           attempts.push({
             model,
+            thinkingLevel,
             ms: Date.now() - attemptStart,
             status: "ok",
           });
@@ -869,6 +965,7 @@ async function generateJsonWithFallback(params: {
       const cooldownTag = recordModelFailure(model, error, Date.now());
       attempts.push({
         model,
+        thinkingLevel,
         ms: Date.now() - attemptStart,
         status: statusLabel,
         reason: cooldownTag ? `${reason} [${cooldownTag}]` : reason,
@@ -1234,7 +1331,7 @@ export async function solveContextWarFastWithMeta(
   const deadline = startedAt + effectiveBudgetMs;
 
   const readyConsensus = CONSENSUS_MODELS.filter(
-    (model) => (modelCooldownUntil.get(model) ?? 0) <= startedAt
+    (model) => (modelCooldownUntil.get(model)?.until ?? 0) <= startedAt
   );
   const initialRemaining = deadline - Date.now();
 
@@ -1536,7 +1633,7 @@ export async function solveContextWarFastWithMeta(
 
   for (const spec of AUDITOR_MODELS) {
     const now = Date.now();
-    if ((modelCooldownUntil.get(spec.model) ?? 0) > now) {
+    if (!((modelCooldownUntil.get(spec.model)?.until ?? 0) <= now)) {
       phase2Trace.push({
         model: spec.model,
         ms: 0,
