@@ -79,6 +79,9 @@ export async function POST(request: Request) {
     if (meta.model) {
       headers["x-cw-model"] = meta.model;
     }
+    if (meta.mode) {
+      headers["x-cw-mode"] = meta.mode;
+    }
 
     console.info("[context-war] response", {
       case_id: echoCaseId ?? null,
@@ -87,6 +90,7 @@ export async function POST(request: Request) {
       ms: meta.ms,
       attempts: meta.attempts,
       model: meta.model ?? null,
+      mode: meta.mode ?? null,
       decision: result.decision,
       evidenceCount: result.evidence.length,
     });
