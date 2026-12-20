@@ -16,33 +16,67 @@ export function CursorGlowTracker() {
       "(prefers-reduced-motion: reduce)"
     );
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      if (!finePointer.matches || reducedMotion.matches) return;
+    let rafId = 0;
+    let pendingX = 0;
+    let pendingY = 0;
+    let pendingTarget: Element | null = null;
 
-      const target = e.target;
-      if (!(target instanceof Element)) return;
-
-      let node: Element | null = target;
+    const flush = () => {
+      rafId = 0;
+      let node: Element | null = pendingTarget;
       let depth = 0;
-      while (node && depth < 12) {
+      while (node && depth < 10) {
         if (
           node instanceof HTMLElement &&
           (node.classList.contains("cw-glow") ||
             node.classList.contains("cw-spotlight"))
         ) {
           const rect = node.getBoundingClientRect();
-          node.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
-          node.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
+          node.style.setProperty(
+            "--mx",
+            `${(pendingX - rect.left).toFixed(1)}px`
+          );
+          node.style.setProperty(
+            "--my",
+            `${(pendingY - rect.top).toFixed(1)}px`
+          );
         }
         node = node.parentElement;
         depth += 1;
       }
     };
 
+    const cancelPending = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      pendingTarget = null;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      if (!finePointer.matches || reducedMotion.matches) return;
+      if (!(e.target instanceof Element)) return;
+
+      pendingX = e.clientX;
+      pendingY = e.clientY;
+      pendingTarget = e.target;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(flush);
+      }
+    };
+
     document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointercancel", cancelPending, { passive: true });
+    document.addEventListener("mouseleave", cancelPending);
+    window.addEventListener("blur", cancelPending);
     return () => {
       document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointercancel", cancelPending);
+      document.removeEventListener("mouseleave", cancelPending);
+      window.removeEventListener("blur", cancelPending);
+      cancelPending();
     };
   }, []);
 

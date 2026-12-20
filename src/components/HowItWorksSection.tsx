@@ -9,25 +9,28 @@ function StepPreviewGather() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-24 flex-col justify-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-subtle)] p-3.5"
+      className="pointer-events-none flex min-h-24 select-none flex-col justify-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-subtle)] p-3.5"
     >
-      <div className="flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-[#FF4D2D]" />
-        <span className="h-2 w-28 rounded-full bg-[var(--foreground)]/20" />
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2 text-[11px] font-medium text-[var(--foreground)]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500 dark:bg-sky-400" />
+          Students
+        </span>
+        <span className="h-2 w-14 rounded-full bg-sky-500/20 dark:bg-sky-400/20" />
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--surface)] px-2 py-1 font-mono text-[9.5px] text-[var(--ink-secondary)]">
-          Transcript
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2 text-[11px] font-medium text-[var(--foreground)]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 dark:bg-amber-400" />
+          Companies &amp; Rules
         </span>
-        <span className="rounded-md border border-[var(--border-hairline)] bg-[var(--surface)] px-2 py-1 font-mono text-[9.5px] text-[var(--ink-secondary)]">
-          Criteria
+        <span className="h-2 w-11 rounded-full bg-amber-500/20 dark:bg-amber-400/20" />
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2 text-[11px] font-medium text-[var(--ink-muted)]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink-strikethrough)]" />
+          Other
         </span>
-        <span className="rounded-md border border-dashed border-[var(--border-strong)] bg-transparent px-2 py-1 font-mono text-[9.5px] text-[var(--ink-muted)]">
-          Old Draft
-        </span>
-        <span className="rounded-md border border-dashed border-[var(--border-strong)] bg-transparent px-2 py-1 font-mono text-[9.5px] text-[var(--ink-muted)]">
-          Bus Pass
-        </span>
+        <span className="h-2 w-9 rounded-full bg-[var(--foreground)]/10" />
       </div>
     </div>
   );
@@ -37,23 +40,23 @@ function StepPreviewFilter() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-24 flex-col justify-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-subtle)] p-3.5"
+      className="pointer-events-none flex min-h-24 select-none flex-col justify-center gap-2 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-subtle)] p-3.5"
     >
-      <div className="flex items-center justify-between rounded-lg border border-dashed border-[var(--border-hairline)] px-2.5 py-1.5 opacity-55">
-        <span className="font-mono text-[10px] text-[var(--ink-muted)] line-through">
-          Old Draft Policy
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-[var(--border-hairline)] px-2.5 py-1.5 opacity-60">
+        <span className="text-[11px] text-[var(--ink-muted)] line-through decoration-[var(--ink-strikethrough)]">
+          Outdated draft
         </span>
-        <span className="font-mono text-[9px] uppercase text-[var(--ink-muted)]">
-          Skip
+        <span className="text-[10px] font-medium text-[var(--ink-muted)]">
+          Set aside
         </span>
       </div>
-      <div className="flex items-center justify-between rounded-lg border border-[var(--foreground)]/20 bg-[var(--surface)] px-2.5 py-1.5 shadow-xs">
-        <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[var(--foreground)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2D]" />
-          Official Record
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-[#FF4D2D]/35 bg-[var(--surface)] px-2.5 py-1.5">
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--foreground)]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF4D2D]" />
+          Verified update
         </span>
-        <span className="font-mono text-[9px] font-semibold uppercase text-[var(--accent-text)]">
-          Keep
+        <span className="text-[10px] font-semibold text-[var(--accent-text)]">
+          Cited
         </span>
       </div>
     </div>
@@ -64,26 +67,28 @@ function StepPreviewProof() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-24 flex-col justify-center gap-2.5 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-subtle)] p-3.5"
+      className="pointer-events-none flex min-h-24 select-none flex-col justify-center gap-2.5 rounded-xl border border-[var(--border-soft)] bg-[var(--surface-subtle)] p-3.5"
     >
-      <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-mono text-[9.5px] font-bold uppercase text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-950/60 dark:text-emerald-300">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/80 bg-emerald-50/90 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-950/60 dark:text-emerald-300">
           <Check className="h-2.5 w-2.5" />
           Eligible
         </span>
-        <span className="h-1.5 flex-1 rounded-full bg-[var(--border-hairline)]" />
+        <span className="font-mono text-[10px] text-[var(--ink-muted)]">
+          1–5 docs
+        </span>
       </div>
-      <div className="flex items-center gap-1.5">
-        {["Transcript", "Criteria", "Backlogs"].map((label) => (
-          <span
-            key={label}
-            className="rounded-md border border-[var(--foreground)]/20 bg-[var(--surface)] px-2 py-1 font-mono text-[9.5px] font-semibold text-[var(--foreground)]"
-          >
-            {label}
-          </span>
-        ))}
-        <span className="ml-auto font-mono text-[9.5px] text-[var(--ink-muted)]">
-          1–5 cited
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[10px] font-medium text-[var(--ink-muted)]">
+          Cited proof:
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-900 dark:bg-sky-400/15 dark:text-sky-200">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500 dark:bg-sky-400" />
+          Student doc
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 dark:bg-amber-400" />
+          Company rule
         </span>
       </div>
     </div>
@@ -93,25 +98,25 @@ function StepPreviewProof() {
 const STEPS = [
   {
     number: "01",
-    title: "Start with the pile",
+    title: "Drop it in one pile",
     description:
-      "Take a question and a pile of mixed campus documents.",
+      "Add student records, company rules, and extra notices together — messy or clean.",
     icon: FileStack,
     preview: StepPreviewGather,
   },
   {
     number: "02",
-    title: "Skip the clutter",
+    title: "Catch what counts",
     description:
-      "Ignore noise and outdated drafts when a newer official record exists.",
+      "Spot conflicts, trust newer official fixes, and ignore rumors or outdated drafts.",
     icon: Filter,
     preview: StepPreviewFilter,
   },
   {
     number: "03",
-    title: "Keep only the proof",
+    title: "Return exact proof",
     description:
-      "Return a clear answer backed only by the 1–5 documents that actually prove it.",
+      "Get Eligible, Ineligible, or Needs more info backed only by the 1–5 docs that prove it.",
     icon: Check,
     preview: StepPreviewProof,
   },

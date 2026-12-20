@@ -33,6 +33,8 @@ interface UploadModalProps {
     docs: { record: DocumentRecord; groupTag: DocGroupTag }[];
     suggestedQuestion?: string;
   }) => void;
+  initialFiles?: File[] | null;
+  onInitialFilesConsumed?: () => void;
 }
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -375,9 +377,73 @@ function readFileAsText(file: File): Promise<string> {
   });
 }
 
+async function processUploadedFiles(
+  fileList: FileList | File[],
+  roleChoice: UploadRoleChoice,
+  allocateKey: (fileName: string) => string
+): Promise<{
+  nextStaged: StagedUploadDoc[];
+  nextErrors: string[];
+  foundQuestion?: string;
+}> {
+  const files = Array.from(fileList);
+  const nextErrors: string[] = [];
+  const nextStaged: StagedUploadDoc[] = [];
+  let foundQuestion: string | undefined;
+
+  for (const file of files) {
+    if (!isSupportedFile(file)) {
+      nextErrors.push(
+        `${file.name}: unsupported type (use .txt, .md, .json, or .csv).`
+      );
+      continue;
+    }
+    if (file.size === 0) {
+      nextErrors.push(`${file.name}: file is empty.`);
+      continue;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      nextErrors.push(`${file.name}: exceeds 2 MB limit.`);
+      continue;
+    }
+
+    try {
+      const content = await readFileAsText(file);
+      const parsed = parseSingleFile(file.name, content);
+      if (parsed.error) {
+        nextErrors.push(parsed.error);
+        continue;
+      }
+      if (parsed.question && !foundQuestion) {
+        foundQuestion = parsed.question;
+      }
+      for (const rec of parsed.records) {
+        nextStaged.push({
+          tempKey: allocateKey(file.name),
+          record: rec,
+          roleOverride: roleChoice === "auto" ? null : roleChoice,
+          fileName: file.name,
+        });
+      }
+    } catch (err) {
+      nextErrors.push(
+        err instanceof Error ? err.message : `Could not read ${file.name}.`
+      );
+    }
+  }
+
+  return { nextStaged, nextErrors, foundQuestion };
+}
+
 type ModalTab = "files" | "paste";
 
-export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
+export function UploadModal({
+  open,
+  onClose,
+  onCommit,
+  initialFiles = null,
+  onInitialFilesConsumed,
+}: UploadModalProps) {
   const titleId = useId();
   const [tab, setTab] = useState<ModalTab>("files");
   const [roleChoice, setRoleChoice] = useState<UploadRoleChoice>("auto");
@@ -393,9 +459,41 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
   const seqRef = useRef(0);
+  const lastConsumedFilesRef = useRef<File[] | null>(null);
+
+  useEffect(() => {
+    if (!open || !initialFiles || initialFiles.length === 0) return;
+    if (lastConsumedFilesRef.current === initialFiles) return;
+    lastConsumedFilesRef.current = initialFiles;
+
+    let cancelled = false;
+    void processUploadedFiles(initialFiles, "auto", (fileName) => {
+      seqRef.current += 1;
+      return `stage-${seqRef.current}-${fileName}`;
+    })
+      .then(({ nextStaged, nextErrors, foundQuestion }) => {
+        if (cancelled) return;
+        setTab("files");
+        setErrors(nextErrors);
+        if (foundQuestion) {
+          setSuggestedQuestion((prev) => prev ?? foundQuestion);
+        }
+        if (nextStaged.length > 0) {
+          setStaged((prev) => [...prev, ...nextStaged]);
+        }
+      })
+      .finally(() => {
+        onInitialFilesConsumed?.();
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialFiles, onInitialFilesConsumed, open]);
 
   useEffect(() => {
     if (!open) return;
+    document.body.dataset.cwModalOpen = "1";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -403,7 +501,10 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      delete document.body.dataset.cwModalOpen;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [onClose, open]);
 
   useEffect(() => {
@@ -442,54 +543,15 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
   };
 
   const ingestFiles = async (fileList: FileList | File[]) => {
-    const files = Array.from(fileList);
-    if (files.length === 0) return;
-
-    const nextErrors: string[] = [];
-    const nextStaged: StagedUploadDoc[] = [];
-    let foundQuestion: string | undefined;
-
-    for (const file of files) {
-      if (!isSupportedFile(file)) {
-        nextErrors.push(
-          `${file.name}: unsupported type (use .txt, .md, .json, or .csv).`
-        );
-        continue;
+    if (fileList.length === 0) return;
+    const { nextStaged, nextErrors, foundQuestion } = await processUploadedFiles(
+      fileList,
+      roleChoice,
+      (fileName) => {
+        seqRef.current += 1;
+        return `stage-${seqRef.current}-${fileName}`;
       }
-      if (file.size === 0) {
-        nextErrors.push(`${file.name}: file is empty.`);
-        continue;
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        nextErrors.push(`${file.name}: exceeds 2 MB limit.`);
-        continue;
-      }
-
-      try {
-        const content = await readFileAsText(file);
-        const parsed = parseSingleFile(file.name, content);
-        if (parsed.error) {
-          nextErrors.push(parsed.error);
-          continue;
-        }
-        if (parsed.question && !foundQuestion) {
-          foundQuestion = parsed.question;
-        }
-        for (const rec of parsed.records) {
-          seqRef.current += 1;
-          nextStaged.push({
-            tempKey: `stage-${seqRef.current}-${file.name}`,
-            record: rec,
-            roleOverride: roleChoice === "auto" ? null : roleChoice,
-            fileName: file.name,
-          });
-        }
-      } catch (err) {
-        nextErrors.push(
-          err instanceof Error ? err.message : `Could not read ${file.name}.`
-        );
-      }
-    }
+    );
 
     setErrors(nextErrors);
     if (foundQuestion) {
@@ -601,15 +663,15 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      {/* Backdrop */}
+      {/* Backdrop (opaque-scrim only — no backdrop-blur for smooth 60fps cursor) */}
       <div
         aria-hidden="true"
         onClick={handleClose}
-        className="absolute inset-0 bg-black/45 backdrop-blur-[3px] dark:bg-black/65"
+        className="absolute inset-0 bg-black/40 dark:bg-black/75"
       />
 
-      {/* Compact Modal Card */}
-      <div className="cw-glow cw-animate-verdict relative z-10 flex w-full max-w-[500px] flex-col gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface)] p-5 shadow-2xl sm:p-6">
+      {/* Compact Modal Card (opaque surface, no full-shell repainting glow) */}
+      <div className="cw-animate-verdict relative z-10 flex w-full max-w-[500px] flex-col gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface)] p-5 shadow-2xl sm:p-6">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -701,9 +763,10 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
         </div>
 
         {tab === "files" ? (
-          <div className="flex flex-col gap-3">
+          <div key="tab-panel-files" className="flex flex-col gap-3">
             {/* Multi-file input */}
             <input
+              key="modal-file-input"
               ref={fileInputRef}
               type="file"
               multiple
@@ -726,7 +789,7 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
               className={`cw-glow flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-7 text-center transition-colors ${
                 isDragOver
                   ? "border-[#FF4D2D] bg-[var(--accent-soft)]"
-                  : "border-[var(--border-dashed)] bg-[var(--surface-subtle)] hover:border-[var(--foreground)]/35"
+                  : "border-[var(--border-dashed)] bg-[var(--surface-subtle)] hover:border-[#EA580C]/60"
               }`}
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--accent-text)]">
@@ -805,17 +868,19 @@ export function UploadModal({ open, onClose, onCommit }: UploadModalProps) {
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div key="tab-panel-paste" className="flex flex-col gap-2.5">
             <input
+              key="paste-title-input"
               type="text"
-              value={pasteTitle}
+              value={pasteTitle ?? ""}
               onChange={(e) => setPasteTitle(e.target.value)}
               placeholder="Title (optional), e.g. Acme SDE Criteria"
               className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--background)] px-3 py-2 text-[13px] text-[var(--foreground)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--foreground)] focus:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40"
             />
             <textarea
+              key="paste-body-input"
               rows={5}
-              value={pasteText}
+              value={pasteText ?? ""}
               onChange={(e) => setPasteText(e.target.value)}
               placeholder="Paste a resume, transcript snippet, job description, or policy email…"
               className="cw-scroll w-full resize-none rounded-xl border border-[var(--border-hairline)] bg-[var(--background)] px-3 py-2.5 text-[13px] leading-relaxed text-[var(--foreground)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--foreground)] focus:bg-[var(--surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D]/40"

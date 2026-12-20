@@ -30,20 +30,68 @@ export function CustomCursor() {
     let cordDragging = false;
     let currentLabel = "";
     let lastStateKey = "";
+    let dotDirty = false;
+    let hitDirty = false;
+    let lastTarget: HTMLElement | null = null;
+    let prevHitTarget: HTMLElement | null = null;
+    let lastDotScale = 1;
     let rafId = 0;
 
     if (enabled) {
       document.body.classList.add("cw-custom-cursor");
     }
 
+    const formatCursorLabel = (raw: string): string => {
+      const trimmed = raw.trim();
+      const lower = trimmed.toLowerCase();
+      if (lower === "upload") return "Upload";
+      if (lower === "add docs") return "Add docs";
+      return trimmed.toUpperCase();
+    };
+
+    const isSoftAccentLabel = (text: string): boolean =>
+      text === "Upload" || text === "Add docs";
+
+    const isWideLabel = (text: string): boolean =>
+      isSoftAccentLabel(text) || text.length > 5 || text.includes(" ");
+
+    const resolveInteractive = (el: HTMLElement | null): HTMLElement | null => {
+      const candidate = el?.closest<HTMLElement>(
+        "a, button, [role='tab'], [data-cursor], input[type='range'], input[type='checkbox']"
+      );
+      if (!candidate) return null;
+      if (candidate.matches(":disabled")) return null;
+      return candidate;
+    };
+
+    const isEditableTextField = (el: HTMLElement | null): boolean => {
+      const field = el?.closest<HTMLElement>(
+        "input:not([type='range']):not([type='checkbox']), textarea, [contenteditable='true'], [contenteditable='']"
+      );
+      if (!field) return false;
+      if (field.getAttribute("aria-disabled") === "true") return false;
+      if (field.matches(":disabled, [readonly]")) return false;
+      if (
+        field instanceof HTMLInputElement ||
+        field instanceof HTMLTextAreaElement
+      ) {
+        if (field.disabled || field.readOnly) return false;
+      }
+      return true;
+    };
+
     const updateLabel = (text: string) => {
       if (text === currentLabel) return;
       currentLabel = text;
-      label.textContent = text;
+      if (text === "Add docs") {
+        label.replaceChildren("Add", document.createElement("br"), "docs");
+      } else {
+        label.textContent = text;
+      }
       label.style.opacity = text ? "1" : "0";
       label.style.transform = text
-        ? pressed && text === "Upload"
-          ? "scale(0.9)"
+        ? pressed
+          ? "scale(0.92)"
           : "scale(1)"
         : "scale(0.8)";
     };
@@ -51,70 +99,78 @@ export function CustomCursor() {
     const syncVisualState = () => {
       const hasLabel = Boolean(currentLabel);
       const isFlipped = currentLabel === "FLIP!";
-      const isUpload = currentLabel === "Upload" && !cordDragging;
+      const isSoftAccent = isSoftAccentLabel(currentLabel) && !cordDragging;
+      const isWide = isWideLabel(currentLabel) && !cordDragging;
       const stateKey = `${pressed ? 1 : 0}-${hovering ? 1 : 0}-${
         hasLabel ? 1 : 0
-      }-${cordDragging ? 1 : 0}-${isFlipped ? 1 : 0}-${isUpload ? 1 : 0}`;
+      }-${cordDragging ? 1 : 0}-${isFlipped ? 1 : 0}-${isSoftAccent ? 1 : 0}-${
+        isWide ? 1 : 0
+      }`;
       if (stateKey === lastStateKey) return;
       lastStateKey = stateKey;
 
       const size = cordDragging
         ? isFlipped
-          ? 62
-          : 54
-        : isUpload
+          ? 44
+          : 34
+        : isWide
         ? pressed
-          ? 66
-          : 76
-        : pressed
-        ? 30
+          ? 45
+          : 50
         : hasLabel
-        ? 56
+        ? pressed
+          ? 38
+          : 42
+        : pressed
+        ? 20
         : hovering
-        ? 46
-        : 30;
+        ? 34
+        : 24;
+
       ring.style.width = `${size}px`;
       ring.style.height = `${size}px`;
 
-      if (isUpload) {
+      if (hasLabel) {
+        label.style.transform = pressed ? "scale(0.92)" : "scale(1)";
+      }
+
+      if (isSoftAccent) {
         ring.style.backgroundColor = "var(--cursor-upload-bg)";
         ring.style.borderColor = "var(--cursor-upload-border)";
         ring.style.borderWidth = "1.5px";
-        ring.style.backdropFilter = "blur(4px)";
         label.style.color = "var(--cursor-upload-label)";
         label.style.fontFamily =
           "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif";
-        label.style.fontSize = "11px";
-        label.style.letterSpacing = "0.04em";
+        label.style.fontSize = "8.5px";
+        label.style.letterSpacing = "0.02em";
+        label.style.lineHeight = "1.08";
         label.style.textTransform = "none";
-        label.style.transform = pressed ? "scale(0.9)" : "scale(1)";
-        dot.style.opacity = "0";
+        label.style.whiteSpace =
+          currentLabel === "Add docs" ? "normal" : "nowrap";
         return;
       }
 
       ring.style.borderWidth = "1px";
-      ring.style.backdropFilter = "none";
       label.style.fontFamily = "";
-      label.style.fontSize = "";
-      label.style.letterSpacing = "";
-      label.style.textTransform = "";
-      if (hasLabel) {
-        label.style.transform = "scale(1)";
-      }
+      label.style.fontSize = "8.5px";
+      label.style.letterSpacing = "0.06em";
+      label.style.lineHeight = isWide ? "1.08" : "1";
+      label.style.textTransform = "uppercase";
+      label.style.whiteSpace = isWide ? "normal" : "nowrap";
 
       if (cordDragging && isFlipped) {
         ring.style.backgroundColor = "#FF4D2D";
         ring.style.borderColor = "#FF4D2D";
         label.style.color = "#F6F5F1";
-        dot.style.backgroundColor = "#F6F5F1";
+        dot.style.backgroundColor = "#FF4D2D";
       } else if (hasLabel) {
         ring.style.backgroundColor = "var(--cursor-ring-fill)";
         ring.style.borderColor = "var(--cursor-ring-fill)";
         label.style.color = "var(--cursor-label)";
         dot.style.backgroundColor = "#FF4D2D";
       } else if (hovering) {
-        ring.style.backgroundColor = "rgba(255, 77, 45, 0.12)";
-        ring.style.borderColor = "rgba(255, 77, 45, 0.7)";
+        ring.style.backgroundColor = "rgba(255, 77, 45, 0.1)";
+        ring.style.borderColor = "rgba(255, 77, 45, 0.65)";
         label.style.color = "var(--cursor-label)";
         dot.style.backgroundColor = "#FF4D2D";
       } else {
@@ -131,19 +187,70 @@ export function CustomCursor() {
       }
     };
 
+    const applyHitTest = (target: HTMLElement | null) => {
+      prevHitTarget = target;
+      if (cordDragging) {
+        hovering = true;
+        updateLabel("");
+        dot.style.opacity = visible ? "1" : "0";
+        ring.style.opacity = visible ? "1" : "0";
+        return;
+      }
+
+      const interactive = resolveInteractive(target);
+      const isTextField = isEditableTextField(target);
+
+      if (isTextField && !interactive) {
+        hovering = false;
+        updateLabel("");
+        dot.style.opacity = "0";
+        ring.style.opacity = visible ? "0.22" : "0";
+        return;
+      }
+
+      ring.style.opacity = visible ? "1" : "0";
+
+      if (interactive) {
+        hovering = true;
+        const customText = formatCursorLabel(
+          interactive.getAttribute("data-cursor") ?? ""
+        );
+        updateLabel(customText);
+        dot.style.opacity = customText ? "0" : visible ? "1" : "0";
+      } else {
+        hovering = false;
+        updateLabel("");
+        dot.style.opacity = visible ? "1" : "0";
+      }
+    };
+
     const tick = () => {
-      const ease = cordDragging ? 0.28 : hovering ? 0.2 : 0.15;
+      if (hitDirty) {
+        hitDirty = false;
+        applyHitTest(lastTarget);
+      }
+
+      const ease = cordDragging ? 0.3 : hovering ? 0.24 : 0.18;
       const dx = targetX - ringX;
       const dy = targetY - ringY;
       ringX += dx * ease;
       ringY += dy * ease;
+
+      const dotScale = pressed ? 0.72 : hovering && !currentLabel ? 0.65 : 1;
+      if (dotDirty || dotScale !== lastDotScale) {
+        dotDirty = false;
+        lastDotScale = dotScale;
+        dot.style.transform = `translate3d(${targetX.toFixed(
+          1
+        )}px, ${targetY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${dotScale})`;
+      }
 
       ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(
         1
       )}px, 0) translate(-50%, -50%)`;
       syncVisualState();
 
-      if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25) {
+      if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         ringX = targetX;
@@ -162,8 +269,7 @@ export function CustomCursor() {
         visible &&
         !cordDragging &&
         e.clientX === targetX &&
-        e.clientY === targetY &&
-        e.type === "mousemove"
+        e.clientY === targetY
       ) {
         return;
       }
@@ -173,61 +279,15 @@ export function CustomCursor() {
         visible = true;
         ringX = targetX;
         ringY = targetY;
-        dot.style.opacity = "1";
         ring.style.opacity = "1";
-      }
-
-      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(${
-        pressed ? 0.65 : hovering ? 0.5 : 1
-      })`;
-
-      if (cordDragging) {
-        hovering = true;
-        dot.style.opacity = "1";
-        ring.style.opacity = "1";
-        scheduleTick();
-        return;
       }
 
       const target = e.target as HTMLElement | null;
-      const interactive = target?.closest<HTMLElement>(
-        "a, button, [role='tab'], [data-cursor], input[type='range'], input[type='checkbox']"
-      );
-      const isTextField = Boolean(
-        target?.closest(
-          "input:not([type='range']):not([type='checkbox']), textarea"
-        )
-      );
-
-      if (isTextField && !interactive) {
-        hovering = false;
-        dot.style.opacity = "0";
-        ring.style.opacity = "0.25";
-        updateLabel("");
-        scheduleTick();
-        return;
+      dotDirty = true;
+      if (target !== prevHitTarget) {
+        lastTarget = target;
+        hitDirty = true;
       }
-
-      dot.style.opacity = "1";
-      ring.style.opacity = "1";
-
-      if (interactive) {
-        hovering = true;
-        const rawCursor = interactive.getAttribute("data-cursor")?.trim() ?? "";
-        const customText =
-          rawCursor.toLowerCase() === "upload"
-            ? "Upload"
-            : rawCursor.toUpperCase();
-        updateLabel(customText);
-        if (customText === "Upload") {
-          dot.style.opacity = "0";
-        }
-      } else {
-        hovering = false;
-        updateLabel("");
-      }
-
-      syncVisualState();
       scheduleTick();
     };
 
@@ -238,28 +298,16 @@ export function CustomCursor() {
       cordDragging = Boolean(detail.dragging);
       if (cordDragging) {
         hovering = true;
-        dot.style.opacity = "1";
-        ring.style.opacity = "1";
         updateLabel("");
+        dot.style.opacity = visible ? "1" : "0";
+        ring.style.opacity = visible ? "1" : "0";
       } else if (visible) {
-        const el = document.elementFromPoint(targetX, targetY) as HTMLElement | null;
-        const interactive = el?.closest<HTMLElement>(
-          "a, button, [role='tab'], [data-cursor], input[type='range'], input[type='checkbox']"
-        );
-        if (interactive) {
-          hovering = true;
-          const rawCursor = interactive.getAttribute("data-cursor")?.trim() ?? "";
-          const customText =
-            rawCursor.toLowerCase() === "upload"
-              ? "Upload"
-              : rawCursor.toUpperCase();
-          updateLabel(customText);
-          dot.style.opacity = customText === "Upload" ? "0" : "1";
-        } else {
-          hovering = false;
-          updateLabel("");
-          dot.style.opacity = "1";
-        }
+        const el = document.elementFromPoint(
+          targetX,
+          targetY
+        ) as HTMLElement | null;
+        lastTarget = el;
+        applyHitTest(el);
       }
       syncVisualState();
       scheduleTick();
@@ -270,36 +318,36 @@ export function CustomCursor() {
       hovering = false;
       pressed = false;
       cordDragging = false;
+      prevHitTarget = null;
       updateLabel("");
       lastStateKey = "";
+      dotDirty = true;
+      hitDirty = false;
       dot.style.opacity = visible ? "1" : "0";
       ring.style.opacity = visible ? "1" : "0";
-      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(1)`;
       syncVisualState();
       scheduleTick();
     };
 
     const onMouseDown = () => {
       pressed = true;
-      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(0.65)`;
-      if (currentLabel === "Upload" && !cordDragging) {
+      dotDirty = true;
+      if (currentLabel) {
         dot.style.opacity = "0";
       }
-      syncVisualState();
       scheduleTick();
     };
 
     const onMouseUp = () => {
       pressed = false;
-      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(${
-        hovering ? 0.5 : 1
-      })`;
-      if (currentLabel === "Upload" && !cordDragging) {
-        dot.style.opacity = "0";
-      } else if (visible) {
-        dot.style.opacity = "1";
+      dotDirty = true;
+      if (visible) {
+        prevHitTarget = null;
+        hitDirty = true;
       }
-      syncVisualState();
+      if (currentLabel) {
+        dot.style.opacity = "0";
+      }
       scheduleTick();
     };
 
@@ -318,6 +366,7 @@ export function CustomCursor() {
       hovering = false;
       pressed = false;
       cordDragging = false;
+      prevHitTarget = null;
       updateLabel("");
       dot.style.opacity = "0";
       ring.style.opacity = "0";
@@ -374,37 +423,38 @@ export function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] hidden [@media(pointer:fine)]:block"
     >
-      {/* Delayed trailing outer ring */}
+      {/* Compact trailing circular morph ring */}
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 flex h-[30px] w-[30px] items-center justify-center rounded-full border will-change-transform"
+        className="fixed left-0 top-0 flex h-[24px] w-[24px] items-center justify-center rounded-full border will-change-transform"
         style={{
           borderColor: "var(--cursor-ring-border)",
           opacity: 0,
           transition:
-            "width 0.24s cubic-bezier(0.22, 1.32, 0.36, 1), height 0.24s cubic-bezier(0.22, 1.32, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease",
+            "width 0.2s cubic-bezier(0.22, 1.24, 0.36, 1), height 0.2s cubic-bezier(0.22, 1.24, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease",
         }}
       >
         <span
           ref={labelRef}
-          className="font-mono text-[9px] font-semibold tracking-[0.14em] uppercase"
+          className="px-1 text-center font-mono text-[8.5px] font-semibold leading-none tracking-[0.06em] uppercase whitespace-nowrap"
           style={{
             color: "var(--cursor-label)",
             opacity: 0,
             transform: "scale(0.8)",
-            transition: "opacity 0.16s ease, transform 0.2s ease, color 0.18s ease",
+            transition:
+              "opacity 0.14s ease, transform 0.18s ease, color 0.16s ease",
           }}
         />
       </div>
 
-      {/* Crisp solid center dot */}
+      {/* Crisp solid center dot (hidden while any label is active) */}
       <div
         ref={dotRef}
-        className="fixed left-0 top-0 h-[6px] w-[6px] rounded-full will-change-transform"
+        className="fixed left-0 top-0 h-[5px] w-[5px] rounded-full will-change-transform"
         style={{
           backgroundColor: "var(--cursor-dot)",
           opacity: 0,
-          transition: "background-color 0.18s ease, opacity 0.18s ease",
+          transition: "background-color 0.16s ease, opacity 0.14s ease",
         }}
       />
     </div>

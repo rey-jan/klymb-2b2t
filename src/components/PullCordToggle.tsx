@@ -532,6 +532,7 @@ export function PullCordToggle() {
     // Smooth magnetic hover attraction
     const onWindowMouseMove = (e: MouseEvent) => {
       if (prefersReducedMotionRef.current || !finePointerRef.current) return;
+      if (document.body.dataset.cwModalOpen === "1") return;
       const p = physRef.current;
       if (p.isDragging || p.keyTugActive) return;
 
