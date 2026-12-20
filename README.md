@@ -5,7 +5,7 @@ Campus placement eligibility checker built by **Team 2B2T** (Reyansh & Krishna) 
 Given a question and a packet of campus records (policies, transcripts, late corrections, outdated drafts, and noise), Context War decides whether a student qualifies for a drive and cites the smallest set of **1–5 documents** that prove the answer.
 
 **Live:** https://klymb-2b2t.vercel.app  
-**AI Prompt & Iteration Log:** [`PROMPTS.md`](./PROMPTS.md) (77 documented iterations)
+**AI Prompt & Iteration Log:** [`PROMPTS.md`](./PROMPTS.md) (84 documented iterations)
 
 ---
 
@@ -14,17 +14,17 @@ Given a question and a packet of campus records (policies, transcripts, late cor
 Context War wraps Gemini structured reasoning (`temperature: 0`) inside deterministic rubric and validation guardrails:
 
 - **Authority & precedence:** Final policies replace drafts. Official corrections replace earlier records.
-- **Partial amendments vs. full replacements:** When an amendment updates only part of a policy, unmodified clauses in the base policy stay active for `eligible` verdicts; for `ineligible`, only the single breached policy doc is cited.
-- **Conflict before disqualifier:** Two conflicting records of equal authority return `insufficient_info` rather than guessing.
-- **Retractions & gap notices:** Retracted addenda are ignored along the override chain, and missing required criteria return `insufficient_info` rather than assuming `eligible`.
-- **Single disqualifier:** One proven disqualifier is enough to mark a student `ineligible`.
+- **Partial amendments vs. full replacements (official FAQ #3):** When a newer policy explicitly supersedes/replaces an older policy (even if titled `"OFFICIAL AMENDMENT"`), cite **only** the replacement and drop the superseded doc. When a **partial amendment/addendum** keeps unamended base clauses in force and an amended clause affects the decision, cite **both** base + amendment (for `eligible`, `ineligible`, and `insufficient_info`).
+- **Disqualifier-first precedence:** Check every requirement for a proven disqualifier (uncontradicted by an equal-authority official record on that same fact) first—a proven disqualifier yields `ineligible`, overriding conflicts or missing records on other requirements.
+- **Conflicts & missing facts:** When no disqualifier is proven, two conflicting records of equal authority on a verdict-flipping criterion return `insufficient_info` rather than guessing, and missing required criteria return `insufficient_info` rather than assuming `eligible`.
+- **Retractions & gap notices:** Retracted intermediate addenda are omitted along override chains when the retraction identifies what it replaced.
 
 ### Evidence citation rules (1–5 distinct IDs)
 
-- **`eligible`:** The final policy plus the records proving each requirement is met.
-- **`ineligible`:** The final policy plus the record proving one disqualifier (one is enough).
-- **`insufficient_info` (missing record):** The final policy plus any record showing the gap (e.g., `"result pending"`). If nothing in the packet mentions it, cite the policy alone.
-- **`insufficient_info` (conflict):** The final policy plus both conflicting records.
+- **`eligible`:** Active final policy ID(s) (base + partial amendment when an amended clause matters) plus the records proving each requirement is met.
+- **`ineligible`:** Active final policy ID(s) (replacement only if superseding; base + amendment if partial and affecting the verdict) plus the record proving one disqualifier (one is enough).
+- **`insufficient_info` (missing record):** Active final policy ID(s) plus a record showing the gap only when it explicitly flags the missing fact (e.g., `"result pending"`). If nothing in the packet mentions it, cite the active policy ID(s) alone.
+- **`insufficient_info` (conflict):** Active final policy ID(s) plus both conflicting records (one cause only—never combine a gap notice and a conflict pair).
 
 ### Scoring (100 points per case)
 
@@ -68,17 +68,17 @@ Example response:
 **Contract & safeguards (`src/app/api/context-war/route.ts`, `src/lib/validate.ts`, `src/lib/solver.ts`):**
 - Echoes `case_id` when provided as a non-empty string (omitted cleanly if blank/missing).
 - `decision` is strictly one of `"eligible"`, `"ineligible"`, or `"insufficient_info"`.
-- `evidence` is post-validated (`postValidateGrader`): exact-case match against input document IDs, deduplicated, and bounded to **1–5 IDs** with safe fallback.
+- `evidence` is post-validated (`postValidateGrader`): loose JSON recovery (`parseJsonLoose`), exact-case match with safe bracket/punctuation and unique case-insensitive recovery (`filterAndDedupeIds`), deduplicated, and bounded to **1–5 IDs** with `doc.text`-aware policy fallback (`findFallbackEvidenceId`).
 - The internal `check` reasoning field is stripped before returning the JSON response.
 - Invalid JSON or malformed input returns `400` immediately before acquiring a pacing slot.
 - Request pacing & call budgets: `5s` minimum interval between calls on a warm instance (wait capped at `10s`), `26s` total call budget (`25s` max / `3s` min solver budget) to stay inside a `30s` caller timeout.
-- `200` responses include `x-cw-ms`, `x-cw-attempts`, `x-cw-paced-ms`, and optional `x-cw-model` diagnostic headers; solver timeouts return `504` (other errors `500`) with `x-cw-paced-ms`.
+- `200` responses include `x-cw-ms`, `x-cw-attempts`, `x-cw-paced-ms`, optional `x-cw-model`, and `x-cw-mode` diagnostic headers; solver timeouts return `504` (other errors `500`) with `x-cw-paced-ms`.
 
 Quick smoke test:
 
 ```bash
 curl -i -sS -w "\nHTTP %{http_code} | %{time_total}s\n" \
-  -X POST [https://klymb-2b2t.vercel.app/api/context-war](https://klymb-2b2t.vercel.app/api/context-war) \
+  -X POST https://klymb-2b2t.vercel.app/api/context-war \
   -H "Content-Type: application/json" \
   -d '{
     "case_id": "CW-001",
@@ -101,24 +101,26 @@ Powers the frontend UI. Returns the decision and minimal evidence alongside a sh
 
 ## Solver Architecture & Reliability
 
-Implemented in `src/lib/solver.ts` using `@google/genai`:
+Implemented in `src/lib/solver.ts` using `@google/genai`. **`POST /api/context-war`** runs a **2-Phase Parallel Dual-Model Consensus + Senior Auditor Tie-Breaker** engine (all code under `src/` is now frozen):
 
-- **Prioritized multi-model failover chain** (override via comma-separated `GEMINI_MODELS`):
-  1. `gemini-3.5-flash-lite`
-  2. `gemini-3.1-flash-lite`
-  3. `gemini-3.6-flash`
-  4. `gemini-3.8-flash`
-  5. `gemini-helium`
-  *(Dropped `gemini-4-hydrogen` after repeated empty responses during stress testing.)*
-- **Deterministic structured reasoning:**
-  - `temperature: 0` with `ThinkingLevel.MEDIUM` (`includeThoughts` omitted) and `4096` `maxOutputTokens` on both grader and analyze paths to prevent thought-token truncation.
-  - `extractResponseText` safely filters thought parts out of model output.
-  - Leading schema-ordered `check` scratchpad (`<= 55` words) pairs requirements to doc IDs or `MISSING`, ends with `keep:[exact IDs only]` pruning, and includes **5 rubric few-shot examples** (including partial amendments and explicit gap-notice cases).
-- **Latency budgets & failover safety:**
-  - Compacted document inputs (`compactValue`), reused SDK client, and `retryOptions: { attempts: 1 }` (no hidden SDK retries).
-  - `10s` per-model timeout (`REQUEST_TIMEOUT_MS`), bounded by the route's `25s` max solver deadline (`26s` total call budget including pacing).
-  - Caches `noThinkingModels` and model cooldowns—including `retryDelay` parsing for `429` daily-quota errors (capped at `6h`)—with a full-cooldown bypass safety net.
-  - Only fatal API-key errors abort the fallback chain immediately.
+- **Phase 1 — Parallel Dual-Model Consensus (`ThinkingLevel.MEDIUM`):**
+  - Launches `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` in parallel (`temperature: 0`, `4096` `maxOutputTokens`, up to `11s` per call when `>= 8s` budget remains).
+  - Applies a **hedged straggler cutoff** of up to `4.5s` after the first survivor (floored at `1.5s`, reserving `6.5s` for Phase 2); intentionally aborted stragglers are not cooled down.
+  - Per-model cooldowns track transient errors (`60s`), missing models (`1h`), and `429` daily-quota `retryDelay` (capped at `6h`), with a full-cooldown bypass safety net.
+  - **Exact agreement** returns immediately (`x-cw-mode: consensus_agree`, `x-cw-model: consensus(a+b)`).
+  - **Single-model survival** returns immediately without stalling (`x-cw-mode: consensus_survivor`).
+  - If fewer than 2 consensus models are ready or both fail, falls back cleanly to the prioritized serial chain (`x-cw-mode: serial_fallback`).
+- **Phase 2 — Senior Auditor Tie-Breaker (disagreement only):**
+  - Triggered only when Phase 1 survivors disagree (with `>= 4.5s` budget remaining).
+  - Calls `AUDITOR_MODELS` in order: `gemini-3.8-flash` (`ThinkingLevel.LOW`, `8s`) → `gemini-3.5-flash-lite` (`MEDIUM`, `9s`) → `gemini-3.1-flash-lite` (`MEDIUM`, `9s`).
+  - Evaluates raw documents independently with `check <= 80` words and an explicit **anti-merge rule** so valid competing minimal proofs are chosen rather than merged into over-cited unions (`x-cw-mode: auditor_tiebreak`; falls back to Candidate A via `consensus_budget_primary` / `auditor_fallback_primary` if time runs out or auditors fail).
+- **Structured reasoning & post-validation hardening:**
+  - Leading schema-ordered `check` scratchpad (`<= 65` words on Phase 1) pairs requirements to doc IDs or `MISSING`, checks disqualifiers first, ends with `keep:[exact IDs only]`, and uses **6 rubric few-shot examples** (plus `extractResponseText` filtering out thought parts).
+  - **`parseJsonLoose()`:** `JSON.parse` → fenced-block strip → outermost `{...}` extraction.
+  - **`filterAndDedupeIds()`:** exact match → wrapper/trailing punctuation strip → unique case-insensitive lookup only (preserving exact casing and preventing lookalike collisions).
+  - **`findFallbackEvidenceId()`:** `doc.text`-aware policy fallback scanning `title`, `category`, `status`, and `text` before falling back to `documents[0].id`.
+  - **Kill-switch & serial fallback chain:** Set `CONTEXT_WAR_CONSENSUS=false` to force serial mode (`x-cw-mode: serial`) across `DEFAULT_MODELS` (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-helium`, overridable via `GEMINI_MODELS`). Only fatal API-key errors abort fallback.
+  - Compacted document inputs (`compactValue`), reused SDK client, and `retryOptions: { attempts: 1 }` keep requests inside the route's `25s` max solver deadline (`26s` total call budget including pacing). *(Dropped `gemini-4-hydrogen` after repeated empty responses; `/api/context-war/analyze` retains the serial analysis path with explanation and per-doc classifications.)*
 
 ---
 
@@ -180,9 +182,12 @@ src/
     ├── validate.ts                # Request payload validation
     └── types.ts
 tests/
-├── build-cases.mjs                # Generates the 20 placement-drive stress cases
-├── cases.json                     # 20 validated cases (~26–28 docs each)
-└── run-context-war.mjs            # Runner with --validate, --filter, --concurrency, --burst
+├── build-cases.mjs                # Generates cases 01–40 into cases.json
+├── cases-21-40.mjs                # 30-doc holdout suite (cases 21–40)
+├── cases.json                     # 40 validated cases (26–30 docs each)
+├── cases-unseen.json              # 10 unseen brutal holdout cases (41–50, incl. 60-doc scale)
+├── blind-cases.json               # 10 blind sanity-check cases
+└── run-context-war.mjs            # Runner with --validate, --cases=, --filter=, --concurrency=, --burst=
 PROMPTS.md                         # Chronological AI usage & iterative steering log
 ```
 
@@ -201,8 +206,11 @@ Create `.env.local` at the project root:
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 
-# Optional: override the default model failover order (comma-separated)
+# Optional: override the default serial failover order (comma-separated)
 # GEMINI_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.8-flash,gemini-helium
+
+# Optional: disable 2-phase parallel consensus and run serial failover only
+# CONTEXT_WAR_CONSENSUS=false
 ```
 
 Run the dev server:
@@ -223,14 +231,18 @@ npm run build
 
 ## Running the Stress-Test Harness
 
-The `tests/` directory includes **20 placement-drive stress cases** covering branch mismatches, multi-hop overrides, retractions, similar student names, 5-ID citation boundaries, missing criteria, and exact cutoff checks.
+The `tests/` directory includes **50 validated stress cases** across `cases.json` (`01–40`) and `cases-unseen.json` (`41–50`, including a 60-doc scale packet and metadata-only precedence check), covering branch mismatches, multi-hop overrides, retractions, partial amendments, strict inequalities, unit conversions, rescind/appeal chains, track scoping, similar student names, 5-ID citation boundaries, and missing criteria.
 
 ```bash
 # Validate test case integrity offline
 node tests/run-context-war.mjs --validate
+node tests/run-context-war.mjs --cases=tests/cases-unseen.json --validate
 
 # Run against live endpoint (matches grader: sequential, 30s timeout)
 node tests/run-context-war.mjs --url=https://klymb-2b2t.vercel.app --filter=1-5,9,14 --timeout=30000 --concurrency=1
+
+# Run the unseen 41–50 brutal holdout
+node tests/run-context-war.mjs --url=https://klymb-2b2t.vercel.app --cases=tests/cases-unseen.json --timeout=30000 --concurrency=1
 ```
 
 *(Note: `run-context-war.mjs` uses `Connection: close` for WSL2 keep-alive stability and prints estimated F1 / `/100` scores alongside latency and error details.)*
@@ -246,19 +258,15 @@ node tests/run-context-war.mjs --url=https://klymb-2b2t.vercel.app --filter=1-5,
 
 ## Live Benchmark Results
 
-Verified sequentially against `https://klymb-2b2t.vercel.app/api/context-war` (commit `1f080b8`, 30s per-request timeout via `curl` to avoid local WSL2/undici HTTP/2 keep-alive stalls) across all 20 stress cases (`tests/cases.json`, 26–28 docs each):
+Verified sequentially against `https://klymb-2b2t.vercel.app/api/context-war` (commit `028846c`, code under `src/` frozen):
 
-| Metric | Live Result |
-| --- | --- |
-| **Decisions correct** | `20 / 20` |
-| **Exact evidence match** | `20 / 20` |
-| **Avg minimal-evidence F1** | `60.0 / 60` |
-| **Avg estimated score** | `100.0 / 100` |
-| **HTTP errors / timeouts** | `0 / 20` |
-| **Latency (incl. pacing)** | `2.82s` min · `5.23s` avg · `8.90s` max |
-| **Winning models** | `gemini-3.1-flash-lite` (12) · `gemini-3.5-flash-lite` (8), 1 failover (`Case 05`, `att=2`, `5.50s`) |
-
-*(Also passed the 4-case `smoke-1`–`4` contract check on `eligible`, `ineligible`, silent missing record, and conflict, plus malformed JSON returning `HTTP 400`.)*
+| Suite | Decisions | Exact Evidence | Avg Score | Notes |
+| --- | :---: | :---: | :---: | --- |
+| **Official FAQ checks (5)** | `5/5` | `5/5` | `100.00/100` | FAQ #1–#5 alignment |
+| **Core suite `01–20`** | `20/20` | `20/20` | `100.00/100` | `tests/cases.json` |
+| **30-doc holdout `21–40`** | `20/20` | `19/20` | `99.40/100` | `tests/cases.json` (partial amendments, conflicts, retractions) |
+| **Unseen brutal holdout `41–50`** | `10/10` | `10/10` | `100.00/100` | `tests/cases-unseen.json` (incl. 60-doc packet & metadata-only fields; proved live failover during a transient primary cooldown) |
+| **Combined (55 cases)** | **`55/55`** | **`54/55`** | **`99.78/100`** | **`0` errors/timeouts · `4/4` API contract fuzz checks passed** |
 
 ---
 
