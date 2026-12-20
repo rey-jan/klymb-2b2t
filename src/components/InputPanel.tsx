@@ -805,7 +805,7 @@ export function InputPanel({
               )}
 
               {/* Compact Add more docs box (populated state only; default cursor + hover glow) */}
-              {documents.length > 0 && (
+              {documents.length > 0 && !peekDoc && (
                 <SpotlightCard
                   as="div"
                   role="button"
