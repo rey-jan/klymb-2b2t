@@ -94,6 +94,7 @@ function DocChip({
   return (
     <div
       data-doc-id={record.id}
+      onClick={(e) => e.stopPropagation()}
       onMouseEnter={() => onHoverChange(record.id)}
       onMouseLeave={() => onHoverChange(null)}
       className={`cw-glow cw-glow-sm group inline-flex max-w-full items-center gap-1 rounded-full border py-1 pr-1.5 pl-2.5 text-[12px] font-medium transition-all duration-150 ${
@@ -112,7 +113,10 @@ function DocChip({
     >
       <button
         type="button"
-        onClick={onSelect}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect();
+        }}
         title={`${record.title} — click to peek or edit tag`}
         className="flex min-w-0 items-center gap-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D2D] rounded-full cursor-pointer"
       >
@@ -507,7 +511,8 @@ export function InputPanel({
               {/* Row 1: Students */}
               <SpotlightCard
                 as="div"
-                className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3"
+                onClick={onOpenUploadModal}
+                className="cursor-pointer rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3"
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -524,7 +529,10 @@ export function InputPanel({
                   </div>
                   <button
                     type="button"
-                    onClick={onOpenUploadModal}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenUploadModal();
+                    }}
                     className="text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--foreground)] cursor-pointer"
                   >
                     + Add
@@ -570,7 +578,8 @@ export function InputPanel({
               {/* Row 2: Companies & Rules */}
               <SpotlightCard
                 as="div"
-                className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3"
+                onClick={onOpenUploadModal}
+                className="cursor-pointer rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-3"
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -587,7 +596,10 @@ export function InputPanel({
                   </div>
                   <button
                     type="button"
-                    onClick={onOpenUploadModal}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenUploadModal();
+                    }}
                     className="text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--foreground)] cursor-pointer"
                   >
                     + Add
