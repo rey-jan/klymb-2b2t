@@ -13,10 +13,17 @@ const EDGE_MARGIN = 16;
 
 const BASE_SCALE = 0.42; // 4.2px diameter resting dot (2.1px radius)
 const EXTRA_SCALE = 0.5; // grows up to 9.2px diameter (4.6px radius) near cursor
-const ATTRACT_RADIUS = 155;
+const ATTRACT_RADIUS = 160;
 const ATTRACT_RADIUS_SQ = ATTRACT_RADIUS * ATTRACT_RADIUS;
-const MAX_PULL_PX = 12;
-const PULL_DIST_FACTOR = 0.28;
+const MAX_PULL_PX = 13;
+const PULL_DIST_FACTOR = 0.3;
+
+// Snappy attack for fast swipes, brisk spring-back so only a tight trail follows
+const ATTACK_RATE = 52;
+const RELEASE_RATE = 18;
+const RELEASE_ALPHA_RATE = 22;
+const MAX_HOLD_SEC = 0.025;
+const MAX_QUEUED_POINTS = 16;
 
 const SETTLE_POS_EPS = 0.08;
 const SETTLE_SCALE_EPS = 0.004;
@@ -43,14 +50,22 @@ interface DotNode {
   targetOY: number;
   targetScale: number;
   targetAlpha: number;
+  strength: number;
+  hold: number;
+  pinned: boolean;
   active: boolean;
+}
+
+interface Point {
+  x: number;
+  y: number;
 }
 
 /**
  * Lightweight individual DOM dots aligned to `.cw-editorial-grid` intersections
- * (`0.5px mod 64px`). Zero canvas: only dots within `ATTRACT_RADIUS` of the
- * pointer animate via GPU `transform` + child `opacity`, pulling softly toward
- * the cursor, growing, and glowing orange before gliding back to rest.
+ * (`0.5px mod 64px`). Zero canvas: tracks the full swept pointer path between
+ * frames so fast swipes catch every dot in their wake, snapping quickly into
+ * pull/scale/orange via GPU `transform` + `opacity` before gliding back home.
  */
 export function HeroDotField({ heroRef }: HeroDotFieldProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -76,9 +91,12 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
     let cssHeight = 0;
 
     let pointerActive = false;
-    let pointerDirty = false;
-    let rawX = 0;
-    let rawY = 0;
+    let hasPrevPoint = false;
+    let prevRawX = 0;
+    let prevRawY = 0;
+    let currRawX = 0;
+    let currRawY = 0;
+    const pendingPoints: Point[] = [];
 
     let isIntersecting = true;
     let isDocVisible = !document.hidden;
@@ -95,7 +113,8 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
       dot.el.style.transform = `translate3d(${dot.ox.toFixed(1)}px,${dot.oy.toFixed(
         1
       )}px,0) scale(${dot.scale.toFixed(3)})`;
-      dot.orangeEl.style.opacity = dot.alpha <= 0.005 ? "0" : dot.alpha.toFixed(3);
+      dot.orangeEl.style.opacity =
+        dot.alpha <= 0.005 ? "0" : dot.alpha.toFixed(3);
     };
 
     const resetDotInstant = (dot: DotNode) => {
@@ -107,6 +126,9 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
       dot.targetOY = 0;
       dot.targetScale = BASE_SCALE;
       dot.targetAlpha = 0;
+      dot.strength = 0;
+      dot.hold = 0;
+      dot.pinned = false;
       dot.active = false;
       dot.el.style.willChange = "";
       dot.orangeEl.style.willChange = "";
@@ -123,10 +145,110 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
 
     const settleAllInstant = () => {
       stopLoop();
+      pendingPoints.length = 0;
+      hasPrevPoint = false;
       for (let k = 0; k < activeList.length; k++) {
         resetDotInstant(activeList[k]);
       }
       activeList.length = 0;
+    };
+
+    const activateDot = (d: DotNode) => {
+      if (!d.active) {
+        d.active = true;
+        d.el.style.willChange = "transform";
+        d.orangeEl.style.willChange = "opacity";
+        activeList.push(d);
+      }
+    };
+
+    // Hit-test every grid cell near segment A -> B (hero-local coordinates)
+    const applySegment = (
+      ax: number,
+      ay: number,
+      bx: number,
+      by: number,
+      pinLive: boolean
+    ) => {
+      const minX = Math.min(ax, bx) - ATTRACT_RADIUS;
+      const maxX = Math.max(ax, bx) + ATTRACT_RADIUS;
+      const minY = Math.min(ay, by) - ATTRACT_RADIUS;
+      const maxY = Math.max(ay, by) + ATTRACT_RADIUS;
+
+      const colStart = Math.max(
+        0,
+        Math.floor((minX - GRID_SPACING) / GRID_SPACING)
+      );
+      const colEnd = Math.min(
+        cols - 1,
+        Math.ceil((maxX - GRID_SPACING) / GRID_SPACING)
+      );
+      const rowStart = Math.max(
+        0,
+        Math.floor((minY - GRID_SPACING) / GRID_SPACING)
+      );
+      const rowEnd = Math.min(
+        rows - 1,
+        Math.ceil((maxY - GRID_SPACING) / GRID_SPACING)
+      );
+
+      const abx = bx - ax;
+      const aby = by - ay;
+      const abLenSq = abx * abx + aby * aby;
+
+      for (let r = rowStart; r <= rowEnd; r++) {
+        const rowBase = r * cols;
+        for (let c = colStart; c <= colEnd; c++) {
+          const d = dots[rowBase + c];
+
+          let cx = bx;
+          let cy = by;
+          if (abLenSq > 0.0001) {
+            const rawU =
+              ((d.restX - ax) * abx + (d.restY - ay) * aby) / abLenSq;
+            const u = rawU < 0 ? 0 : rawU > 1 ? 1 : rawU;
+            cx = ax + abx * u;
+            cy = ay + aby * u;
+          }
+
+          const dx = cx - d.restX;
+          const dy = cy - d.restY;
+          const distSq = dx * dx + dy * dy;
+          if (distSq >= ATTRACT_RADIUS_SQ) continue;
+
+          const dist = Math.sqrt(distSq);
+          const t = 1 - dist / ATTRACT_RADIUS;
+          const strength = t * t * (3 - 2 * t);
+          const pull = Math.min(dist * PULL_DIST_FACTOR, strength * MAX_PULL_PX);
+          const inv = dist > 0.5 ? 1 / dist : 0;
+          const nextOX = dx * inv * pull;
+          const nextOY = dy * inv * pull;
+          const nextScale = BASE_SCALE + strength * EXTRA_SCALE;
+          const nextAlpha = Math.min(1, strength * 1.15);
+
+          if (pinLive) {
+            d.pinned = true;
+            // Live cursor holds full influence, or keeps an even stronger recent wake
+            if (strength >= d.strength || d.hold <= 0) {
+              d.strength = strength;
+              d.targetOX = nextOX;
+              d.targetOY = nextOY;
+              d.targetScale = nextScale;
+              d.targetAlpha = nextAlpha;
+            }
+          } else if (strength >= d.strength * 0.92 || d.hold <= 0) {
+            // Swept wake hit: immediately latch peak pull/size/orange with a brief hold
+            d.strength = strength;
+            d.targetOX = nextOX;
+            d.targetOY = nextOY;
+            d.targetScale = nextScale;
+            d.targetAlpha = nextAlpha;
+            d.hold = Math.max(d.hold, strength * MAX_HOLD_SEC);
+          }
+
+          activateDot(d);
+        }
+      }
     };
 
     const buildGrid = () => {
@@ -145,7 +267,6 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
         Math.floor((nextH - EDGE_MARGIN) / GRID_SPACING)
       );
 
-      // Skip DOM rebuild if grid dimensions didn't actually change
       if (nextCols === cols && nextRows === rows && dots.length > 0) {
         cssWidth = nextW;
         cssHeight = nextH;
@@ -154,6 +275,8 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
 
       stopLoop();
       activeList.length = 0;
+      pendingPoints.length = 0;
+      hasPrevPoint = false;
       cssWidth = nextW;
       cssHeight = nextH;
       cols = nextCols;
@@ -166,13 +289,13 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
         const y = r * GRID_SPACING + GRID_LINE_OFFSET;
         const ny = cssHeight > 0 ? y / cssHeight : 0.5;
         const verticalFade =
-          (1 - smoothstep(0.68, 1.0, ny)) * (0.68 + 0.32 * smoothstep(0.0, 0.1, ny));
+          (1 - smoothstep(0.68, 1.0, ny)) *
+          (0.68 + 0.32 * smoothstep(0.0, 0.1, ny));
 
         for (let c = 1; c <= cols; c++) {
           const x = c * GRID_SPACING + GRID_LINE_OFFSET;
           const nx = cssWidth > 0 ? x / cssWidth : 0.5;
 
-          // Gently attenuate resting dots behind the left headline column
           const leftMask = smoothstep(0.38, 0.62, nx);
           const midY = 1 - smoothstep(0.15, 0.42, Math.abs(ny - 0.5));
           const copyFactor = 1 - 0.52 * (1 - leftMask) * midY;
@@ -208,6 +331,9 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
             targetOY: 0,
             targetScale: BASE_SCALE,
             targetAlpha: 0,
+            strength: 0,
+            hold: 0,
+            pinned: false,
             active: false,
           });
         }
@@ -230,82 +356,76 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
 
       const dt = lastTime > 0 ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
       lastTime = now;
-      const damp = 1 - Math.exp(-dt * 11);
 
-      // Default previously active dots back toward rest
+      const dampAttack = 1 - Math.exp(-dt * ATTACK_RATE);
+      const dampRelease = 1 - Math.exp(-dt * RELEASE_RATE);
+      const dampAlphaRelease = 1 - Math.exp(-dt * RELEASE_ALPHA_RATE);
+
+      // Clear live pin flags; release any dot whose wake hold has elapsed
       for (let k = 0; k < activeList.length; k++) {
         const d = activeList[k];
-        d.targetOX = 0;
-        d.targetOY = 0;
-        d.targetScale = BASE_SCALE;
-        d.targetAlpha = 0;
-      }
-
-      // Compute magnetic pull targets only for dots inside pointer's cell bounds
-      if (pointerActive && finePointer.matches) {
-        const px = rawX - heroLeft;
-        const py = rawY - heroTop;
-        const colStart = Math.max(
-          0,
-          Math.floor((px - ATTRACT_RADIUS - GRID_SPACING) / GRID_SPACING)
-        );
-        const colEnd = Math.min(
-          cols - 1,
-          Math.ceil((px + ATTRACT_RADIUS - GRID_SPACING) / GRID_SPACING)
-        );
-        const rowStart = Math.max(
-          0,
-          Math.floor((py - ATTRACT_RADIUS - GRID_SPACING) / GRID_SPACING)
-        );
-        const rowEnd = Math.min(
-          rows - 1,
-          Math.ceil((py + ATTRACT_RADIUS - GRID_SPACING) / GRID_SPACING)
-        );
-
-        for (let r = rowStart; r <= rowEnd; r++) {
-          const rowBase = r * cols;
-          for (let c = colStart; c <= colEnd; c++) {
-            const d = dots[rowBase + c];
-            const dx = px - d.restX;
-            const dy = py - d.restY;
-            const distSq = dx * dx + dy * dy;
-            if (distSq >= ATTRACT_RADIUS_SQ) continue;
-
-            const dist = Math.sqrt(distSq);
-            const t = 1 - dist / ATTRACT_RADIUS;
-            const strength = t * t * (3 - 2 * t);
-            const pull = Math.min(dist * PULL_DIST_FACTOR, strength * MAX_PULL_PX);
-
-            if (dist > 0.5) {
-              const inv = 1 / dist;
-              d.targetOX = dx * inv * pull;
-              d.targetOY = dy * inv * pull;
-            }
-            d.targetScale = BASE_SCALE + strength * EXTRA_SCALE;
-            d.targetAlpha = Math.min(1, strength * 1.15);
-
-            if (!d.active) {
-              d.active = true;
-              d.el.style.willChange = "transform";
-              d.orangeEl.style.willChange = "opacity";
-              activeList.push(d);
-            }
-          }
+        d.pinned = false;
+        if (d.hold > 0) {
+          d.hold = Math.max(0, d.hold - dt);
+        } else {
+          d.strength = 0;
+          d.targetOX = 0;
+          d.targetOY = 0;
+          d.targetScale = BASE_SCALE;
+          d.targetAlpha = 0;
         }
       }
 
-      pointerDirty = false;
+      // Sweep every queued pointer segment from the last frame
+      if (pointerActive && finePointer.matches) {
+        if (pendingPoints.length > 0) {
+          let ax = hasPrevPoint ? prevRawX - heroLeft : pendingPoints[0].x - heroLeft;
+          let ay = hasPrevPoint ? prevRawY - heroTop : pendingPoints[0].y - heroTop;
+
+          for (let i = 0; i < pendingPoints.length; i++) {
+            const p = pendingPoints[i];
+            const bx = p.x - heroLeft;
+            const by = p.y - heroTop;
+            applySegment(ax, ay, bx, by, false);
+            ax = bx;
+            ay = by;
+          }
+
+          prevRawX = currRawX;
+          prevRawY = currRawY;
+          hasPrevPoint = true;
+          pendingPoints.length = 0;
+        }
+
+        // Keep dots right under the current pointer position live & pinned
+        const px = currRawX - heroLeft;
+        const py = currRawY - heroTop;
+        applySegment(px, py, px, py, true);
+      } else {
+        pendingPoints.length = 0;
+      }
+
       let needsAnotherFrame = false;
 
-      // Advance only active dots; swap-pop settled dots to stay at 0% idle CPU
+      // Advance only active dots; swap-pop settled dots to return to 0% idle CPU
       for (let k = activeList.length - 1; k >= 0; k--) {
         const d = activeList[k];
-        const nextOX = d.ox + (d.targetOX - d.ox) * damp;
-        const nextOY = d.oy + (d.targetOY - d.oy) * damp;
-        const nextScale = d.scale + (d.targetScale - d.scale) * damp;
-        const nextAlpha = d.alpha + (d.targetAlpha - d.alpha) * damp;
+
+        const curDistSq = d.ox * d.ox + d.oy * d.oy;
+        const tgtDistSq = d.targetOX * d.targetOX + d.targetOY * d.targetOY;
+        const posDamp = tgtDistSq >= curDistSq ? dampAttack : dampRelease;
+        const scaleDamp = d.targetScale >= d.scale ? dampAttack : dampRelease;
+        const alphaDamp =
+          d.targetAlpha >= d.alpha ? dampAttack : dampAlphaRelease;
+
+        const nextOX = d.ox + (d.targetOX - d.ox) * posDamp;
+        const nextOY = d.oy + (d.targetOY - d.oy) * posDamp;
+        const nextScale = d.scale + (d.targetScale - d.scale) * scaleDamp;
+        const nextAlpha = d.alpha + (d.targetAlpha - d.alpha) * alphaDamp;
 
         const goingHome =
+          !d.pinned &&
+          d.hold <= 0 &&
           d.targetOX === 0 &&
           d.targetOY === 0 &&
           d.targetScale === BASE_SCALE &&
@@ -327,6 +447,7 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
         }
 
         const stillMoving =
+          d.hold > 0 ||
           Math.abs(d.targetOX - nextOX) > TARGET_POS_EPS ||
           Math.abs(d.targetOY - nextOY) > TARGET_POS_EPS ||
           Math.abs(d.targetScale - nextScale) > TARGET_SCALE_EPS ||
@@ -348,7 +469,7 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
         applyDotStyle(d);
       }
 
-      if (needsAnotherFrame || pointerDirty) {
+      if (needsAnotherFrame || pendingPoints.length > 0) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         lastTime = 0;
@@ -369,26 +490,39 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const onPointerEnter = () => {
+    const onPointerEnter = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       if (!finePointer.matches || reducedMotion.matches) return;
       refreshOrigin();
+      hasPrevPoint = false;
+      prevRawX = e.clientX;
+      prevRawY = e.clientY;
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       if (!finePointer.matches || reducedMotion.matches) return;
-      rawX = e.clientX;
-      rawY = e.clientY;
+      currRawX = e.clientX;
+      currRawY = e.clientY;
+      if (pendingPoints.length < MAX_QUEUED_POINTS) {
+        pendingPoints.push({ x: e.clientX, y: e.clientY });
+      } else {
+        pendingPoints[pendingPoints.length - 1] = {
+          x: e.clientX,
+          y: e.clientY,
+        };
+      }
       pointerActive = true;
-      pointerDirty = true;
       wakeLoop();
     };
 
     const onPointerLeave = () => {
-      if (!pointerActive && activeList.length === 0) return;
       pointerActive = false;
-      pointerDirty = true;
-      wakeLoop();
+      hasPrevPoint = false;
+      pendingPoints.length = 0;
+      if (activeList.length > 0) {
+        wakeLoop();
+      }
     };
 
     const onVisibilityChange = () => {
@@ -416,6 +550,8 @@ export function HeroDotField({ heroRef }: HeroDotFieldProps) {
           if (!isIntersecting) {
             stopLoop();
             pointerActive = false;
+            hasPrevPoint = false;
+            pendingPoints.length = 0;
           } else {
             refreshOrigin();
             if (activeList.length > 0) {

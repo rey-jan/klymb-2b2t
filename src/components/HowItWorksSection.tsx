@@ -130,21 +130,14 @@ export function HowItWorksSection() {
       className="scroll-mt-8 border-b border-[var(--border-hairline)] bg-[var(--surface)]"
     >
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mb-12 grid grid-cols-1 items-end gap-5 md:mb-14 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <ScrollReveal variant="unmask">
-              <h2
-                id="how-it-works-heading"
-                className="text-3xl font-semibold tracking-[-0.035em] text-[var(--foreground)] sm:text-5xl"
-              >
-                How It Works
-              </h2>
-            </ScrollReveal>
-          </div>
-          <ScrollReveal delay={100} className="md:col-span-5 md:text-right">
-            <p className="max-w-[38ch] text-[15px] leading-relaxed text-[var(--ink-secondary)] md:ml-auto">
-              From messy campus files to one clear answer you can trust.
-            </p>
+        <div className="mb-12 md:mb-14">
+          <ScrollReveal variant="unmask">
+            <h2
+              id="how-it-works-heading"
+              className="text-3xl font-semibold tracking-[-0.035em] text-[var(--foreground)] sm:text-5xl"
+            >
+              How It Works
+            </h2>
           </ScrollReveal>
         </div>
 
