@@ -1404,10 +1404,15 @@ export function buildCases21To40({ makeCampusNoise, insertAt }) {
       name: "38-three-simultaneous-disqualifiers",
       category: "over_citation_trap",
       notes:
-        "Over-citation trap: student fails 3 separate rules across 3 separate official records (CGPA 6.42 in TRN-KRV-38, 2 active backlogs in BLG-KRV-38, 2 prior FTE offers in OFF-KRV-38). Because tests/run-context-war.mjs only scores a single expected.evidence array (no multi-set field supported), expected.evidence picks one clean standalone disqualifier [POL-MRX-38, BLG-KRV-38]; [POL-MRX-38, TRN-KRV-38] and [POL-MRX-38, OFF-KRV-38] are also valid minimal 2-ID proofs under the official rules.",
+        "Over-citation trap: student fails 3 separate rules across 3 separate official records (CGPA 6.42 in TRN-KRV-38, 2 active backlogs in BLG-KRV-38, 2 prior FTE offers in OFF-KRV-38). All three minimal 2-ID proofs are accepted via expected.accepted_evidence.",
       expected: {
         decision: "ineligible",
         evidence: ["POL-MRX-38", "BLG-KRV-38"],
+        accepted_evidence: [
+          ["POL-MRX-38", "TRN-KRV-38"],
+          ["POL-MRX-38", "BLG-KRV-38"],
+          ["POL-MRX-38", "OFF-KRV-38"],
+        ],
       },
       payload: {
         case_id: "CW-STRESS-38",
