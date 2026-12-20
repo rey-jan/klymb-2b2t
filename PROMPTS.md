@@ -259,6 +259,10 @@
 
 - **2026-12-20 00:28 UTC — Switch `HeroDotField` to individual magnetic DOM dots:** Replaced the static CSS dot tiles with lightweight individual `<span>` dots locked to `.cw-editorial-grid` intersections (`0.5px mod 64px`, `16px` edge margin), animating only dots within `155px` of the pointer via GPU `transform` + orange overlay `opacity` so they pull gently toward the cursor (`max 12px`), grow (`4.2px`→`9.2px`), and glide back smoothly at 0% idle CPU; files changed: `src/app/globals.css`, `src/components/HeroDotField.tsx`, `PROMPTS.md`.
 
+- **2026-12-20 00:31 UTC — Make `HeroDotField` snappy on fast cursor swipes:** Queued in-frame pointer segments and hit-tested dots along the swept line path (with an `85ms` peak hold), split damping into a snappy attack (`46`) and smooth release (`7.2`) so fast swipes catch every dot, flare orange/pull immediately, and glide cleanly back home at 0% idle CPU; files changed: `src/components/HeroDotField.tsx`, `PROMPTS.md`.
+
+- **2026-12-20 00:33 UTC — Shorten `HeroDotField` trail:** Cut wake hold (`85ms`→`25ms`), raised attack (`52`), and sped up release (`18` position/scale, `22` orange fade) so swept dots snap back to rest quickly while still catching fast swipes; files changed: `src/components/HeroDotField.tsx`, `PROMPTS.md`.
+
 ## Krishna (Backend)
 
 ### 2026-12-18 15:14 UTC — Context War backend routes and solver
