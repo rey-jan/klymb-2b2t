@@ -117,6 +117,25 @@ function validateCases(cases) {
     ) {
       errors.push(`${tc.name}: invalid expected.evidence`);
     }
+    const accepted = tc?.expected?.accepted_evidence;
+    if (accepted !== undefined) {
+      if (!Array.isArray(accepted) || accepted.length === 0) {
+        errors.push(`${tc.name}: expected.accepted_evidence must be non-empty array`);
+      } else {
+        for (const set of accepted) {
+          if (
+            !Array.isArray(set) ||
+            set.length < 1 ||
+            set.length > 5 ||
+            new Set(set).size !== set.length ||
+            set.some((id) => !ids.has(id))
+          ) {
+            errors.push(`${tc.name}: invalid set in expected.accepted_evidence`);
+            break;
+          }
+        }
+      }
+    }
   }
   return errors;
 }
@@ -174,17 +193,35 @@ function evaluateResponse(tc, httpStatus, body, meta) {
     noDupes &&
     allExist;
 
-  const expectedSet = new Set(tc.expected.evidence);
-  const extraIds = [...distinct].filter((id) => !expectedSet.has(id));
-  const missingIds = tc.expected.evidence.filter((id) => !distinct.has(id));
-  const matches = tc.expected.evidence.filter((id) => distinct.has(id)).length;
+  const candidateSets =
+    Array.isArray(tc.expected.accepted_evidence) &&
+    tc.expected.accepted_evidence.length > 0
+      ? tc.expected.accepted_evidence
+      : [tc.expected.evidence];
 
-  // Context War evidence F1 is out of 60: 60 * (2 * matches / (submitted + expected))
-  // = 120 * matches / (submitted + expected). Decision is worth 40 pts.
-  const f1Score60 =
-    idsValid && distinct.size + tc.expected.evidence.length > 0
-      ? (120 * matches) / (distinct.size + tc.expected.evidence.length)
-      : 0;
+  let best = null;
+  for (const candidate of candidateSets) {
+    const expectedSet = new Set(candidate);
+    const extraIds = [...distinct].filter((id) => !expectedSet.has(id));
+    const missingIds = candidate.filter((id) => !distinct.has(id));
+    const matches = candidate.filter((id) => distinct.has(id)).length;
+    // Context War evidence F1 is out of 60: 60 * (2 * matches / (submitted + expected))
+    // = 120 * matches / (submitted + expected). Decision is worth 40 pts.
+    const f1Score60 =
+      idsValid && distinct.size + candidate.length > 0
+        ? (120 * matches) / (distinct.size + candidate.length)
+        : 0;
+    const isExact = extraIds.length === 0 && missingIds.length === 0;
+    if (
+      !best ||
+      (isExact && !best.isExact) ||
+      (isExact === best.isExact && f1Score60 > best.f1Score60)
+    ) {
+      best = { candidate, extraIds, missingIds, f1Score60, isExact };
+    }
+  }
+
+  const { extraIds, missingIds, f1Score60 } = best;
 
   const decisionOk =
     httpStatus === 200 &&
